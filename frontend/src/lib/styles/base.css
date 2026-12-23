@@ -1,3 +1,11 @@
+/* Inter variable font, self-hosted (same file as the design system). One file covers weights 100 to 900. */
+@font-face {
+	font-family: 'Inter';
+	src: url('/fonts/InterVariable.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
 *,
 *::before,
 *::after {
@@ -14,6 +22,8 @@ body {
 	color: var(--ink);
 	background: var(--s0);
 	-webkit-font-smoothing: antialiased;
+	font-optical-sizing: auto;
+	font-feature-settings: 'lnum', 'cv05', 'calt';
 }
 h1,
 h2,

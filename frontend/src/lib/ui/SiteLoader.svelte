@@ -5,7 +5,12 @@
 	// First visit: a short splash with the logo while the app wakes up. Later page changes: a thin progress bar at the top.
 	let ready = $state(false);
 	onMount(() => {
-		const t = setTimeout(() => (ready = true), 450);
+		try {
+			sessionStorage.setItem('sd-splash', '1');
+		} catch {
+			/* private mode: the splash simply shows again next time */
+		}
+		const t = setTimeout(() => (ready = true), 300);
 		return () => clearTimeout(t);
 	});
 </script>
@@ -43,7 +48,10 @@
 		gap: 14px;
 		transition: opacity 0.35s ease, visibility 0.35s;
 		/* If scripts never start, the splash still leaves by itself. */
-		animation: out 0.35s ease 5s forwards;
+		animation: out 0.35s ease 2.5s forwards;
+	}
+	:global(html.no-splash) .splash {
+		display: none;
 	}
 	.splash.gone {
 		opacity: 0;

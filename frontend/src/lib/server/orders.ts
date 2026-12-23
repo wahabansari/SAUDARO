@@ -15,7 +15,12 @@ const NUMBER = /^ORD-\d{4}-\d{4,}$/;
 
 /** Every Module 4 page is private: no cache, no indexing. */
 export function privatePage(ctx: Pick<Ctx, 'setHeaders'>): void {
-	ctx.setHeaders({ 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' });
+	try {
+		ctx.setHeaders({ 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow' });
+	} catch {
+		// A parent layout (account, sell) already set cache-control, and a header can only be set once.
+		ctx.setHeaders({ 'x-robots-tag': 'noindex, nofollow' });
+	}
 }
 
 /** The order id from the address. An order number (ORD-2026-0192) is looked up and redirected to the id. */

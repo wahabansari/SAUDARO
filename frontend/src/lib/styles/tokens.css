@@ -34,5 +34,5 @@
 	--ease-std: cubic-bezier(0.4, 0, 0.2, 1);
 	--t-fast: 150ms;
 	--t-base: 240ms;
-	--font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
