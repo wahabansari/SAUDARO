@@ -1,43 +1,102 @@
+- slug: animals
+  label: Animals and animal products
+  chapters:
+  - '01'
+  - '02'
+  - '03'
+  - '04'
+  - '05'
 - slug: food
   label: Food and agriculture
   chapters:
+  - '06'
   - '07'
   - 08
   - 09
   - '10'
   - '11'
+  - '12'
+  - '13'
+  - '14'
   - '15'
+  - '16'
   - '17'
+  - '18'
   - '19'
   - '20'
   - '21'
-- slug: textiles
-  label: Textiles and garments
+  - '22'
+  - '23'
+  - '24'
+- slug: minerals
+  label: Minerals and fuels
   chapters:
-  - '52'
-  - '61'
-  - '62'
-  - '63'
-- slug: leather
-  label: Leather goods
-  chapters:
-  - '41'
-  - '42'
-  - '64'
+  - '25'
+  - '26'
+  - '27'
 - slug: chemicals
   label: Chemicals and plastics
   chapters:
   - '28'
   - '29'
+  - '30'
+  - '31'
+  - '32'
+  - '33'
   - '34'
+  - '35'
+  - '36'
+  - '37'
+  - '38'
   - '39'
+  - '40'
+- slug: leather
+  label: Leather goods and footwear
+  chapters:
+  - '41'
+  - '42'
+  - '43'
+  - '64'
+- slug: wood
+  label: Wood, paper and print
+  chapters:
+  - '44'
+  - '45'
+  - '46'
+  - '47'
+  - '48'
+  - '49'
+- slug: textiles
+  label: Textiles and garments
+  chapters:
+  - '50'
+  - '51'
+  - '52'
+  - '53'
+  - '54'
+  - '55'
+  - '56'
+  - '57'
+  - '58'
+  - '59'
+  - '60'
+  - '61'
+  - '62'
+  - '63'
 - slug: metals
   label: Metals and tools
   chapters:
   - '72'
   - '73'
+  - '74'
+  - '75'
   - '76'
+  - '78'
+  - '79'
+  - '80'
+  - '81'
   - '82'
+  - '83'
 - slug: machinery
   label: Machinery
   chapters:
@@ -46,10 +105,33 @@
   label: Electronics
   chapters:
   - '85'
+- slug: transport
+  label: Vehicles and transport
+  chapters:
+  - '86'
+  - '87'
+  - '88'
+  - '89'
 - slug: furniture
   label: Furniture and household
   chapters:
-  - '94'
-  - '95'
   - '69'
   - '70'
+  - '94'
+  - '95'
+  - '96'
+- slug: other
+  label: Other goods
+  chapters:
+  - '65'
+  - '66'
+  - '67'
+  - '68'
+  - '71'
+  - '90'
+  - '91'
+  - '92'
+  - '93'
+  - '97'
+  - '98'
+  - '99'

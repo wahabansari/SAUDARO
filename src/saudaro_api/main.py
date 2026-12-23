@@ -40,6 +40,7 @@ from saudaro_api.routers import (
     reviews,
     rfq,
     samples,
+    security,
     staff,
     staff_orders,
     store_admin,
@@ -151,6 +152,7 @@ def create_app(
         health.router,
         auth.router,
         me.router,
+        security.router,  # before company: /v1/company/security is not a company id
         company.router,
         invitations.router,
         fx.router,

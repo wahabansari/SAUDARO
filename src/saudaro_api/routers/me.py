@@ -33,6 +33,7 @@ EVENT_KEYS = (
     "orders",
     "payments",
     "disputes",
+    "new_signin",
 )
 # Security notices (password changed, new sign-in) are always sent and are not listed here.
 

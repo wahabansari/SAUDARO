@@ -1,17 +1,23 @@
 """In-memory stand-ins for Supabase Auth, the mailer and the breach list, so API tests run without the internet."""
 
+import base64
 import itertools
+import os
+import time
 import uuid
 from dataclasses import dataclass, field
 
+from saudaro_api import totp
 from saudaro_api.auth.provider import (
     AuthSession,
     AuthUnavailable,
     EmailAlreadyExists,
     EmailNotConfirmed,
+    InvalidCode,
     InvalidCredentials,
     LinkInvalid,
     SessionEnded,
+    TotpEnrollment,
 )
 from saudaro_api.storage import StorageUnavailable, StoredObject
 
@@ -27,6 +33,14 @@ class FakeUser:
 
 
 @dataclass
+class FakeFactor:
+    id: str
+    user_id: str
+    secret: str
+    verified: bool = False
+
+
+@dataclass
 class FakeAuth:
     users: dict[str, FakeUser] = field(default_factory=dict)  # by email
     sessions: dict[str, str] = field(default_factory=dict)  # refresh token -> user id
@@ -38,12 +52,27 @@ class FakeAuth:
     deleted: list[str] = field(default_factory=list)
     down: bool = False
     login_calls: int = 0
+    factors: dict[str, FakeFactor] = field(default_factory=dict)  # by factor id
+    token_info: dict[str, dict] = field(default_factory=dict)  # access token base -> its claims
 
-    def _issue(self, user: FakeUser) -> AuthSession:
+    def _issue(self, user: FakeUser, *, session_id: str | None = None, method: str = "password") -> AuthSession:
         n = next(_counter)
         refresh = f"refresh-{n}"
         self.sessions[refresh] = user.id
-        return AuthSession(f"access-{user.id}-{n}", refresh, 900, user.id, user.email)
+        access = f"access-{user.id}-{n}"
+        now = int(time.time())
+        amr = [{"method": "password", "timestamp": now}]
+        if method == "totp":
+            amr.insert(0, {"method": "totp", "timestamp": now})
+        self.token_info[access] = {
+            "aal": "aal2" if method == "totp" else "aal1",
+            "amr": amr,
+            "session_id": session_id or f"sess-{n}",
+        }
+        return AuthSession(access, refresh, 900, user.id, user.email, self.token_info[access]["session_id"])
+
+    def claims_of(self, access_token: str) -> dict:
+        return self.token_info.get(access_token.split(".")[0], {})
 
     def _by_id(self, user_id: str) -> FakeUser:
         return next(u for u in self.users.values() if u.id == user_id)
@@ -121,6 +150,35 @@ class FakeAuth:
         user_id = access_token.split("-")[1:6]
         user = self._by_id("-".join(user_id))
         user.password = new_password
+
+    async def enroll_totp(self, access_token: str, friendly_name: str) -> TotpEnrollment:
+        if self.down:
+            raise AuthUnavailable
+        user_id = "-".join(access_token.split(".")[0].split("-")[1:6])
+        secret = base64.b32encode(os.urandom(10)).decode().rstrip("=")
+        factor = FakeFactor(str(uuid.uuid4()), user_id, secret)
+        self.factors[factor.id] = factor
+        return TotpEnrollment(factor.id, secret, f"otpauth://totp/SAUDARO:{user_id}?secret={secret}&issuer=SAUDARO")
+
+    async def verify_totp(self, access_token: str, factor_id: str, code: str) -> AuthSession:
+        if self.down:
+            raise AuthUnavailable
+        user_id = "-".join(access_token.split(".")[0].split("-")[1:6])
+        factor = self.factors.get(factor_id)
+        if factor is None or factor.user_id != user_id or not totp.verify(factor.secret, code):
+            raise InvalidCode
+        factor.verified = True
+        sid = self.claims_of(access_token).get("session_id")
+        return self._issue(self._by_id(user_id), session_id=sid, method="totp")
+
+    async def delete_factor(self, user_id: str, factor_id: str) -> None:
+        if self.down:
+            raise AuthUnavailable
+        self.factors.pop(factor_id, None)
+
+    def code_for(self, factor_id: str) -> str:
+        """A currently valid code for the factor, as the person's phone would show it."""
+        return totp.code_at(self.factors[factor_id].secret)
 
 
 @dataclass

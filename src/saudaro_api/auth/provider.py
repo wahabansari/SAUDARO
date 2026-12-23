@@ -3,6 +3,8 @@
 `AuthProvider` is the seam the rest of the code uses, so tests can swap in an in-memory version.
 """
 
+import base64
+import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -21,6 +23,7 @@ class AuthSession:
     expires_in: int
     user_id: str
     email: str
+    session_id: str | None = None  # the "session_id" claim: one id for every token of the same sign-in
 
 
 class InvalidCredentials(Exception):
@@ -45,6 +48,17 @@ class SessionEnded(Exception):
         self.reused = reused
 
 
+class InvalidCode(Exception):
+    """The six digit code was wrong or expired."""
+
+
+@dataclass(frozen=True)
+class TotpEnrollment:
+    factor_id: str
+    secret: str  # shown to the person once, to type into an authenticator app by hand
+    uri: str  # the otpauth:// link the QR code carries
+
+
 class AuthUnavailable(Exception):
     """Supabase answered with something unexpected or could not be reached."""
 
@@ -58,6 +72,20 @@ class AuthProvider(Protocol):
     async def logout(self, access_token: str, *, scope: str) -> None: ...
     async def issue_link(self, email: str, kind: str) -> str | None: ...
     async def set_password(self, access_token: str, new_password: str) -> None: ...
+    async def enroll_totp(self, access_token: str, friendly_name: str) -> TotpEnrollment: ...
+    async def verify_totp(self, access_token: str, factor_id: str, code: str) -> AuthSession: ...
+    async def delete_factor(self, user_id: str, factor_id: str) -> None: ...
+
+
+def _session_id(access_token: str) -> str | None:
+    """Read from a token Supabase has just handed over over TLS, so it is not trusted for any access decision."""
+    try:
+        payload = access_token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        value = claims.get("session_id")
+        return str(value) if value else None
+    except (IndexError, ValueError):
+        return None
 
 
 def _session(data: dict[str, Any]) -> AuthSession:
@@ -68,6 +96,7 @@ def _session(data: dict[str, Any]) -> AuthSession:
         expires_in=int(data.get("expires_in", 900)),
         user_id=str(user["id"]),
         email=str(user.get("email", "")).lower(),
+        session_id=_session_id(str(data["access_token"])),
     )
 
 
@@ -217,4 +246,47 @@ class SupabaseAuth:
         )
         if response.status_code >= 300:
             log.error("supabase_set_password_failed", status=response.status_code)
+            raise AuthUnavailable
+
+    # ---- two-step verification (Supabase Auth MFA, TOTP) ----
+    async def enroll_totp(self, access_token: str, friendly_name: str) -> TotpEnrollment:
+        response = await self._call(
+            "POST",
+            "/factors",
+            headers={"apikey": self._anon, "Authorization": f"Bearer {access_token}"},
+            json={"factor_type": "totp", "friendly_name": friendly_name, "issuer": "SAUDARO"},
+        )
+        if response.status_code >= 300:
+            log.error("supabase_enroll_failed", status=response.status_code)
+            raise AuthUnavailable
+        body = response.json()
+        totp = body.get("totp") or {}
+        return TotpEnrollment(factor_id=str(body["id"]), secret=str(totp["secret"]), uri=str(totp["uri"]))
+
+    async def verify_totp(self, access_token: str, factor_id: str, code: str) -> AuthSession:
+        """Challenge and verify in one go. The session that comes back is at assurance level aal2."""
+        headers = {"apikey": self._anon, "Authorization": f"Bearer {access_token}"}
+        challenge = await self._call("POST", f"/factors/{factor_id}/challenge", headers=headers)
+        if challenge.status_code >= 300:
+            log.error("supabase_challenge_failed", status=challenge.status_code)
+            raise AuthUnavailable
+        response = await self._call(
+            "POST",
+            f"/factors/{factor_id}/verify",
+            headers=headers,
+            json={"challenge_id": challenge.json()["id"], "code": code},
+        )
+        if response.status_code in (400, 422):
+            raise InvalidCode
+        if response.status_code >= 300:
+            log.error("supabase_verify_failed", status=response.status_code)
+            raise AuthUnavailable
+        return _session(response.json())
+
+    async def delete_factor(self, user_id: str, factor_id: str) -> None:
+        response = await self._call(
+            "DELETE", f"/admin/users/{user_id}/factors/{factor_id}", headers=self._service_headers()
+        )
+        if response.status_code >= 300 and response.status_code != 404:
+            log.error("supabase_delete_factor_failed", status=response.status_code)
             raise AuthUnavailable

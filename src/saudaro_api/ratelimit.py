@@ -20,6 +20,7 @@ class Limit:
     # True: the try that reaches the limit starts a lock for one window (login: 5 wrong passwords lock the email).
     # False: tries above the limit are refused until the window ends.
     lock_on_reach: bool = False
+    lock_seconds: int | None = None  # how long the lock lasts when it differs from the window
 
 
 # Doc section 7.
@@ -60,6 +61,11 @@ ORDER_UPLOADS = Limit("order_uploads", 60, 3600)  # per user: proofs, documents,
 PAYMENT_DECISIONS = Limit("payment_decisions", 60, 3600)  # per company: confirm and reject payments
 DISPUTE_SEND = Limit("dispute_send", 5, 86400)  # per company
 REAUTH_TRIES = Limit("reauth", 5, 900, lock_on_reach=True)  # per user: 5 wrong passwords lock 15 minutes
+# Two-step verification: 5 wrong codes in 10 minutes lock for 15 minutes, counted per user and per address.
+MFA_FAILS_USER = Limit("mfa_user", 5, 600, lock_on_reach=True, lock_seconds=900)
+MFA_FAILS_IP = Limit("mfa_ip", 5, 600, lock_on_reach=True, lock_seconds=900)
+RECOVERY_FAILS_USER = Limit("recovery_user", 5, 600, lock_on_reach=True, lock_seconds=900)
+RECOVERY_FAILS_IP = Limit("recovery_ip", 5, 600, lock_on_reach=True, lock_seconds=900)
 ZIP_DOWNLOAD = Limit("zip_download", 5, 3600)  # per user
 # Module 5
 INVOICE_SEND = Limit("invoice_send", 20, 3600)  # per company
@@ -135,7 +141,7 @@ async def hit(session: AsyncSession, limit: Limit, subject: str) -> int | None:
         await session.execute(
             update(RateLimit)
             .where(RateLimit.key == _key(limit, subject), RateLimit.window_start == window_start)
-            .values(locked_until=func.now() + timedelta(seconds=window))
+            .values(locked_until=func.now() + timedelta(seconds=limit.lock_seconds or window))
         )
         # The try that reached the limit was still a normal (wrong) try; the lock applies from the next one.
         return None

@@ -208,3 +208,24 @@
 - term: dinner set
   code: '691110'
   weight: 1
+- term: laptop
+  code: '847130'
+  weight: 2
+- term: notebook computer
+  code: '847130'
+  weight: 2
+- term: smartphone
+  code: '851713'
+  weight: 2
+- term: mobile phone
+  code: '851713'
+  weight: 2
+- term: sofa
+  code: '940161'
+  weight: 2
+- term: car
+  code: '870323'
+  weight: 2
+- term: passenger car
+  code: '870323'
+  weight: 2

@@ -73,7 +73,15 @@ MODULE6_TABLES = {
     "landed_cost_estimates", "tool_usage_daily", "tool_seen", "support_tickets", "support_attachments",
     "content_feedback", "feedback_seen",
 }  # fmt: skip
-TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES | MODULE5_TABLES | MODULE6_TABLES
+MFA_TABLES = {
+    "mfa_factors",
+    "mfa_recovery_codes",
+    "security_events",
+    "mfa_attempts",
+    "company_settings",
+    "auth_sessions",
+}
+TABLES = TABLES | MFA_TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES | MODULE5_TABLES | MODULE6_TABLES
 NEW_COMPANY = "INSERT INTO app.companies (legal_name, kind, country) VALUES (:n, 'both', 'PK') RETURNING id"
 
 

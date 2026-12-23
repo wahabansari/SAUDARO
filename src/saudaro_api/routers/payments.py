@@ -13,6 +13,7 @@ from saudaro_api.access import throttle_subject
 from saudaro_api.auth.provider import InvalidCredentials
 from saudaro_api.deps import AnyMember, DbSession, SignedIn, Svc
 from saudaro_api.errors import AppError
+from saudaro_api.mfa_core import StepUp, log_event
 from saudaro_api.models_orders import OrderEvent, PaymentProof, Refund
 from saudaro_api.order_core import event_out
 from saudaro_api.schemas_orders import (
@@ -48,7 +49,7 @@ async def get_settings(member: AnyMember, session: DbSession, svc: Svc) -> dict[
 
 @router.put("/payment-settings")
 async def put_settings(
-    body: PaymentSettingsIn, request: Request, member: AnyMember, session: DbSession, svc: Svc
+    body: PaymentSettingsIn, request: Request, member: AnyMember, session: DbSession, svc: Svc, _step_up: StepUp
 ) -> dict[str, Any]:
     ob.require_admin(member)
     row = await pc.save_settings(
@@ -56,6 +57,7 @@ async def put_settings(
         storage_mode=body.storage_mode, require_reauth=body.require_reauth, details=body.details,
     )  # fmt: skip
     await ob.audit(session, request, member, "payment.settings_changed", mode=body.storage_mode)
+    await log_event(session, request, member.user_id, "bank_details_changed")
     return pc.settings_view(row, svc.crypto, member.company_id)
 
 
@@ -219,6 +221,7 @@ async def decide(
     member: AnyMember,
     session: DbSession,
     svc: Svc,
+    _step_up: StepUp,
     key: IdemKey = None,
 ) -> dict[str, Any]:
     ob.require_admin(member)
@@ -243,7 +246,14 @@ async def decide(
 
 @router.post("/payment-steps/{step_id}/lc-paid")
 async def lc_paid(
-    step_id: str, body: LcPaidIn, request: Request, member: AnyMember, session: DbSession, svc: Svc, key: IdemKey = None
+    step_id: str,
+    body: LcPaidIn,
+    request: Request,
+    member: AnyMember,
+    session: DbSession,
+    svc: Svc,
+    _step_up: StepUp,
+    key: IdemKey = None,
 ) -> dict[str, Any]:
     ob.require_admin(member)
 

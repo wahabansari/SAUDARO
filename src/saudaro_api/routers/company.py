@@ -12,6 +12,7 @@ from saudaro_api.accounts import hit_or_refuse, write_audit
 from saudaro_api.deps import AnyMember, DbSession, OwnerOnly, OwnerOrAdmin, Svc
 from saudaro_api.email import invitation_email, send_quietly
 from saudaro_api.errors import AppError
+from saudaro_api.mfa_core import StepUp, log_event
 from saudaro_api.models import Company, CompanyMember, Invitation, Profile
 from saudaro_api.schemas import (
     CompanyIn,
@@ -207,7 +208,7 @@ def _valid_uuid(value: str) -> str:
 
 @router.patch("/members/{user_id}", response_model=MemberOut)
 async def change_role(
-    user_id: str, body: RolePatch, request: Request, member: OwnerOnly, session: DbSession
+    user_id: str, body: RolePatch, request: Request, member: OwnerOnly, session: DbSession, _step_up: StepUp
 ) -> MemberOut:
     user_id = _valid_uuid(user_id)
     owners = await _lock_owners(session, member.company_id)
@@ -232,7 +233,9 @@ async def change_role(
 
 
 @router.delete("/members/{user_id}", status_code=204, response_class=Response)
-async def remove_member(user_id: str, request: Request, member: OwnerOrAdmin, session: DbSession) -> Response:
+async def remove_member(
+    user_id: str, request: Request, member: OwnerOrAdmin, session: DbSession, _step_up: StepUp
+) -> Response:
     user_id = _valid_uuid(user_id)
     owners = await _lock_owners(session, member.company_id)
     role = await _target(session, member.company_id, user_id)
@@ -260,7 +263,7 @@ async def remove_member(user_id: str, request: Request, member: OwnerOrAdmin, se
 # ---- invitations ----
 @router.post("/invitations", status_code=201, response_model=InvitationOut)
 async def invite(
-    body: InvitationIn, request: Request, member: OwnerOrAdmin, svc: Svc, session: DbSession
+    body: InvitationIn, request: Request, member: OwnerOrAdmin, svc: Svc, session: DbSession, _step_up: StepUp
 ) -> InvitationOut:
     await hit_or_refuse(session, ratelimit.INVITES_PER_COMPANY, member.company_id)
     already = (
@@ -318,6 +321,7 @@ async def invite(
         company_id=member.company_id,
         metadata={"invitation": row.id, "role": body.role},
     )
+    await log_event(session, request, member.user_id, "team_member_invited", {"role": body.role})
     await session.commit()  # the invitation exists before the email goes out
     link = f"{str(svc.settings.app_base_url).rstrip('/')}/invitations/accept?token={token}"
     await send_quietly(

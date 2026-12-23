@@ -127,3 +127,26 @@ def notification_email(*, to: str, title: str, link: str, manage: str) -> Email:
         _NOTICE.render(title=title, link=link, manage=manage),
         headers={"List-Unsubscribe": f"<{manage}>"},
     )
+
+
+_SECURITY = _env.from_string(
+    "<p><strong>{{ what }}</strong></p>"
+    "<p>When: {{ when }}<br>Device: {{ device }}<br>Approximate location: {{ place }}</p>"
+    '<p><a href="{{ link }}">This was not me, secure my account</a></p>'
+    '<p style="color:#666;font-size:12px">The link opens your security settings, where you can sign out every device '
+    "and change your password. SAUDARO never asks for a code or password by email.</p>"
+)
+
+
+def security_email(*, to: str, what: str, when: str, device: str, place: str, link: str) -> Email:
+    """A notice about a change to the account's sign-in protection. It never holds a code, a key or a password."""
+    text = (
+        f"{what}\n\nWhen: {when}\nDevice: {device}\nApproximate location: {place}\n\n"
+        f"This was not me, secure my account: {link}"
+    )
+    return Email(
+        to,
+        f"SAUDARO security: {what}",
+        text,
+        _SECURITY.render(what=what, when=when, device=device, place=place, link=link),
+    )

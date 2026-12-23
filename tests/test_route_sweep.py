@@ -32,10 +32,20 @@ PUBLIC = {
     ("GET", "/v1/health"),
     ("GET", "/v1/invitations/preview"),
     ("POST", "/v1/invitations/accept"),
+    ("POST", "/v1/auth/recovery"),
 }
 ANY_MEMBER = {  # any signed-in user
     ("POST", "/v1/auth/logout"),
     ("POST", "/v1/auth/change-password"),
+    ("GET", "/v1/security/overview"),
+    ("POST", "/v1/security/mfa/enroll"),
+    ("POST", "/v1/security/mfa/verify-enrollment"),
+    ("POST", "/v1/security/mfa/verify"),
+    ("POST", "/v1/security/mfa/disable"),
+    ("POST", "/v1/security/recovery-codes"),
+    ("GET", "/v1/security/events"),
+    ("GET", "/v1/security/sessions"),
+    ("POST", "/v1/security/sessions/revoke-others"),
     ("GET", "/v1/me"),
     ("PATCH", "/v1/me"),
     ("POST", "/v1/me/avatar"),
@@ -45,6 +55,7 @@ ANY_MEMBER = {  # any signed-in user
     ("GET", "/v1/company/members"),
 }
 OWNER_OR_ADMIN = {
+    ("GET", "/v1/company/security"),
     ("PUT", "/v1/company"),
     ("POST", "/v1/company/reveal-numbers"),
     ("POST", "/v1/company/invitations"),
@@ -52,7 +63,7 @@ OWNER_OR_ADMIN = {
     ("DELETE", "/v1/company/invitations/{invitation_id}"),
     ("DELETE", "/v1/company/members/{user_id}"),
 }
-OWNER_ONLY = {("PATCH", "/v1/company/members/{user_id}")}
+OWNER_ONLY = {("PATCH", "/v1/company/members/{user_id}"), ("PATCH", "/v1/company/security")}
 # Module 2. Readable by a guest or a signed-in user; the answer is shaped by who asks.
 BROWSE = {
     ("GET", "/v1/categories"),

@@ -118,6 +118,9 @@ class SessionOut(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_in: int
     user: UserSummary
+    # After the password: "required" = ask for the authenticator code before using the app, "setup" = the person's
+    # role needs two-step verification and none is set up yet, "none" = nothing more to do.
+    mfa: Literal["none", "required", "setup"] = "none"
 
 
 # ---- profile ----

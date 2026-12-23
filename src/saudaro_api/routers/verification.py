@@ -18,6 +18,7 @@ from saudaro_api.access import throttle_subject
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, OwnerOrAdmin, Svc
 from saudaro_api.errors import AppError
+from saudaro_api.mfa_core import StepUp
 from saudaro_api.models import Company
 from saudaro_api.models_m2 import StoreCertificate, VerificationApplication, VerificationDocument
 from saudaro_api.schemas_m2 import ApplicationCreateIn, Out
@@ -212,6 +213,7 @@ async def upload_paper(
     member: OwnerOrAdmin,
     svc: Svc,
     session: DbSession,
+    _step_up: StepUp,
 ) -> VerificationOut:
     application = await _own_application(session, member.company_id, application_id)
     if application.status not in EDITABLE:
@@ -261,7 +263,7 @@ async def upload_paper(
 
 @router.delete("/applications/{application_id}/documents/{document_id}", response_model=VerificationOut)
 async def delete_paper(
-    application_id: str, document_id: str, member: OwnerOrAdmin, svc: Svc, session: DbSession
+    application_id: str, document_id: str, member: OwnerOrAdmin, svc: Svc, session: DbSession, _step_up: StepUp
 ) -> VerificationOut:
     application = await _own_application(session, member.company_id, application_id)
     if application.status not in EDITABLE:

@@ -43,7 +43,9 @@ ALL_TABLES = (
     "app.email_outbox, app.idempotency_keys, app.outbox, app.reminders_sent, app.notifications, "
     "app.number_counters, app.user_reauth, app.visit_seen, app.email_suppressions, "
     "app.user_consents, app.calc_prefills, app.landed_cost_estimates, app.tool_usage_daily, app.tool_seen, "
-    "app.support_tickets, app.support_attachments, app.content_feedback, app.feedback_seen, app.help_search_misses"
+    "app.support_tickets, app.support_attachments, app.content_feedback, app.feedback_seen, app.help_search_misses, "
+    "app.mfa_factors, app.mfa_recovery_codes, app.security_events, app.mfa_attempts, app.company_settings, "
+    "app.auth_sessions"
 )
 
 
@@ -57,6 +59,7 @@ def make_settings(**overrides: object) -> Settings:
         "database_url": APP_URL,
         "field_enc_keys": ENC_KEYS,
         "breach_check_enabled": False,
+        "mfa_enforcement": False,
     }
     values.update(overrides)
     return Settings(**values)  # type: ignore[arg-type]

@@ -16,6 +16,7 @@ from saudaro_api.access import StoreAdmin, StoreAny, StoreEditor, throttle_subje
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, Svc
 from saudaro_api.errors import AppError
+from saudaro_api.mfa_core import require_enrolled_if_required
 from saudaro_api.models import Company
 from saudaro_api.models_m2 import (
     Category,
@@ -182,6 +183,7 @@ async def patch_store(body: StorePatchIn, member: StoreAdmin, svc: Svc, session:
 
 @router.post("/publish", response_model=SelfStoreOut)
 async def publish_store(request: Request, member: StoreAdmin, svc: Svc, session: DbSession) -> SelfStoreOut:
+    await require_enrolled_if_required(session, svc, member.user_id)  # a store cannot go live without two-step
     profile = await _profile(session, member.company_id)
     if profile is None:
         raise not_found()

@@ -24,6 +24,7 @@ One-time set-up (needs a go-ahead because it changes your Supabase project):
 
 ```powershell
 uv run alembic upgrade head                 # adds the 25 marketplace tables (migration 0003; run as the migrator)
+uv run python scripts/migrate.py            # same, but easier: shows what is pending, applies it, lists the tables (add --dry-run to only look)
 uv run python scripts/setup_storage.py      # creates the 3 buckets: public-media, private-docs, kyc-docs
 uv run python scripts/seed_marketplace.py   # development only: 50 stores, 400 products (--wipe removes them)
 ```

@@ -30,7 +30,7 @@ class FakeVerifier(TokenVerifier):
         user_id = "-".join(parts[1:6])
         for user in self._auth.users.values():
             if user.id == user_id:
-                return {"sub": user.id, "email": user.email}
+                return {"sub": user.id, "email": user.email, **self._auth.claims_of(token)}
         raise AppError("AUTH_SESSION_ENDED", "Sign in again.", 401)
 
 

@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import insert, update
 
-from saudaro_api import audit, growth_core, ratelimit
+from saudaro_api import audit, growth_core, mfa_core, ratelimit
 from saudaro_api.accounts import (
     check_new_password,
     email_fingerprint,
@@ -15,6 +15,7 @@ from saudaro_api.accounts import (
     write_audit,
 )
 from saudaro_api.auth.provider import (
+    AuthSession,
     AuthUnavailable,
     EmailAlreadyExists,
     EmailNotConfirmed,
@@ -167,7 +168,26 @@ async def login(body: LoginIn, request: Request, svc: Svc, session: DbSession) -
         raise upstream_error() from exc
     await ratelimit.clear(session, ratelimit.LOGIN_FAILS_PER_EMAIL, body.email)
     await write_audit(session, request, audit.LOGIN_SUCCESS, actor=issued.user_id)
-    return await session_out(session, issued)
+    out = await session_out(session, issued)
+    return await _after_password(session, svc, request, issued, out)
+
+
+async def _after_password(
+    session: DbSession, svc: Svc, request: Request, issued: AuthSession, out: SessionOut
+) -> SessionOut:
+    """Records the device, sends the new-sign-in notice, and says whether a second step is next."""
+    ip, agent = mfa_core.request_meta(request)
+    digest = mfa_core.device_hash(agent, ip)
+    if await mfa_core.is_new_device(session, issued.user_id, digest):
+        await mfa_core.log_event(session, request, issued.user_id, "login_new_device", {"device_hash": digest})
+        if await mfa_core.signin_alert_on(session, issued.user_id):
+            await mfa_core.notify(svc, request, issued.email, "New sign-in from a device we have not seen before.")
+    await mfa_core.touch_session(session, request, issued.user_id, issued.session_id)
+    if await mfa_core.verified_factor(session, issued.user_id) is not None:
+        return out.model_copy(update={"mfa": "required"})
+    if (await mfa_core.policy_for(session, svc, issued.user_id)).level == "required":
+        return out.model_copy(update={"mfa": "setup"})
+    return out
 
 
 @router.post("/refresh", response_model=SessionOut)
@@ -232,7 +252,7 @@ async def reset_password(body: ResetPasswordIn, request: Request, svc: Svc, sess
 
 @router.post("/change-password", status_code=204, response_class=Response)
 async def change_password(
-    body: ChangePasswordIn, request: Request, svc: Svc, session: DbSession, user: SignedIn
+    body: ChangePasswordIn, request: Request, svc: Svc, session: DbSession, user: mfa_core.StepUp
 ) -> Response:
     if not user.email:
         raise AppError("AUTH_SESSION_ENDED", "Sign in again.", 401)
@@ -256,5 +276,6 @@ async def change_password(
     except AuthUnavailable as exc:
         raise upstream_error() from exc
     await write_audit(session, request, audit.PASSWORD_CHANGED, actor=user.id)
+    await mfa_core.log_event(session, request, user.id, "password_changed")
     await send_quietly(svc.mailer, password_changed_email(to=user.email))
     return Response(status_code=204)

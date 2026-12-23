@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     realtime_database_url: SecretStr | None = None
     # A stream is closed with a `reauth` event after this long, so it never outlives the 15 minute access token.
     stream_max_seconds: int = 840
+    # False lets a deployment run without forcing two-step on the roles that need it (tests, early local work).
+    mfa_enforcement: bool = True
+    # A step-up proves the second factor within this many minutes (doc: MFA prompt, "Sensitive actions").
+    mfa_stepup_minutes: int = 15
+    # A team member whose company turns on "Require two-step" has this many days before setup is forced.
+    mfa_team_grace_days: int = 7
     # Staff routes answer only on this Host (the protected internal address). Unset in production = staff routes off.
     staff_host: str | None = None
 
