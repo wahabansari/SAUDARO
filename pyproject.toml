@@ -39,6 +39,7 @@ dependencies = [
     "uvicorn[standard]>=0.58.0",
     "weasyprint>=70.0",
     "zipstream-ng>=1.9.3",
+    "argon2-cffi>=25.1.0",
 ]
 
 [tool.uv]
