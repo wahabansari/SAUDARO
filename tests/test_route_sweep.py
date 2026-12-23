@@ -1,0 +1,236 @@
+"""Route-by-route checks for the "done when" list: every URL is classified, and each class is probed."""
+
+import re
+from typing import Any
+
+import pytest
+
+from tests.apihelpers import PASSWORD, Api
+
+UUID = "11111111-1111-1111-1111-111111111111"
+
+PUBLIC = {
+    ("POST", "/v1/auth/signup"),
+    ("POST", "/v1/auth/verify-email"),
+    ("POST", "/v1/auth/resend-verification"),
+    ("POST", "/v1/auth/login"),
+    ("POST", "/v1/auth/refresh"),
+    ("POST", "/v1/auth/forgot-password"),
+    ("POST", "/v1/auth/reset-password"),
+    ("GET", "/v1/fx-rates"),
+    ("GET", "/v1/health"),
+    ("GET", "/v1/invitations/preview"),
+    ("POST", "/v1/invitations/accept"),
+}
+ANY_MEMBER = {  # any signed-in user
+    ("POST", "/v1/auth/logout"),
+    ("POST", "/v1/auth/change-password"),
+    ("GET", "/v1/me"),
+    ("PATCH", "/v1/me"),
+    ("GET", "/v1/me/notification-preferences"),
+    ("PUT", "/v1/me/notification-preferences"),
+    ("GET", "/v1/company"),
+    ("GET", "/v1/company/members"),
+}
+OWNER_OR_ADMIN = {
+    ("PUT", "/v1/company"),
+    ("POST", "/v1/company/reveal-numbers"),
+    ("POST", "/v1/company/invitations"),
+    ("GET", "/v1/company/invitations"),
+    ("DELETE", "/v1/company/invitations/{invitation_id}"),
+    ("DELETE", "/v1/company/members/{user_id}"),
+}
+OWNER_ONLY = {("PATCH", "/v1/company/members/{user_id}")}
+# Module 2. Readable by a guest or a signed-in user; the answer is shaped by who asks.
+BROWSE = {
+    ("GET", "/v1/categories"),
+    ("GET", "/v1/categories/{slug}"),
+    ("GET", "/v1/home"),
+    ("GET", "/v1/verification/levels"),
+    ("GET", "/v1/products"),
+    ("GET", "/v1/products/{store_slug}/{product_slug}"),
+    ("POST", "/v1/products/{store_slug}/{product_slug}/view"),
+    ("GET", "/v1/stores"),
+    ("GET", "/v1/stores/{slug}"),
+    ("GET", "/v1/stores/{slug}/passport"),
+    ("GET", "/v1/stores/{slug}/products"),
+    ("GET", "/v1/stores/{slug}/reviews"),
+}
+ENGAGE = {  # any signed-in user
+    ("GET", "/v1/me/compare"),
+    ("PUT", "/v1/me/compare"),
+    ("DELETE", "/v1/me/compare"),
+    ("GET", "/v1/me/saved/products"),
+    ("PUT", "/v1/me/saved/products/{product_id}"),
+    ("DELETE", "/v1/me/saved/products/{product_id}"),
+    ("GET", "/v1/me/saved/stores"),
+    ("PUT", "/v1/me/saved/stores/{slug}"),
+    ("DELETE", "/v1/me/saved/stores/{slug}"),
+    ("GET", "/v1/products/{store_slug}/{product_slug}/tiers"),
+    ("POST", "/v1/products/{store_slug}/{product_slug}/documents/{document_id}/link"),
+    ("POST", "/v1/reports"),
+}
+STORE = {  # members of a company that has a store (importer-only companies get 403)
+    ("GET", "/v1/store"),
+    ("POST", "/v1/store"),
+    ("PATCH", "/v1/store"),
+    ("POST", "/v1/store/publish"),
+    ("POST", "/v1/store/unpublish"),
+    ("POST", "/v1/store/logo"),
+    ("POST", "/v1/store/cover"),
+    ("GET", "/v1/store/stats"),
+    ("GET", "/v1/store/certificates"),
+    ("POST", "/v1/store/certificates"),
+    ("DELETE", "/v1/store/certificates/{certificate_id}"),
+    ("GET", "/v1/store/products"),
+    ("POST", "/v1/store/products"),
+    ("GET", "/v1/store/products/{product_id}"),
+    ("PATCH", "/v1/store/products/{product_id}"),
+    ("DELETE", "/v1/store/products/{product_id}"),
+    ("POST", "/v1/store/products/{product_id}/publish"),
+    ("POST", "/v1/store/products/{product_id}/unpublish"),
+    ("PUT", "/v1/store/products/{product_id}/tiers"),
+    ("PUT", "/v1/store/products/{product_id}/specs"),
+    ("POST", "/v1/store/products/{product_id}/images"),
+    ("PUT", "/v1/store/products/{product_id}/images/order"),
+    ("DELETE", "/v1/store/products/{product_id}/images/{image_id}"),
+    ("POST", "/v1/store/products/{product_id}/documents"),
+    ("DELETE", "/v1/store/products/{product_id}/documents/{document_id}"),
+}
+VERIFICATION = {  # owner or admin of any company
+    ("GET", "/v1/store/verification"),
+    ("POST", "/v1/store/verification/applications"),
+    ("POST", "/v1/store/verification/applications/{application_id}/documents"),
+    ("DELETE", "/v1/store/verification/applications/{application_id}/documents/{document_id}"),
+    ("POST", "/v1/store/verification/applications/{application_id}/submit"),
+}
+STAFF = {
+    ("GET", "/v1/staff/applications"),
+    ("GET", "/v1/staff/applications/{application_id}"),
+    ("POST", "/v1/staff/applications/{application_id}/decision"),
+    ("POST", "/v1/staff/applications/{application_id}/documents/{document_id}/decision"),
+    ("POST", "/v1/staff/applications/{application_id}/documents/{document_id}/link"),
+    ("GET", "/v1/staff/certificates"),
+    ("POST", "/v1/staff/certificates/{certificate_id}/decision"),
+    ("GET", "/v1/staff/certificates/{certificate_id}/link"),
+    ("GET", "/v1/staff/files/{token}"),
+    ("POST", "/v1/staff/products/{product_id}/takedown"),
+    ("GET", "/v1/staff/reports"),
+    ("POST", "/v1/staff/reports/{report_id}/resolve"),
+    ("POST", "/v1/staff/reviews/{review_id}/hide"),
+    ("POST", "/v1/staff/stores/{slug}/restore"),
+    ("POST", "/v1/staff/stores/{slug}/suspend"),
+}
+SIGNED_IN = ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+
+
+def _all_routes(api: Api) -> set[tuple[str, str]]:
+    spec = api.client.get("/openapi.json").json()
+    return {
+        (method.upper(), path)
+        for path, item in spec["paths"].items()
+        for method in item
+        if method in {"get", "post", "put", "patch", "delete"}
+    }
+
+
+def _call(api: Api, method: str, path: str, headers: dict[str, str] | None = None) -> Any:
+    url = re.sub(r"\{[^}]+\}", UUID, path)
+    body: dict[str, Any] = (
+        {"legal_name": "X Ltd", "kind": "both", "country": "PK"} if (method, path) == ("PUT", "/v1/company") else {}
+    )
+    if path == "/v1/company/invitations" and method == "POST":
+        body = {"email": "new@example.com", "role": "viewer"}
+    if path == "/v1/company/members/{user_id}" and method == "PATCH":
+        body = {"role": "viewer"}
+    if path == "/v1/me/notification-preferences" and method == "PUT":
+        body = {"preferences": []}
+    if path == "/v1/auth/change-password":
+        body = {"current_password": "x", "new_password": PASSWORD}
+    return api.client.request(method, url, json=body if method in {"POST", "PUT", "PATCH"} else None, headers=headers)
+
+
+def test_every_route_is_classified(api: Api) -> None:
+    """A new URL fails this test until someone decides who may call it (deny by default)."""
+    assert _all_routes(api) == PUBLIC | BROWSE | SIGNED_IN
+
+
+@pytest.mark.parametrize(("method", "path"), sorted(SIGNED_IN))
+def test_every_signed_in_url_answers_401_without_a_valid_token(api: Api, method: str, path: str) -> None:
+    for headers in (None, {"Authorization": "Bearer not.a.token"}, {"Authorization": "Basic abc"}):
+        response = _call(api, method, path, headers)
+        assert response.status_code == 401, (method, path, headers, response.text)
+        assert response.json()["error"]["code"].startswith("AUTH_")
+        assert "traceback" not in response.text.lower()
+
+
+@pytest.mark.parametrize(("method", "path"), sorted(OWNER_OR_ADMIN | OWNER_ONLY))
+@pytest.mark.parametrize("role", ["viewer", "sales"])
+def test_low_roles_get_403_on_every_edit_url(api: Api, method: str, path: str, role: str) -> None:
+    owner = api.register("amina@example.com")
+    person = api.member(owner, f"{role}@example.com", role)
+    response = _call(api, method, path, Api.bearer(person))
+    assert response.status_code == 403, (method, path, response.text)
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("PATCH", "/v1/company/members/{user_id}"),
+        ("DELETE", "/v1/company/members/{user_id}"),
+        ("DELETE", "/v1/company/invitations/{invitation_id}"),
+    ],
+)
+def test_ids_of_another_company_answer_404_like_missing_ones(api: Api, method: str, path: str) -> None:
+    a = api.register("a@example.com", company_name="Alpha Trading")
+    b = api.register("b@example.com", company_name="Bravo Exports")
+    b_member = api.client.get("/v1/company/members", headers=Api.bearer(b)).json()[0]["user_id"]
+    api.client.post("/v1/company/invitations", json={"email": "x@example.com", "role": "viewer"}, headers=Api.bearer(b))
+    b_invite = api.client.get("/v1/company/invitations", headers=Api.bearer(b)).json()[0]["id"]
+    foreign = b_member if "members" in path else b_invite
+    url = path.replace("{user_id}", foreign).replace("{invitation_id}", foreign)
+    body = {"role": "viewer"} if method == "PATCH" else None
+    foreign_answer = api.client.request(method, url, json=body, headers=Api.bearer(a))
+    missing_answer = api.client.request(
+        method, path.replace("{user_id}", UUID).replace("{invitation_id}", UUID), json=body, headers=Api.bearer(a)
+    )
+    assert foreign_answer.status_code == missing_answer.status_code == 404
+    assert foreign_answer.json()["error"]["code"] == missing_answer.json()["error"]["code"] == "NOT_FOUND"
+    assert foreign_answer.json()["error"]["message"] == missing_answer.json()["error"]["message"]
+    # and B's data is untouched
+    assert len(api.client.get("/v1/company/members", headers=Api.bearer(b)).json()) == 1
+
+
+def test_a_non_uuid_id_is_a_clean_422_not_a_500(api: Api) -> None:
+    owner = api.register("amina@example.com")
+    response = api.client.delete("/v1/company/members/not-a-uuid", headers=Api.bearer(owner))
+    assert response.status_code in {404, 422}
+    assert "error" in response.json() and "request_id" in response.json()["error"]
+
+
+def test_passwords_and_tokens_never_reach_the_logs(api: Api, capfd: pytest.CaptureFixture[str]) -> None:
+    secret = "Zebra-Quartz-Lantern-8842"  # a test-only password
+    api.client.post("/v1/auth/signup", json=api.signup_body("leak@example.com", password=secret))
+    link = api.auth.make_link("leak@example.com", "email")
+    session = api.client.post("/v1/auth/verify-email", json={"token_hash": link}).json()
+    api.client.post("/v1/auth/login", json={"email": "leak@example.com", "password": "wrong-password-123"})
+    api.client.post("/v1/auth/forgot-password", json={"email": "leak@example.com"})
+    api.client.post(
+        "/v1/auth/change-password",
+        json={"current_password": secret, "new_password": secret + "-new"},
+        headers=Api.bearer(session),
+    )
+    api.client.post("/v1/auth/refresh", json={"refresh_token": session["refresh_token"]})
+    out = capfd.readouterr()
+    text = out.out + out.err
+    assert text, "the check is meaningless if nothing was logged"
+    for needle in (
+        secret,
+        secret + "-new",
+        "wrong-password-123",
+        session["access_token"],
+        session["refresh_token"],
+        link,
+    ):
+        assert needle not in text

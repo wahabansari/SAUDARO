@@ -1,0 +1,62 @@
+"""Settings come only from environment variables; the app refuses to start if a required one is missing."""
+
+from functools import lru_cache
+from typing import Literal, Self
+
+from pydantic import AnyHttpUrl, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", frozen=True)
+
+    # No default: a forgotten variable must stop the start, never quietly mean "development".
+    environment: Literal["development", "test", "production"]
+    # The only origin CORS allows (the web app).
+    app_base_url: AnyHttpUrl
+    # Supabase project address; the JWT issuer and key set are derived from it.
+    supabase_url: AnyHttpUrl
+    # Service-role key (admin calls) and anon key (public auth calls). Never logged, never sent to a client.
+    supabase_service_key: SecretStr
+    supabase_anon_key: SecretStr
+    # Runtime database user (saudaro_app): reads and writes app tables, may only add to audit_log.
+    database_url: SecretStr
+    # Versioned AES-256 keys for tax/registration numbers: "1:<base64 of 32 bytes>,2:<...>". Newest version encrypts.
+    field_enc_keys: SecretStr
+    # Where emails go: "console" logs them (development and tests), "resend" calls the Resend API.
+    email_provider: Literal["console", "resend"] = "console"
+    email_api_key: SecretStr | None = None
+    email_from: str = "SAUDARO <no-reply@saudaro.example>"
+    # Password breach list (range query, only a 5 character hash prefix is sent) and the daily rates source.
+    breach_check_enabled: bool = True
+    breach_check_url: str = "https://api.pwnedpasswords.com/range"
+    fx_source_url: str = "https://open.er-api.com/v6/latest/USD"
+
+    # JSON bodies are capped at 256 KB; uploads (multipart to the upload URLs only) may be a little over the 10 MB file cap.
+    max_body_bytes: int = 262_144
+    upload_max_bytes: int = 11_000_000
+    # Staff routes answer only on this Host (the protected internal address). Unset in production = staff routes off.
+    staff_host: str | None = None
+
+    @model_validator(mode="after")
+    def _production_needs_real_email(self) -> Self:
+        if self.environment == "production" and (self.email_provider != "resend" or self.email_api_key is None):
+            raise ValueError("production needs EMAIL_PROVIDER=resend and EMAIL_API_KEY")
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment == "production"
+
+    @property
+    def jwt_issuer(self) -> str:
+        return f"{str(self.supabase_url).rstrip('/')}/auth/v1"
+
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.jwt_issuer}/.well-known/jwks.json"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

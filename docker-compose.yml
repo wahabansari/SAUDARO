@@ -1,0 +1,19 @@
+# Local development database only. Real data lives in Supabase; these credentials are for this container alone.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: saudaro
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - saudaro_api_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d saudaro"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  saudaro_api_pgdata:

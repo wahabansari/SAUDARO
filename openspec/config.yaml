@@ -1,0 +1,24 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  SAUDARO Phase 1 backend only: sign up, sign in and the account screens (profile, company, team, notification
+  settings). Source of truth: docs/architecture-phase1.md.
+  Stack: Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2 async + asyncpg, Alembic, Supabase Auth (login only, called
+  over httpx) and Postgres (private schema `app`), Railway hosting. Packages are managed with uv.
+  Hard rules: only FastAPI is reachable from outside; company id always comes from the membership row, never from the
+  request; other-company data answers 404; no Redis, queue, OTP or extra services; never log passwords, tokens or full
+  tax numbers; errors use the envelope {error:{code,message,request_id}}; unknown request fields are rejected.
+
+rules:
+  proposal:
+    - State what is out of scope and which doc section the change implements.
+  specs:
+    - Every requirement needs at least one scenario, including wrong-company, wrong-role and expired-token cases where they apply.
+  tasks:
+    - Write the failing test first, then the code. Finish with ruff, mypy and pytest passing.
+
+operations:
+  apply:
+    guidance:
+      - Run `uv run ruff check . && uv run mypy && uv run pytest` before marking a task done.

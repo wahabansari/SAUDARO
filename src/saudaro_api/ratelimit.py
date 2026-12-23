@@ -1,0 +1,118 @@
+"""Fixed-window counters and locks kept in Postgres (app.rate_limits), so no Redis is needed."""
+
+import math
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from saudaro_api.errors import AppError
+from saudaro_api.models import RateLimit
+
+
+@dataclass(frozen=True)
+class Limit:
+    name: str
+    max_hits: int
+    window_seconds: int
+    # True: the try that reaches the limit starts a lock for one window (login: 5 wrong passwords lock the email).
+    # False: tries above the limit are refused until the window ends.
+    lock_on_reach: bool = False
+
+
+# Doc section 7.
+LOGIN_FAILS_PER_EMAIL = Limit("login_email", 5, 900, lock_on_reach=True)
+LOGIN_ATTEMPTS_PER_IP = Limit("login_ip", 20, 900)
+SIGNUP_PER_IP = Limit("signup_ip", 5, 3600)
+EMAIL_ACTION_PER_ADDRESS = Limit("email_action", 3, 3600)  # forgot password and resend verification
+INVITE_PREVIEW_PER_IP = Limit("invite_preview_ip", 30, 900)
+INVITES_PER_COMPANY = Limit("invites_company", 20, 86400)
+REQUESTS_PER_USER = Limit("requests_user", 120, 60)
+# Module 2, doc section 9.
+LIST_GUEST = Limit("list_guest", 60, 60)
+LIST_USER = Limit("list_user", 120, 60)
+DETAIL_GUEST = Limit("detail_guest", 60, 60)
+DETAIL_USER = Limit("detail_user", 240, 60)
+DOCUMENT_LINK_PER_USER = Limit("doc_link_user", 30, 3600)
+REPORTS_PER_USER = Limit("reports_user", 10, 86400)
+UPLOADS_PER_STORE = Limit("uploads_store", 60, 3600)
+VIEWS_GUEST = Limit("views_guest", 120, 3600)
+VIEWS_USER = Limit("views_user", 240, 3600)
+
+
+def rate_limited(retry_after: int) -> AppError:
+    return AppError(
+        "AUTH_RATE_LIMITED", "Too many tries. Please wait and try again.", 429, extra={"retry_after": retry_after}
+    )
+
+
+def _key(limit: Limit, subject: str) -> str:
+    return f"{limit.name}:{subject}"[:200]
+
+
+def _seconds_until(moment: datetime, now: datetime) -> int:
+    return max(math.ceil((moment - now).total_seconds()), 1)
+
+
+async def seconds_locked(session: AsyncSession, limit: Limit, subject: str) -> int | None:
+    """Reads without counting: seconds left on a lock, or None."""
+    row = (
+        await session.execute(
+            select(func.max(RateLimit.locked_until), func.now()).where(
+                RateLimit.key == _key(limit, subject), RateLimit.locked_until > func.now()
+            )
+        )
+    ).one()
+    return _seconds_until(row[0], row[1]) if row[0] else None
+
+
+async def hit(session: AsyncSession, limit: Limit, subject: str) -> int | None:
+    """Counts one try. Returns None while allowed, or the seconds to wait."""
+    if (left := await seconds_locked(session, limit, subject)) is not None:
+        return left
+    window = limit.window_seconds
+    start = func.to_timestamp(func.floor(func.extract("epoch", func.now()) / window) * window)
+    statement = pg_insert(RateLimit).values(key=_key(limit, subject), window_start=start, count=1)
+    row = (
+        await session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[RateLimit.key, RateLimit.window_start], set_={"count": RateLimit.count + 1}
+            ).returning(RateLimit.count, RateLimit.window_start, func.now())
+        )
+    ).one()
+    hits, window_start, now = row[0], row[1], row[2]
+    window_end = window_start + timedelta(seconds=window)
+    if limit.lock_on_reach and hits > limit.max_hits:
+        return _seconds_until(window_end, now)  # parallel tries that slipped past the lock check are refused here
+    reached = hits >= limit.max_hits if limit.lock_on_reach else hits > limit.max_hits
+    if not reached:
+        return None
+    if limit.lock_on_reach:
+        await session.execute(
+            update(RateLimit)
+            .where(RateLimit.key == _key(limit, subject), RateLimit.window_start == window_start)
+            .values(locked_until=func.now() + timedelta(seconds=window))
+        )
+        # The try that reached the limit was still a normal (wrong) try; the lock applies from the next one.
+        return None
+    return _seconds_until(window_end, now)
+
+
+async def clear(session: AsyncSession, limit: Limit, subject: str) -> None:
+    """Forgets a subject's counters, for example after a correct password."""
+    await session.execute(delete(RateLimit).where(RateLimit.key == _key(limit, subject)))
+
+
+async def purge_old(session: AsyncSession) -> int:
+    result = await session.execute(
+        delete(RateLimit).where(
+            RateLimit.window_start < func.now() - timedelta(days=2),
+            (RateLimit.locked_until.is_(None)) | (RateLimit.locked_until < func.now()),
+        )
+    )
+    return int(result.rowcount or 0)  # type: ignore[attr-defined]
+
+
+__all__ = ["Limit", "clear", "hit", "purge_old", "rate_limited", "seconds_locked"]

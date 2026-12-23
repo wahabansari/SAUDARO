@@ -1,0 +1,108 @@
+"""Outgoing email: verify and reset links, invitations and security notices. Supabase sends none of them."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+import httpx
+from jinja2 import Environment
+
+from saudaro_api.logging import get_logger
+
+log = get_logger(__name__)
+
+_env = Environment(autoescape=True)  # HTML escaping is on
+
+_INVITE = _env.from_string(
+    "<p>{{ inviter }} invited you to join <strong>{{ company }}</strong> on SAUDARO as {{ role }}.</p>"
+    '<p><a href="{{ link }}">Accept the invitation</a></p><p>The link works for 7 days.</p>'
+)
+_VERIFY = _env.from_string(
+    "<p>Welcome to SAUDARO. Confirm your email address to finish creating your account.</p>"
+    '<p><a href="{{ link }}">Confirm my email</a></p>'
+    "<p>The link works once and for 1 hour. If you did not sign up, ignore this email.</p>"
+)
+_RECOVERY = _env.from_string(
+    "<p>We received a request to reset the password for your SAUDARO account.</p>"
+    '<p><a href="{{ link }}">Choose a new password</a></p>'
+    "<p>The link works once and for 1 hour. If you did not ask for this, ignore this email.</p>"
+)
+_PASSWORD_CHANGED = _env.from_string(
+    "<p>The password for your SAUDARO account was just changed.</p>"
+    "<p>If this was not you, reset your password now and tell your team.</p>"
+)
+
+
+@dataclass(frozen=True)
+class Email:
+    to: str
+    subject: str
+    text: str
+    html: str
+
+
+class Mailer(Protocol):
+    async def send(self, message: Email) -> None: ...
+
+
+class ConsoleMailer:
+    """Development and tests only: the message goes to the log instead of the internet."""
+
+    def __init__(self) -> None:
+        self.sent: list[Email] = []
+
+    async def send(self, message: Email) -> None:
+        self.sent.append(message)
+        log.info("email_console", to_domain=message.to.rpartition("@")[2], subject=message.subject, body=message.text)
+
+
+class ResendMailer:
+    def __init__(self, client: httpx.AsyncClient, api_key: str, sender: str) -> None:
+        self._client = client
+        self._api_key = api_key
+        self._sender = sender
+
+    async def send(self, message: Email) -> None:
+        response = await self._client.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={
+                "from": self._sender,
+                "to": [message.to],
+                "subject": message.subject,
+                "text": message.text,
+                "html": message.html,
+            },
+            timeout=10.0,
+        )
+        response.raise_for_status()
+
+
+def invitation_email(*, to: str, inviter: str, company: str, role: str, link: str) -> Email:
+    text = (
+        f"{inviter} invited you to join {company} on SAUDARO as {role}.\n\nAccept: {link}\n\nThe link works for 7 days."
+    )
+    html = _INVITE.render(inviter=inviter, company=company, role=role, link=link)
+    return Email(to, f"{inviter} invited you to {company} on SAUDARO", text, html)
+
+
+def verification_email(*, to: str, link: str) -> Email:
+    text = f"Confirm your email address to finish creating your SAUDARO account:\n\n{link}\n\nThe link works once and for 1 hour."
+    return Email(to, "Confirm your SAUDARO email", text, _VERIFY.render(link=link))
+
+
+def recovery_email(*, to: str, link: str) -> Email:
+    text = f"Choose a new password for your SAUDARO account:\n\n{link}\n\nThe link works once and for 1 hour. If you did not ask for this, ignore this email."
+    return Email(to, "Reset your SAUDARO password", text, _RECOVERY.render(link=link))
+
+
+def password_changed_email(*, to: str) -> Email:
+    text = "The password for your SAUDARO account was just changed. If this was not you, reset it now."
+    return Email(to, "Your SAUDARO password was changed", text, _PASSWORD_CHANGED.render())
+
+
+async def send_quietly(mailer: Mailer, message: Email) -> None:
+    """A failed notice must never fail the request that triggered it."""
+    try:
+        await mailer.send(message)
+    except Exception:
+        log.exception("email_send_failed", subject=message.subject)

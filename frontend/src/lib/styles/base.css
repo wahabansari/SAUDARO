@@ -1,0 +1,82 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--ink);
+	background: var(--s0);
+	-webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+	margin: 0;
+	letter-spacing: -0.015em;
+	font-weight: 600;
+}
+p {
+	margin: 0;
+}
+a {
+	color: var(--brand);
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+:focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+button {
+	font: inherit;
+}
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+.skip {
+	position: absolute;
+	left: 8px;
+	top: -48px;
+	background: var(--brand);
+	color: #fff;
+	padding: 8px 14px;
+	border-radius: var(--r-pill);
+	z-index: 100;
+}
+.skip:focus {
+	top: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.1ms !important;
+		transition-duration: 0.1ms !important;
+	}
+}
+
+/* Touch targets: small inline links get a 44px hit area on touch screens without changing their look. */
+@media (pointer: coarse) {
+	.row a,
+	.alt a,
+	.logo {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+}
