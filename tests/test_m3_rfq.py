@@ -173,6 +173,12 @@ def test_publish_assigns_a_number_matches_stores_and_cannot_repeat(w: World) -> 
     assert again.status_code == 409 and again.json()["error"]["code"] == "RFQ_NOT_OPEN"
 
 
+def test_the_home_page_counts_open_requests(w: World) -> None:
+    w.publish()
+    w.publish()
+    assert w.c.get("/v1/home").json()["totals"]["open_rfqs"] == 2
+
+
 def test_match_preview_returns_only_a_count(w: World) -> None:
     r = w.c.post("/v1/rfqs/match-preview", json={"category": "rice"}, headers=w.h(w.buyer))
     assert r.status_code == 200 and r.json() == {"count": 2}

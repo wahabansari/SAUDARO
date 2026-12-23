@@ -1,4 +1,4 @@
-"""Fill a development database with sample marketplace data: 20 categories, 50 stores, 400 products.
+"""Fill a development database with sample marketplace data: 8 category groups, 50 stores, 400 products and 8 open RFQs.
 
     uv run python scripts/seed_marketplace.py            # add the sample data (safe to run twice)
     uv run python scripts/seed_marketplace.py --wipe     # remove only what this script added
@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import os
 import random
+import re
 import uuid
 from typing import Any
 
@@ -24,12 +25,36 @@ SEED_DOMAIN = "seed.saudaro.example"
 RNG = random.Random(20261223)  # noqa: S311 - sample data only; the same every run
 
 CATEGORIES: dict[str, list[str]] = {
-    "Food & Agriculture": ["Rice", "Spices", "Tea & Coffee", "Fruits & Vegetables", "Edible Oils"],
-    "Textiles": ["Cotton Fabric", "Denim", "Home Textiles", "Knitwear"],
-    "Leather": ["Leather Jackets", "Gloves", "Footwear"],
-    "Sports": ["Footballs", "Sportswear"],
-    "Surgical": ["Surgical Instruments", "Dental Instruments"],
+    "Rice and grains": ["Basmati rice", "Non-basmati rice", "Wheat and flour"],
+    "Textiles and apparel": ["Cotton fabric", "Denim", "Knitwear", "Home textiles"],
+    "Leather goods": ["Leather jackets", "Gloves", "Footwear"],
+    "Surgical and medical": ["Surgical instruments", "Dental instruments"],
+    "Spices and salt": ["Pink salt", "Whole spices", "Chilli and turmeric"],
+    "Fruits and vegetables": ["Fresh fruit", "Dried fruit", "Citrus"],
+    "Sports goods": ["Footballs", "Sportswear"],
+    "Stone and minerals": ["Marble", "Onyx and granite"],
 }
+PARENT_OF = {child: parent for parent, children in CATEGORIES.items() for child in children}
+# The first stores are named like the design, so the home page reads like the mock-up.
+NAMED_STORES = [
+    ("Al Noor Rice Mills", "PK", "Karachi", "Rice and grains"),
+    ("Lahore Knit Works", "PK", "Lahore", "Textiles and apparel"),
+    ("Sialkot Surgical Co.", "PK", "Sialkot", "Surgical and medical"),
+    ("Khewra Mineral Traders", "PK", "Lahore", "Spices and salt"),
+    ("Peshawar Leather House", "PK", "Lahore", "Leather goods"),
+    ("Multan Orchards", "PK", "Lahore", "Fruits and vegetables"),
+]
+# (product, quantity, unit, category, destination country, port, incoterm, days until quotes close)
+SAMPLE_RFQS = [
+    ("Basmati rice 1121, steam", 100, "tonne", "Rice and grains", "AE", "Jebel Ali", "CIF", 3),
+    ("Cotton knit fabric", 20000, "kg", "Textiles and apparel", "TR", "Istanbul", "FOB", 6),
+    ("Surgical scissors, CE marked", 5000, "pcs", "Surgical and medical", "DE", "Hamburg", "CIP", 2),
+    ("Pink salt, food grade", 40, "tonne", "Spices and salt", "LK", "Colombo", "CFR", 9),
+    ("Leather gloves, lined", 3000, "pcs", "Leather goods", "CA", "Toronto", "FCA", 5),
+    ("Frozen shrimp 21/25", 18, "tonne", "Fruits and vegetables", "KR", "Busan", "CIF", 4),
+    ("Football, match grade", 8000, "pcs", "Sports goods", "SA", "Jeddah", "FOB", 7),
+    ("White marble slabs", 60, "tonne", "Stone and minerals", "EG", "Alexandria", "CFR", 8),
+]
 COUNTRIES = [
     ("PK", "Karachi"),
     ("PK", "Lahore"),
@@ -72,6 +97,7 @@ async def wipe(conn: asyncpg.Connection) -> None:
         f"%@{SEED_DOMAIN}",
     )
     company_ids = [r["company_id"] for r in ids]
+    await conn.execute("DELETE FROM app.rfqs WHERE buyer_company_id = ANY($1)", company_ids)
     await conn.execute("DELETE FROM app.companies WHERE id = ANY($1)", company_ids)
     await conn.execute("DELETE FROM app.profiles WHERE email LIKE $1", f"%@{SEED_DOMAIN}")
     await conn.execute("DELETE FROM app.categories WHERE slug LIKE 'seed-%'")
@@ -102,6 +128,10 @@ async def seed_categories(conn: asyncpg.Connection) -> list[tuple[str, str]]:
 async def seed_store(conn: asyncpg.Connection, n: int, leaves: list[tuple[str, str]], images: int) -> int:
     country, city = RNG.choice(COUNTRIES)
     name = f"{RNG.choice(['Royal', 'Crescent', 'Golden', 'Delta', 'Indus', 'Falcon', 'Pearl', 'Summit'])} {RNG.choice(['Exports', 'Traders', 'Mills', 'Industries', 'Overseas'])} {n:02d}"
+    own_leaves = leaves
+    if n <= len(NAMED_STORES):
+        name, country, city, parent = NAMED_STORES[n - 1]
+        own_leaves = [leaf for leaf in leaves if PARENT_OF.get(leaf[1]) == parent]
     user_id, company_id = uuid.uuid4(), uuid.uuid4()
     await conn.execute(
         "INSERT INTO app.profiles (id, full_name, email) VALUES ($1, $2, $3)",
@@ -120,16 +150,52 @@ async def seed_store(conn: asyncpg.Connection, n: int, leaves: list[tuple[str, s
     await conn.execute(
         "SELECT app.set_company_level($1, $2, $3)", company_id, level, None if level == 1 else _next_year()
     )
-    slug = name.lower().replace(" ", "-")
+    slug = re.sub(r"[^a-z0-9-]+", "", name.lower().replace(" ", "-"))
     await conn.execute(
         "INSERT INTO app.store_profiles (company_id, slug, display_name, about, city, country, main_products, status, published_at)"
         " VALUES ($1, $2, $3, $4, $5, $6, $7, 'published', now() - make_interval(days => $8))",
         company_id, slug, name, f"{name} is a family business exporting since {RNG.randint(1985, 2018)}.", city, country,
-        ", ".join(RNG.sample([c[1] for c in leaves], 3)), RNG.randint(1, 400),
+        ", ".join(RNG.sample([c[1] for c in own_leaves], min(3, len(own_leaves)))), RNG.randint(1, 400),
     )  # fmt: skip
     for _ in range(8):
-        await seed_product(conn, company_id, leaves, images)
+        await seed_product(conn, company_id, own_leaves, images)
     return level
+
+
+async def seed_rfqs(conn: asyncpg.Connection, leaves: list[tuple[str, str]]) -> int:
+    """Three importer companies with open requests, so the board and the home page have something to show."""
+    by_parent: dict[str, str] = {}
+    for leaf_id, leaf_name in leaves:
+        by_parent.setdefault(PARENT_OF[leaf_name], leaf_id)
+    buyers = []
+    for n, (name, country) in enumerate(
+        (("Gulf Trade Partners", "AE"), ("Anatolia Imports", "TR"), ("Rhein Handels GmbH", "DE")), 1
+    ):
+        user_id, company_id = uuid.uuid4(), uuid.uuid4()
+        await conn.execute(
+            "INSERT INTO app.profiles (id, full_name, email) VALUES ($1, $2, $3)",
+            user_id,
+            f"Buyer {n}",
+            f"buyer{n:02d}@{SEED_DOMAIN}",
+        )
+        await conn.execute(
+            "INSERT INTO app.companies (id, legal_name, kind, country, business_type) VALUES ($1, $2, 'importer', $3, 'trading')",
+            company_id, name, country,
+        )  # fmt: skip
+        await conn.execute(
+            "INSERT INTO app.company_members (company_id, user_id, role) VALUES ($1, $2, 'owner')", company_id, user_id
+        )
+        buyers.append((company_id, user_id))
+    for n, (product, qty, unit, parent, dest, port, incoterm, days) in enumerate(SAMPLE_RFQS):
+        company_id, user_id = buyers[n % len(buyers)]
+        await conn.execute(
+            "INSERT INTO app.rfqs (buyer_company_id, created_by, status, number, product_name, category_id, quantity, unit,"
+            " incoterm, dest_country, dest_port, quotes_due_at, visibility, published_at)"
+            " VALUES ($1, $2, 'open', app.next_rfq_number(), $3, $4, $5, $6, $7, $8, $9, now() + make_interval(days => $10),"
+            " 'verified', now() - make_interval(hours => $11))",
+            company_id, user_id, product, by_parent[parent], qty, unit, incoterm, dest, port, days, n * 5 + 2,
+        )  # fmt: skip
+    return len(SAMPLE_RFQS)
 
 
 def _next_year() -> Any:
@@ -220,7 +286,8 @@ async def main() -> None:
         async with conn.transaction():
             leaves = await seed_categories(conn)
             levels = [await seed_store(conn, n, leaves, images) for n in range(1, args.stores + 1)]
-        print(f"Added {len(leaves)} categories, {len(levels)} stores, {len(levels) * 8} products.")
+            rfqs = await seed_rfqs(conn, leaves)
+        print(f"Added {len(leaves)} categories, {len(levels)} stores, {len(levels) * 8} products, {rfqs} open RFQs.")
         print("Open http://localhost:8000/docs and try GET /v1/products, /v1/stores and /v1/categories.")
     finally:
         await conn.close()

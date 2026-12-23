@@ -1,4 +1,7 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
+	import Arrow from '$lib/ui/Arrow.svelte';
+	import BookOpen from 'phosphor-svelte/lib/BookOpen';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import Crumbs from '$lib/ui/m6/Crumbs.svelte';
@@ -98,7 +101,7 @@
 						</div>
 					{/each}
 				{:else}
-					<p class="card" style="padding:20px;margin-top:20px">No terms match. Try the <a href="/help">help centre</a>.</p>
+					<StateMessage icon={BookOpen} title="No terms match" text="Try a shorter word, or look in the help centre."><a class="btn btn-o" href="/help">Open help centre<Arrow /></a></StateMessage>
 				{/each}
 			</div>
 		</div>

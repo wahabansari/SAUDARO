@@ -48,6 +48,8 @@
 		padding: 0 18px 18px;
 	}
 	.badge {
+		position: relative;
+		z-index: 1;
 		width: 52px;
 		height: 52px;
 		margin-top: -26px;

@@ -26,6 +26,7 @@ from saudaro_api.models_m2 import (
     Review,
     StoreCertificate,
 )
+from saudaro_api.models_m3 import Rfq
 from saudaro_api.paging import CursorSigner
 from saudaro_api.presenters import image_urls, lead_days, product_card
 from saudaro_api.schemas_m2 import (
@@ -233,10 +234,20 @@ async def home(request: Request, viewer: ListViewer, svc: Svc, session: DbSessio
         stores, countries = (
             await session.execute(select(func.count(), func.count(func.distinct(PublicStore.c.country))))
         ).one()
+        open_rfqs = await session.scalar(
+            select(func.count())
+            .select_from(Rfq)
+            .where(Rfq.status == "open", Rfq.visibility == "verified", Rfq.number.is_not(None))
+        )
         cache["home"] = HomeOut(
             featured=[product_card(r, svc.storage) for r in featured],
             categories=tree,
-            totals={"stores": stores, "countries": countries, "open_rfqs": 0, "median_first_quote_hours": None},
+            totals={
+                "stores": stores,
+                "countries": countries,
+                "open_rfqs": open_rfqs or 0,
+                "median_first_quote_hours": None,
+            },
         )
     out: HomeOut = cache["home"]
     return out

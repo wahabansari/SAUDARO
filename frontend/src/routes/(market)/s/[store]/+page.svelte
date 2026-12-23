@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import CaretRight from 'phosphor-svelte/lib/CaretRight';
@@ -12,7 +13,7 @@
 	import Package from 'phosphor-svelte/lib/Package';
 	import Globe from 'phosphor-svelte/lib/Globe';
 	import Certificate from 'phosphor-svelte/lib/Certificate';
-	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
+	import Arrow from '$lib/ui/Arrow.svelte';
 	import Star from 'phosphor-svelte/lib/Star';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import ProductCard from '$lib/ui/market/ProductCard.svelte';
@@ -140,7 +141,7 @@
 			{/each}
 		</div>
 	{/if}
-	<a class="row g10 sm pass" href="/s/{s.slug}/passport"><SealCheck size={18} weight="duotone" aria-hidden="true" />View the deal passport: delivery record, disputes and reviews from completed deals<ArrowRight size={16} aria-hidden="true" /></a>
+	<a class="row g10 sm pass" href="/s/{s.slug}/passport"><SealCheck size={18} weight="duotone" aria-hidden="true" />View the deal passport: delivery record, disputes and reviews from completed deals<Arrow /></a>
 
 	<div class="stab" role="tablist">
 		<div class="in">
@@ -166,7 +167,7 @@
 					{#if items.length}
 						<div class="grid3">{#each items as p (p.id)}<ProductCard {p} signedIn={data.signedIn} />{/each}</div>
 						{#if cursor}<div style="display:flex;justify-content:center;padding-top:24px"><button class="btn btn-o" type="button" disabled={loading} onclick={loadMore}>{loading ? 'Loading…' : 'Load more'}</button></div>{/if}
-					{:else}<p class="muted">{data.filters.q || data.filters.group ? 'No products match.' : 'This store has no published products yet.'}</p>{/if}
+					{:else}<StateMessage icon={Package} title={data.filters.q || data.filters.group ? 'No products match' : 'No products published yet'} text={data.filters.q || data.filters.group ? 'Try another word or clear the filter.' : 'This store has not published a listing yet. You can still send it an RFQ.'} />{/if}
 				</section>
 			{:else if data.tab === 'about'}
 				<section class="col g16"><h2 style="font-size:22px">About {s.name}</h2>
@@ -185,7 +186,7 @@
 						<div class="col g12">{#each s.certificates as c (c.code + c.valid_to)}
 							<div class="card row g12 pad" class:exp={expired(c.valid_to)}><span class="t-v ic"><Certificate size={22} weight="duotone" aria-hidden="true" /></span><span class="grow"><b>{c.name}</b><div class="muted sm">{expired(c.valid_to) ? 'Expired' : 'Valid to'} {month(c.valid_to)}</div></span>{#if expired(c.valid_to)}<span class="tag">Expired</span>{:else if c.checked}<span class="tag n"><SealCheck size={13} aria-hidden="true" />Checked</span>{/if}</div>
 						{/each}</div>
-					{:else}<p class="muted">No certificates listed yet.</p>{/if}
+					{:else}<StateMessage icon={Certificate} title="No certificates listed yet" text="This store has not added a certificate. Ask for documents in a message before you order." />{/if}
 				</section>
 			{:else if data.tab === 'reviews'}
 				<section class="col g16"><h2 style="font-size:22px">Reviews from completed orders</h2>

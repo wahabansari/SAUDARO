@@ -1,4 +1,6 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
+	import Package from 'phosphor-svelte/lib/Package';
 	import { invalidateAll } from '$app/navigation';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Dialog from '$lib/ui/rfq/Dialog.svelte';
@@ -61,7 +63,7 @@
 			<div class="inp" style="flex:1;min-width:200px"><input type="search" placeholder="Search your products" aria-label="Search your products" bind:value={q} /></div>
 			<div class="inp sel"><select aria-label="Status" bind:value={filter}><option value="all">All</option><option value="published">Published</option><option value="draft">Draft</option><option value="hidden">Hidden</option></select></div>
 		</div>
-		{#if !rows.length}<p class="muted">{data.items.length ? 'No product matches.' : 'No products yet. Add your first one.'}</p>{:else}
+		{#if !rows.length}<StateMessage icon={Package} title={data.items.length ? 'No product matches' : 'No products yet'} text={data.items.length ? 'Try another word or clear the filter.' : 'Add your first product so buyers can find your store.'} />{:else}
 			<div style="overflow-x:auto"><table class="ac-tbl">
 				<thead><tr><th>Product</th><th>Status</th><th>Views</th><th>Updated</th><th></th></tr></thead>
 				<tbody>{#each rows as p (p.id)}

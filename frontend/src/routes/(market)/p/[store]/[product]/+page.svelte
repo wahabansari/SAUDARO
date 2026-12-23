@@ -12,7 +12,7 @@
 	import DownloadSimple from 'phosphor-svelte/lib/DownloadSimple';
 	import MagnifyingGlassPlus from 'phosphor-svelte/lib/MagnifyingGlassPlus';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
-	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
+	import Arrow from '$lib/ui/Arrow.svelte';
 	import Star from 'phosphor-svelte/lib/Star';
 	import X from 'phosphor-svelte/lib/X';
 	import Art from '$lib/ui/market/Art.svelte';
@@ -262,7 +262,7 @@
 					{#if st.stats.deals_completed}<div class="stat"><b>{st.stats.deals_completed}</b><span>Orders completed</span></div>{/if}
 				</div>
 			{/if}
-			<a class="btn btn-o" href="/s/{p.store.slug}">Visit store<ArrowRight size={16} aria-hidden="true" /></a>
+			<a class="btn btn-o" href="/s/{p.store.slug}">Visit store<Arrow /></a>
 		</div>
 	</section>
 
@@ -332,7 +332,7 @@
 
 	{#if p.related.length}
 		<section class="blk" style="padding-bottom:64px">
-			<div class="sh"><div><h2>Similar listings</h2></div><a class="more" href="/catalog/{p.category.slug}">View all<ArrowRight size={16} aria-hidden="true" /></a></div>
+			<div class="sh"><div><h2>Similar listings</h2></div><a class="more" href="/catalog/{p.category.slug}">View all<Arrow /></a></div>
 			<div class="grid4">{#each p.related.slice(0, 4) as r (r.id)}<ProductCard p={r} signedIn={data.signedIn} />{/each}</div>
 		</section>
 	{/if}

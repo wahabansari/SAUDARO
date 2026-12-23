@@ -1,4 +1,6 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
+	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -109,7 +111,7 @@
 							{#if data.code === h.code}<span class="m6-pill">Selected</span>{:else}<Button variant="outline" size="sm" onclick={() => go({ code: h.code }, true)}>Use this</Button>{/if}
 						</div>
 					{:else}
-						<p class="card" style="padding:20px">No codes found. Try a simpler word like rice or cotton.</p>
+						<StateMessage icon={MagnifyingGlass} title="No codes found" text="Try a simpler word like rice or cotton." />
 					{/each}
 				</div>
 			{/if}

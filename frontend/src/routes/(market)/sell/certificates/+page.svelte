@@ -1,4 +1,6 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
+	import Certificate from 'phosphor-svelte/lib/Certificate';
 	import { invalidateAll } from '$app/navigation';
 	import FormField from '$lib/ui/rfq/FormField.svelte';
 	import Dialog from '$lib/ui/rfq/Dialog.svelte';
@@ -58,7 +60,7 @@
 
 <section class="card ac-card">
 	<div class="row g8" style="justify-content:space-between"><h2>Certificates</h2>{#if canEdit}<Button onclick={() => { open = true; errors = {}; banner = null; }}>Add certificate</Button>{/if}</div>
-	{#if !data.certs.length}<p class="muted">No certificates yet. Buyers filter by Halal, HACCP and ISO, so add the ones you hold.</p>{:else}
+	{#if !data.certs.length}<StateMessage icon={Certificate} title="No certificates yet" text="Buyers filter by Halal, HACCP and ISO, so add the ones you hold." />{:else}
 		<div style="overflow-x:auto"><table class="ac-tbl">
 			<thead><tr><th>Type</th><th>Number</th><th>Issuer</th><th>Valid</th><th>Status</th><th></th></tr></thead>
 			<tbody>{#each data.certs as c (c.id)}

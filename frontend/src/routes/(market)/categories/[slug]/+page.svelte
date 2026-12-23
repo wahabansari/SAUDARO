@@ -1,6 +1,8 @@
 <script lang="ts">
+	import StateMessage from '$lib/ui/StateMessage.svelte';
+	import Package from 'phosphor-svelte/lib/Package';
 	import CaretRight from 'phosphor-svelte/lib/CaretRight';
-	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
+	import Arrow from '$lib/ui/Arrow.svelte';
 	import FileText from 'phosphor-svelte/lib/FileText';
 	import ProductCard from '$lib/ui/market/ProductCard.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
@@ -57,10 +59,10 @@
 
 <section class="sec">
 	<div class="wrap">
-		<div class="sh"><div><h2>Popular {c.name.toLowerCase()} products</h2></div><a class="more" href="/catalog/{c.slug}">See all{m ? ` ${m.products} products` : ''}<ArrowRight size={16} aria-hidden="true" /></a></div>
+		<div class="sh"><div><h2>Popular {c.name.toLowerCase()} products</h2></div><a class="more" href="/catalog/{c.slug}">See all{m ? ` ${m.products} products` : ''}<Arrow /></a></div>
 		{#if data.popular.length}
 			<div class="grid">{#each data.popular as p (p.id)}<ProductCard {p} signedIn={data.signedIn} />{/each}</div>
-		{:else}<p class="muted">No products are listed in this category yet.</p>{/if}
+		{:else}<StateMessage icon={Package} title="No products in this category yet" text="Stores have not published a listing here yet. Post an RFQ and verified exporters can quote for you."><a class="btn btn-p" href="/rfqs/new">Post an RFQ<Arrow /></a></StateMessage>{/if}
 	</div>
 </section>
 
