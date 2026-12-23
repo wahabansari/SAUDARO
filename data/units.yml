@@ -1,0 +1,27 @@
+- code: kg
+  label: Kilogram
+  kind: weight
+  to_tonne: 0.001
+- code: tonne
+  label: Tonne
+  kind: weight
+  to_tonne: 1
+- code: lb
+  label: Pound
+  kind: weight
+  to_tonne: 0.00045359237
+- code: pcs
+  label: Pieces
+  kind: count
+- code: box
+  label: Boxes
+  kind: count
+- code: m
+  label: Metre
+  kind: length
+- code: m2
+  label: Square metre
+  kind: area
+- code: l
+  label: Litre
+  kind: volume

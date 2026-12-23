@@ -68,6 +68,7 @@ from saudaro_api.schemas_m3 import (
     RfqRow,
 )
 from saudaro_api.storage import DEAL_BUCKET, SIGNED_LINK_SECONDS, StorageUnavailable
+from saudaro_api.tools_core import consume_prefill
 
 router = APIRouter(prefix="/v1/rfqs", tags=["rfq"])
 
@@ -158,7 +159,13 @@ async def _quoting_companies(session: DbSession, rfq_id: str) -> list[str]:
 
 # ------------------------------------------------------------------ drafts and reads
 @router.post("", response_model=RfqOut, status_code=201)
-async def create_draft(body: RfqFields, member: BuyerEditor, svc: Svc, session: DbSession) -> RfqOut:
+async def create_draft(
+    body: RfqFields,
+    member: BuyerEditor,
+    svc: Svc,
+    session: DbSession,
+    prefill_token: Annotated[str | None, Query(min_length=22, max_length=22, pattern=r"^[A-Za-z0-9_-]+$")] = None,
+) -> RfqOut:
     await require_buyer_company(session, member)
     limit = ratelimit.RFQ_CREATE_NEW if await is_new_company(session, member.company_id) else ratelimit.RFQ_CREATE
     await throttle_subject(svc, limit, member.company_id)
@@ -170,6 +177,8 @@ async def create_draft(body: RfqFields, member: BuyerEditor, svc: Svc, session: 
     )
     if errors:
         raise field_errors(errors)
+    if prefill_token:  # the Module 6 calculator link: one use, inside this same transaction
+        await consume_prefill(session, prefill_token)
     rfq = Rfq(buyer_company_id=member.company_id, created_by=member.user_id, status="draft", **values)
     session.add(rfq)
     await session.flush()

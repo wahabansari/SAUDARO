@@ -1,0 +1,32 @@
+- country: AE
+  name: United Arab Emirates
+  currency: AED
+  basis: CIF
+  tax_label: VAT
+  tax_rate: 5
+  checked_on: '2026-12-01'
+  source_url: https://www.dubaicustoms.gov.ae
+- country: SA
+  name: Saudi Arabia
+  currency: SAR
+  basis: CIF
+  tax_label: VAT
+  tax_rate: 15
+  checked_on: '2026-12-01'
+  source_url: https://zatca.gov.sa
+- country: GB
+  name: United Kingdom
+  currency: GBP
+  basis: CIF
+  tax_label: VAT
+  tax_rate: 20
+  checked_on: '2026-12-01'
+  source_url: https://www.gov.uk/trade-tariff
+- country: US
+  name: United States
+  currency: USD
+  basis: FOB
+  tax_label: Sales tax
+  tax_rate: 0
+  checked_on: '2026-12-01'
+  source_url: https://hts.usitc.gov

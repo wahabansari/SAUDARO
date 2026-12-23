@@ -1,0 +1,177 @@
+terms:
+- slug: incoterms
+  term: Incoterms
+  definition: Standard rules that say who arranges and pays for transport, insurance and customs between buyer and seller.
+  aliases:
+  - incoterm
+  - trade terms
+  related:
+  - fob
+  - cif
+- slug: fob
+  term: FOB
+  definition: Free On Board. The seller loads the goods on the ship. The buyer pays freight and insurance from there.
+  aliases:
+  - free on board
+  related:
+  - cif
+  - incoterms
+- slug: cif
+  term: CIF
+  definition: Cost, Insurance and Freight. The seller pays freight and minimum insurance to the destination port.
+  aliases:
+  - cost insurance and freight
+  related:
+  - fob
+  - incoterms
+- slug: exw
+  term: EXW
+  definition: Ex Works. The buyer collects the goods at the seller's premises and carries all cost and risk from there.
+  aliases:
+  - ex works
+  related:
+  - incoterms
+- slug: ddp
+  term: DDP
+  definition: Delivered Duty Paid. The seller delivers the goods cleared for import and pays duty and tax.
+  aliases:
+  - delivered duty paid
+  related:
+  - incoterms
+- slug: hs-code
+  term: HS code
+  definition: A number that classifies a product for customs. The first 6 digits are the same in every country.
+  aliases:
+  - hs
+  - harmonized system
+  - tariff code
+  - hs number
+  related:
+  - customs-value
+- slug: customs-duty
+  term: Customs duty
+  definition: A tax charged by the importing country on goods, as a percentage of the customs value.
+  aliases:
+  - duty
+  - tariff
+  - import duty
+  related:
+  - customs-value
+  - vat
+- slug: customs-value
+  term: Customs value
+  definition: The value customs uses to calculate duty. Some countries use CIF value, others FOB value.
+  aliases:
+  - declared value
+  related:
+  - customs-duty
+- slug: vat
+  term: VAT
+  definition: Value added tax charged on imports, usually on customs value plus duty.
+  aliases:
+  - gst
+  - sales tax
+  - import tax
+  related:
+  - customs-duty
+- slug: bill-of-lading
+  term: Bill of lading
+  definition: A document from the carrier that proves the goods were shipped, lists them and often controls who can collect
+    them.
+  aliases:
+  - bl
+  - b/l
+  related:
+  - packing-list
+- slug: commercial-invoice
+  term: Commercial invoice
+  definition: The seller's invoice for the goods. Customs uses it to check value and goods.
+  aliases:
+  - invoice
+  related:
+  - proforma-invoice
+- slug: proforma-invoice
+  term: Proforma invoice
+  definition: An invoice sent before shipment that states the agreed price and terms. It is not a demand for payment by itself.
+  aliases:
+  - pi
+  - pro forma invoice
+  related:
+  - commercial-invoice
+- slug: packing-list
+  term: Packing list
+  definition: A list of what is in each package, with weights and sizes.
+  aliases:
+  - packing slip
+  related:
+  - bill-of-lading
+- slug: certificate-of-origin
+  term: Certificate of origin
+  definition: A document that states the country where the goods were made. It can lower duty under trade agreements.
+  aliases:
+  - coo
+  related:
+  - hs-code
+- slug: fcl
+  term: FCL
+  definition: Full Container Load. One buyer fills a whole container.
+  aliases:
+  - full container load
+  related:
+  - lcl
+- slug: lcl
+  term: LCL
+  definition: Less than Container Load. Goods share a container with other shippers.
+  aliases:
+  - less than container load
+  related:
+  - fcl
+- slug: teu
+  term: TEU
+  definition: Twenty-foot Equivalent Unit. A 40 foot container counts as 2 TEU.
+  aliases:
+  - twenty foot equivalent
+  related:
+  - fcl
+- slug: moq
+  term: MOQ
+  definition: Minimum Order Quantity. The smallest quantity a seller will accept.
+  aliases:
+  - minimum order quantity
+  related: []
+- slug: landed-cost
+  term: Landed cost
+  definition: 'The full cost of goods delivered to the buyer: goods, freight, insurance, duty, tax and local charges.'
+  aliases:
+  - total landed cost
+  related:
+  - customs-duty
+  - incoterms
+- slug: letter-of-credit
+  term: Letter of credit
+  definition: A bank promise to pay the seller when the documents match the terms.
+  aliases:
+  - lc
+  - l/c
+  related: []
+- slug: freight-forwarder
+  term: Freight forwarder
+  definition: A company that books transport and handles paperwork for shipments.
+  aliases:
+  - forwarder
+  related:
+  - bill-of-lading
+- slug: port-of-loading
+  term: Port of loading
+  definition: The port where goods are put on the ship.
+  aliases:
+  - pol
+  related:
+  - port-of-discharge
+- slug: port-of-discharge
+  term: Port of discharge
+  definition: The port where goods are taken off the ship.
+  aliases:
+  - pod
+  related:
+  - port-of-loading

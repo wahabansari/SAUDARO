@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import asyncpg
@@ -40,7 +41,9 @@ ALL_TABLES = (
     "app.audit_log, app.rate_limits, app.fx_rates, app.categories, app.reports, app.saved_stores, "
     "app.saved_products, app.compare_sets, app.expiry_reminders, app.store_daily_stats, "
     "app.email_outbox, app.idempotency_keys, app.outbox, app.reminders_sent, app.notifications, "
-    "app.number_counters, app.user_reauth, app.visit_seen, app.email_suppressions"
+    "app.number_counters, app.user_reauth, app.visit_seen, app.email_suppressions, "
+    "app.user_consents, app.calc_prefills, app.landed_cost_estimates, app.tool_usage_daily, app.tool_seen, "
+    "app.support_tickets, app.support_attachments, app.content_feedback, app.feedback_seen, app.help_search_misses"
 )
 
 
@@ -57,6 +60,20 @@ def make_settings(**overrides: object) -> Settings:
     }
     values.update(overrides)
     return Settings(**values)  # type: ignore[arg-type]
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+async def load_reference_content() -> None:
+    """The reference tables (HS codes, Incoterms, help, ...) are filled once from the real files, like a deploy does."""
+    from saudaro_api.content_sync import sync
+
+    database = Database(APP_URL)
+    try:
+        await sync(database, REPO_ROOT)
+    finally:
+        await database.close()
 
 
 @pytest.fixture
@@ -89,6 +106,7 @@ def database_ready() -> bool:
         pytest.skip(f"Postgres is not reachable ({exc.__class__.__name__}); run `docker compose up -d`")
     env = {**os.environ, "MIGRATION_DATABASE_URL": MIGRATOR_URL}
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True, env=env, capture_output=True)
+    asyncio.run(load_reference_content())
     return True
 
 

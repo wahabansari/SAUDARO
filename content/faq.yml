@@ -1,0 +1,25 @@
+buyers:
+- q: How do I find a verified seller?
+  a: Search the marketplace and look for the verified badge on a store. Verification means we checked the company papers.
+- q: How do I ask for a price?
+  a: Open a product and send a request for quotation (RFQ). Sellers reply with their price and terms.
+- q: Can I compare the full cost of importing?
+  a: Yes. Use the landed cost calculator. It adds freight, insurance, duty and tax to the goods price.
+sellers:
+- q: How do I become a verified seller?
+  a: Complete your company profile and upload the documents we ask for. Staff review them in the days shown on the verification
+    page.
+- q: Who pays Saudaro fees?
+  a: Fees depend on your plan. See the plans page for the current list.
+- q: How do I send an invoice?
+  a: Open the order and choose Create invoice. You can share it as a link or PDF.
+payments:
+- q: Does Saudaro hold my money?
+  a: No. Payments go between buyer and seller. Saudaro records the status but never holds funds.
+- q: What if there is a payment problem?
+  a: Open a dispute from the order within the days shown on the dispute page.
+shipping:
+- q: What is an Incoterm?
+  a: A standard rule that says who pays for transport, insurance and customs. See the Incoterms guide.
+- q: What is an HS code?
+  a: A product number used by customs. Use the HS code finder to look one up.

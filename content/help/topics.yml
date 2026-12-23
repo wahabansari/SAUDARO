@@ -1,0 +1,33 @@
+topics:
+- slug: getting-started
+  title: Getting started
+  blurb: Create your account and find your way around.
+  audience: both
+- slug: buying
+  title: Buying and RFQs
+  blurb: Ask for prices and place orders.
+  audience: buyer
+- slug: selling
+  title: Selling and your store
+  blurb: Set up your store and answer buyers.
+  audience: seller
+- slug: orders-payments
+  title: Orders and payments
+  blurb: Track orders, payments and documents.
+  audience: both
+- slug: shipping-customs
+  title: Shipping and customs
+  blurb: Incoterms, HS codes and landed cost.
+  audience: both
+- slug: verification
+  title: Verification
+  blurb: Get your company verified.
+  audience: both
+- slug: disputes
+  title: Disputes and refunds
+  blurb: What to do when something goes wrong.
+  audience: both
+- slug: account-security
+  title: Account and security
+  blurb: Passwords, sign in and privacy.
+  audience: both

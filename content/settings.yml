@@ -1,0 +1,15 @@
+support_whatsapp: null
+support_email: support@saudaro.example
+support_phone: null
+support_hours_text: Monday to Friday, 9:00 to 18:00 (Gulf Standard Time)
+reply_time_text: We reply within 1 working day.
+dispute_open_days: 7
+dispute_reply_days: 5
+dispute_review_days: 3
+verification_review_days_min: 2
+verification_review_days_max: 5
+incoterms_edition: Incoterms 2020
+incoterms_note: Incoterms are rules from the International Chamber of Commerce. Always write the term and place in your contract.
+hs_edition: HS 2022
+guides_reviewed_on: '2026-12-01'
+cookie_notice_version: 1

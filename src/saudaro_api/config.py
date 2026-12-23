@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     breach_check_enabled: bool = True
     breach_check_url: str = "https://api.pwnedpasswords.com/range"
     fx_source_url: str = "https://open.er-api.com/v6/latest/USD"
+    support_inbox_email: str = "support@saudaro.example"  # where new support tickets are sent
+    content_dir: str = "."  # folder that holds content/ and data/ (the repo root)
 
     # JSON bodies are capped at 256 KB; uploads (multipart to the upload URLs only) may be a little over the 10 MB file cap.
     max_body_bytes: int = 262_144

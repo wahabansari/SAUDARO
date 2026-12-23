@@ -72,6 +72,18 @@ VISIT_BEACON = Limit("visit_beacon", 120, 60)  # per store
 VERIFY_LOOKUP = Limit("verify_lookup", 60, 60)  # per guest address
 
 
+# Module 6 (doc section 6): public routes, counted per caller address.
+REF_READ = Limit("ref_read", 300, 60)
+REF_SEARCH = Limit("ref_search", 120, 60)
+LANDED_CALC = Limit("landed_calc", 60, 60)
+PREFILL_MAKE = Limit("prefill_make", 20, 3600)
+SUPPORT_UPLOAD = Limit("support_upload", 20, 3600)
+TICKET_IP = Limit("ticket_ip", 5, 3600)
+TICKET_EMAIL = Limit("ticket_email", 10, 86400)
+TICKET_CONFIRM_EMAIL = Limit("ticket_confirm", 3, 86400)
+FEEDBACK_VOTE = Limit("feedback_vote", 30, 3600)
+
+
 def rate_limited(retry_after: int) -> AppError:
     return AppError(
         "AUTH_RATE_LIMITED", "Too many tries. Please wait and try again.", 429, extra={"retry_after": retry_after}

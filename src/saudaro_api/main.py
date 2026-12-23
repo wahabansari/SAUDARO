@@ -36,6 +36,7 @@ from saudaro_api.routers import (
     payments,
     plans,
     product_imports,
+    public_ref,
     reviews,
     rfq,
     samples,
@@ -46,7 +47,9 @@ from saudaro_api.routers import (
     store_share,
     stores_public,
     stream,
+    support,
     threads,
+    tools,
     verification,
 )
 from saudaro_api.security import BreachChecker, FieldCrypto, HibpBreachChecker, NoBreachChecker
@@ -180,6 +183,10 @@ def create_app(
         growth.router,
         growth.staff,
         exports.router,
+        public_ref.router,
+        tools.public,
+        tools.signed,
+        support.router,
     ):
         app.include_router(router)
     return app

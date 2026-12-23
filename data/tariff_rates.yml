@@ -1,0 +1,792 @@
+- country: AE
+  code: '100630'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '100630'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '100630'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '100630'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '100620'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '100620'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '100620'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '100620'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: 090111
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: 090111
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: 090111
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: 090111
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: 090230
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: 090230
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: 090230
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: 090230
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: 090411
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: 090411
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: 090411
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: 090411
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: 080410
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: 080410
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: 080410
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: 080410
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: 080711
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: 080711
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: 080711
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: 080711
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '070310'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '070310'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '070310'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '070310'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '170199'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '170199'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '170199'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '170199'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '151190'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '151190'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '151190'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '151190'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '520100'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '520100'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '520100'
+  duty_pct: 8.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '520100'
+  duty_pct: 12.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '520811'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '520811'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '520811'
+  duty_pct: 8.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '520811'
+  duty_pct: 12.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '610910'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '610910'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '610910'
+  duty_pct: 8.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '610910'
+  duty_pct: 12.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '620342'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '620342'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '620342'
+  duty_pct: 8.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '620342'
+  duty_pct: 12.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '630260'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '630260'
+  duty_pct: 10
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '630260'
+  duty_pct: 8.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '630260'
+  duty_pct: 12.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '420221'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '420221'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '420221'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '420221'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '640399'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '640399'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '640399'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '640399'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '410120'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '410120'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '410120'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '410120'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '390110'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '390110'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '390110'
+  duty_pct: 4.8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '390110'
+  duty_pct: 7.2
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '340220'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '340220'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '340220'
+  duty_pct: 4.8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '340220'
+  duty_pct: 7.2
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '281511'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '281511'
+  duty_pct: 6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '281511'
+  duty_pct: 4.8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '281511'
+  duty_pct: 7.2
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '720836'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '720836'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '720836'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '720836'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '730890'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '730890'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '730890'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '730890'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '760611'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '760611'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '760611'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '760611'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '820559'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '820559'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '820559'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '820559'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '841810'
+  duty_pct: 3
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '841810'
+  duty_pct: 3
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '841810'
+  duty_pct: 2.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '841810'
+  duty_pct: 3.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '842951'
+  duty_pct: 3
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '842951'
+  duty_pct: 3
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '842951'
+  duty_pct: 2.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '842951'
+  duty_pct: 3.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '851712'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '851712'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '851712'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '851712'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '850440'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '850440'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '850440'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '850440'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '853950'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '853950'
+  duty_pct: 5
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '853950'
+  duty_pct: 4.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '853950'
+  duty_pct: 6.0
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '940360'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '940360'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '940360'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '940360'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '950300'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '950300'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '950300'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '950300'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'
+- country: AE
+  code: '691110'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.dubaicustoms.gov.ae
+  checked_on: '2026-12-01'
+- country: SA
+  code: '691110'
+  duty_pct: 8
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://zatca.gov.sa
+  checked_on: '2026-12-01'
+- country: GB
+  code: '691110'
+  duty_pct: 6.4
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://www.gov.uk/trade-tariff
+  checked_on: '2026-12-01'
+- country: US
+  code: '691110'
+  duty_pct: 9.6
+  note: 'Sample value: staff must verify before launch.'
+  source_url: https://hts.usitc.gov
+  checked_on: '2026-12-01'

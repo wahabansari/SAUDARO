@@ -1,0 +1,210 @@
+- term: basmati rice
+  code: '100630'
+  weight: 2
+- term: rice
+  code: '100630'
+  weight: 1
+- term: white rice
+  code: '100630'
+  weight: 1
+- term: basmati
+  code: '100630'
+  weight: 1
+- term: brown rice
+  code: '100620'
+  weight: 2
+- term: green coffee
+  code: 090111
+  weight: 2
+- term: coffee beans
+  code: 090111
+  weight: 1
+- term: black tea
+  code: 090230
+  weight: 2
+- term: tea
+  code: 090230
+  weight: 1
+- term: black pepper
+  code: 090411
+  weight: 2
+- term: pepper
+  code: 090411
+  weight: 1
+- term: dates
+  code: 080410
+  weight: 2
+- term: khajoor
+  code: 080410
+  weight: 1
+- term: watermelon
+  code: 080711
+  weight: 2
+- term: onion
+  code: '070310'
+  weight: 2
+- term: onions
+  code: '070310'
+  weight: 1
+- term: sugar
+  code: '170199'
+  weight: 2
+- term: white sugar
+  code: '170199'
+  weight: 1
+- term: palm oil
+  code: '151190'
+  weight: 2
+- term: cooking oil
+  code: '151190'
+  weight: 1
+- term: raw cotton
+  code: '520100'
+  weight: 2
+- term: cotton
+  code: '520100'
+  weight: 1
+- term: cotton fabric
+  code: '520811'
+  weight: 2
+- term: cotton cloth
+  code: '520811'
+  weight: 1
+- term: t-shirt
+  code: '610910'
+  weight: 2
+- term: tshirt
+  code: '610910'
+  weight: 1
+- term: t shirt
+  code: '610910'
+  weight: 1
+- term: jeans
+  code: '620342'
+  weight: 2
+- term: trousers
+  code: '620342'
+  weight: 1
+- term: denim
+  code: '620342'
+  weight: 1
+- term: towels
+  code: '630260'
+  weight: 2
+- term: bath towel
+  code: '630260'
+  weight: 1
+- term: handbag
+  code: '420221'
+  weight: 2
+- term: leather bag
+  code: '420221'
+  weight: 1
+- term: leather shoes
+  code: '640399'
+  weight: 2
+- term: shoes
+  code: '640399'
+  weight: 1
+- term: raw hide
+  code: '410120'
+  weight: 2
+- term: cow hide
+  code: '410120'
+  weight: 1
+- term: polyethylene
+  code: '390110'
+  weight: 2
+- term: plastic granules
+  code: '390110'
+  weight: 1
+- term: ldpe
+  code: '390110'
+  weight: 1
+- term: detergent
+  code: '340220'
+  weight: 2
+- term: washing powder
+  code: '340220'
+  weight: 1
+- term: caustic soda
+  code: '281511'
+  weight: 2
+- term: sodium hydroxide
+  code: '281511'
+  weight: 1
+- term: steel plate
+  code: '720836'
+  weight: 2
+- term: hot rolled steel
+  code: '720836'
+  weight: 1
+- term: steel structure
+  code: '730890'
+  weight: 2
+- term: steel frames
+  code: '730890'
+  weight: 1
+- term: aluminium sheet
+  code: '760611'
+  weight: 2
+- term: aluminum sheet
+  code: '760611'
+  weight: 1
+- term: hand tools
+  code: '820559'
+  weight: 2
+- term: tools
+  code: '820559'
+  weight: 1
+- term: refrigerator
+  code: '841810'
+  weight: 2
+- term: fridge
+  code: '841810'
+  weight: 1
+- term: wheel loader
+  code: '842951'
+  weight: 2
+- term: loader
+  code: '842951'
+  weight: 1
+- term: mobile phone
+  code: '851712'
+  weight: 2
+- term: smartphone
+  code: '851712'
+  weight: 1
+- term: cell phone
+  code: '851712'
+  weight: 1
+- term: charger
+  code: '850440'
+  weight: 2
+- term: adapter
+  code: '850440'
+  weight: 1
+- term: led bulb
+  code: '853950'
+  weight: 2
+- term: led light
+  code: '853950'
+  weight: 1
+- term: wooden furniture
+  code: '940360'
+  weight: 2
+- term: furniture
+  code: '940360'
+  weight: 1
+- term: toys
+  code: '950300'
+  weight: 2
+- term: toy
+  code: '950300'
+  weight: 1
+- term: porcelain
+  code: '691110'
+  weight: 2
+- term: dinner set
+  code: '691110'
+  weight: 1

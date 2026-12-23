@@ -66,7 +66,14 @@ MODULE5_TABLES = {
     "usage_counters",
     "visit_seen",
 }
-TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES | MODULE5_TABLES
+MODULE6_TABLES = {
+    "site_settings", "fx_history", "user_consents", "incoterms", "hs_groups", "hs_parents", "hs_codes", "hs_aliases",
+    "hs_notes", "tariff_countries", "tariff_rates", "ports", "container_types", "units", "glossary_terms", "faq_items",
+    "help_topics", "help_articles", "help_search_misses", "content_sync_runs", "calc_prefills",
+    "landed_cost_estimates", "tool_usage_daily", "tool_seen", "support_tickets", "support_attachments",
+    "content_feedback", "feedback_seen",
+}  # fmt: skip
+TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES | MODULE5_TABLES | MODULE6_TABLES
 NEW_COMPANY = "INSERT INTO app.companies (legal_name, kind, country) VALUES (:n, 'both', 'PK') RETURNING id"
 
 

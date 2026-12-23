@@ -345,9 +345,56 @@ INVOICING = {
     ("GET", "/v1/stores/me/share/qr.svg"),
     ("GET", "/v1/stores/me/share/stats"),
 }
-PUBLIC = PUBLIC | PUBLIC_M5
+# Module 6: public reference data, the calculator, support and feedback need no sign in. Prefills, preferences,
+# consent and saved estimates need a signed in user (estimates also a company, the server checks roles inside).
+PUBLIC_M6 = {
+    ("GET", "/v1/public/site-config"),
+    ("GET", "/v1/public/fx-rates"),
+    ("GET", "/v1/public/incoterms"),
+    ("GET", "/v1/public/glossary"),
+    ("GET", "/v1/public/glossary/{slug}"),
+    ("GET", "/v1/public/faqs"),
+    ("GET", "/v1/public/help/topics"),
+    ("GET", "/v1/public/help/search"),
+    ("GET", "/v1/public/help/articles/{slug}"),
+    ("GET", "/v1/public/hs/groups"),
+    ("GET", "/v1/public/hs/search"),
+    ("GET", "/v1/public/hs/suggest"),
+    ("GET", "/v1/public/hs/{code}"),
+    ("GET", "/v1/public/tariffs/countries"),
+    ("GET", "/v1/public/ports"),
+    ("GET", "/v1/public/content-index"),
+    ("GET", "/v1/public/tools/landed-cost/options"),
+    ("POST", "/v1/public/tools/landed-cost/calculate"),
+    ("POST", "/v1/public/tools/prefills"),
+    ("POST", "/v1/public/support/attachments"),
+    ("POST", "/v1/public/support/tickets"),
+    ("POST", "/v1/public/feedback"),
+}
+TOOLS_M6 = {
+    ("GET", "/v1/prefills/{token}"),
+    ("GET", "/v1/me/preferences"),
+    ("PUT", "/v1/me/preferences"),
+    ("PUT", "/v1/me/consent"),
+    ("GET", "/v1/me/landed-cost-estimates"),
+    ("POST", "/v1/me/landed-cost-estimates"),
+    ("GET", "/v1/me/landed-cost-estimates/{estimate_id}"),
+    ("DELETE", "/v1/me/landed-cost-estimates/{estimate_id}"),
+}
+PUBLIC = PUBLIC | PUBLIC_M5 | PUBLIC_M6
 SIGNED_IN = (
-    INVOICING | RFQ | CHAT | ORDERS | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+    TOOLS_M6
+    | INVOICING
+    | RFQ
+    | CHAT
+    | ORDERS
+    | ANY_MEMBER
+    | OWNER_OR_ADMIN
+    | OWNER_ONLY
+    | ENGAGE
+    | STORE
+    | VERIFICATION
+    | STAFF
 )
 
 

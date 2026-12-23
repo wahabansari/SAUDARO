@@ -6,6 +6,9 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev
+# Reference content (help articles, HS codes, tariffs) is copied into the database by `python -m saudaro_api.cli content sync`.
+COPY content ./content
+COPY data ./data
 
 FROM python:3.12-slim
 # WeasyPrint draws invoice PDFs with Pango; the fonts cover Latin, Arabic, Devanagari and Urdu (Noto).

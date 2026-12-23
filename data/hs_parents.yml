@@ -1,0 +1,114 @@
+- code: '07'
+  title: Edible vegetables
+- code: '0703'
+  title: Onions and shallots
+- code: 08
+  title: Edible fruit and nuts
+- code: 0804
+  title: Dates
+- code: 0807
+  title: Watermelons
+- code: 09
+  title: Coffee, tea and spices
+- code: 0901
+  title: Coffee
+- code: 0902
+  title: Black tea (fermented)
+- code: 0904
+  title: Pepper
+- code: '10'
+  title: Cereals
+- code: '1006'
+  title: Husked (brown) rice
+- code: '15'
+  title: Fats and oils
+- code: '1511'
+  title: Palm oil and fractions
+- code: '17'
+  title: Sugars
+- code: '1701'
+  title: Cane or beet sugar
+- code: '28'
+  title: Inorganic chemicals
+- code: '2815'
+  title: Sodium hydroxide
+- code: '34'
+  title: Soap and cleaning preparations
+- code: '3402'
+  title: Washing and cleaning preparations
+- code: '39'
+  title: Plastics and articles
+- code: '3901'
+  title: Polyethylene
+- code: '41'
+  title: Raw hides and leather
+- code: '4101'
+  title: Whole raw hides and skins of bovine animals
+- code: '42'
+  title: Leather articles
+- code: '4202'
+  title: Handbags with outer surface of leather
+- code: '52'
+  title: Cotton
+- code: '5201'
+  title: Cotton
+- code: '5208'
+  title: Plain woven cotton fabric
+- code: '61'
+  title: Knitted garments
+- code: '6109'
+  title: T-shirts
+- code: '62'
+  title: Woven garments
+- code: '6203'
+  title: Men's or boys' trousers
+- code: '63'
+  title: Other made-up textile articles
+- code: '6302'
+  title: Toilet and kitchen linen
+- code: '64'
+  title: Footwear
+- code: '6403'
+  title: Footwear with leather uppers
+- code: '69'
+  title: Ceramic products
+- code: '6911'
+  title: Tableware of porcelain or china
+- code: '72'
+  title: Iron and steel
+- code: '7208'
+  title: Flat-rolled iron or steel
+- code: '73'
+  title: Iron or steel articles
+- code: '7308'
+  title: Structures and parts of structures
+- code: '76'
+  title: Aluminium
+- code: '7606'
+  title: Aluminium plates
+- code: '82'
+  title: Tools and cutlery
+- code: '8205'
+  title: Hand tools
+- code: '84'
+  title: Machinery and mechanical appliances
+- code: '8418'
+  title: Combined refrigerator-freezers
+- code: '8429'
+  title: Front-end shovel loaders
+- code: '85'
+  title: Electrical machinery and equipment
+- code: '8504'
+  title: Static converters
+- code: '8517'
+  title: Telephones for cellular networks
+- code: '8539'
+  title: LED lamps
+- code: '94'
+  title: Furniture
+- code: '9403'
+  title: Wooden furniture
+- code: '95'
+  title: Toys and games
+- code: '9503'
+  title: Tricycles

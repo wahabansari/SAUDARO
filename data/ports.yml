@@ -1,0 +1,100 @@
+- unlocode: AEJEA
+  name: Jebel Ali
+  sea: true
+  air: false
+- unlocode: AEAUH
+  name: Abu Dhabi (Khalifa)
+  sea: true
+  air: false
+- unlocode: AEDXB
+  name: Dubai
+  sea: false
+  air: true
+- unlocode: SAJED
+  name: Jeddah Islamic Port
+  sea: true
+  air: false
+- unlocode: SADMM
+  name: King Abdulaziz Port Dammam
+  sea: true
+  air: false
+- unlocode: SARUH
+  name: Riyadh Dry Port
+  sea: false
+  air: false
+- unlocode: GBFXT
+  name: Felixstowe
+  sea: true
+  air: false
+- unlocode: GBSOU
+  name: Southampton
+  sea: true
+  air: false
+- unlocode: GBLGP
+  name: London Gateway
+  sea: true
+  air: false
+- unlocode: USNYC
+  name: New York
+  sea: true
+  air: false
+- unlocode: USLAX
+  name: Los Angeles
+  sea: true
+  air: false
+- unlocode: USSAV
+  name: Savannah
+  sea: true
+  air: false
+- unlocode: PKKHI
+  name: Karachi
+  sea: true
+  air: false
+- unlocode: PKBQM
+  name: Port Qasim
+  sea: true
+  air: false
+- unlocode: PKLHE
+  name: Lahore Airport
+  sea: false
+  air: true
+- unlocode: INNSA
+  name: Nhava Sheva (Mumbai)
+  sea: true
+  air: false
+- unlocode: INMUN
+  name: Mundra
+  sea: true
+  air: false
+- unlocode: CNSHA
+  name: Shanghai
+  sea: true
+  air: false
+- unlocode: CNNGB
+  name: Ningbo
+  sea: true
+  air: false
+- unlocode: CNSZX
+  name: Shenzhen
+  sea: true
+  air: false
+- unlocode: DEHAM
+  name: Hamburg
+  sea: true
+  air: false
+- unlocode: NLRTM
+  name: Rotterdam
+  sea: true
+  air: false
+- unlocode: SGSIN
+  name: Singapore
+  sea: true
+  air: false
+- unlocode: TRIST
+  name: Istanbul
+  sea: true
+  air: false
+- unlocode: EGALY
+  name: Alexandria
+  sea: true
+  air: false

@@ -1,0 +1,240 @@
+- code: '100630'
+  description: Semi-milled or wholly milled rice
+  plain_words: White or polished rice, including basmati.
+  examples:
+  - basmati rice
+  - long grain white rice
+  group: food
+  keywords: []
+- code: '100620'
+  description: Husked (brown) rice
+  plain_words: Rice with the husk removed but not polished.
+  examples:
+  - brown rice
+  group: food
+  keywords: []
+- code: 090111
+  description: Coffee, not roasted, not decaffeinated
+  plain_words: Green coffee beans.
+  examples:
+  - green coffee beans
+  group: food
+  keywords: []
+- code: 090230
+  description: Black tea (fermented), in packages up to 3 kg
+  plain_words: Black tea in small packs.
+  examples:
+  - black tea bags
+  group: food
+  keywords: []
+- code: 090411
+  description: Pepper, neither crushed nor ground
+  plain_words: Whole black or white pepper.
+  examples:
+  - black pepper
+  group: food
+  keywords: []
+- code: 080410
+  description: Dates, fresh or dried
+  plain_words: Fresh or dried dates.
+  examples:
+  - medjool dates
+  - dried dates
+  group: food
+  keywords: []
+- code: 080711
+  description: Watermelons, fresh
+  plain_words: Whole fresh watermelons.
+  examples:
+  - watermelon
+  group: food
+  keywords: []
+- code: '070310'
+  description: Onions and shallots, fresh or chilled
+  plain_words: Fresh onions.
+  examples:
+  - red onions
+  group: food
+  keywords: []
+- code: '170199'
+  description: Cane or beet sugar, refined, other
+  plain_words: Refined white sugar.
+  examples:
+  - white sugar
+  group: food
+  keywords: []
+- code: '151190'
+  description: Palm oil and fractions, refined
+  plain_words: Refined palm oil for cooking.
+  examples:
+  - cooking palm oil
+  group: food
+  keywords: []
+- code: '520100'
+  description: Cotton, not carded or combed
+  plain_words: Raw cotton fibre.
+  examples:
+  - raw cotton
+  group: textiles
+  keywords: []
+- code: '520811'
+  description: Plain woven cotton fabric, up to 100 g/m2, unbleached
+  plain_words: Light plain cotton cloth.
+  examples:
+  - cotton fabric
+  group: textiles
+  keywords: []
+- code: '610910'
+  description: T-shirts, singlets, knitted, of cotton
+  plain_words: Cotton T-shirts.
+  examples:
+  - cotton t-shirt
+  - polo shirt
+  group: textiles
+  keywords: []
+- code: '620342'
+  description: Men's or boys' trousers, of cotton
+  plain_words: Cotton trousers and jeans for men.
+  examples:
+  - jeans
+  - cotton trousers
+  group: textiles
+  keywords: []
+- code: '630260'
+  description: Toilet and kitchen linen, of terry towelling, of cotton
+  plain_words: Cotton towels.
+  examples:
+  - bath towels
+  group: textiles
+  keywords: []
+- code: '420221'
+  description: Handbags with outer surface of leather
+  plain_words: Leather handbags.
+  examples:
+  - leather handbag
+  group: leather
+  keywords: []
+- code: '640399'
+  description: Footwear with leather uppers, other
+  plain_words: Leather shoes.
+  examples:
+  - leather shoes
+  group: leather
+  keywords: []
+- code: '410120'
+  description: Whole raw hides and skins of bovine animals
+  plain_words: Raw cow hides.
+  examples:
+  - raw cowhide
+  group: leather
+  keywords: []
+- code: '390110'
+  description: Polyethylene, specific gravity under 0.94, in primary forms
+  plain_words: Plastic granules for making products.
+  examples:
+  - ldpe granules
+  group: chemicals
+  keywords: []
+- code: '340220'
+  description: Washing and cleaning preparations, put up for retail sale
+  plain_words: Retail detergents.
+  examples:
+  - laundry detergent
+  group: chemicals
+  keywords: []
+- code: '281511'
+  description: Sodium hydroxide, solid
+  plain_words: Caustic soda flakes.
+  examples:
+  - caustic soda
+  group: chemicals
+  keywords: []
+- code: '720836'
+  description: Flat-rolled iron or steel, hot-rolled, over 10 mm thick
+  plain_words: Thick steel plate.
+  examples:
+  - hot rolled steel coil
+  group: metals
+  keywords: []
+- code: '730890'
+  description: Structures and parts of structures, of iron or steel, other
+  plain_words: Steel structure parts.
+  examples:
+  - steel frames
+  group: metals
+  keywords: []
+- code: '760611'
+  description: Aluminium plates, sheets and strip, rectangular, not alloyed
+  plain_words: Plain aluminium sheet.
+  examples:
+  - aluminium sheet
+  group: metals
+  keywords: []
+- code: '820559'
+  description: Hand tools, other
+  plain_words: Common hand tools.
+  examples:
+  - hand tools
+  - spanners
+  group: metals
+  keywords: []
+- code: '841810'
+  description: Combined refrigerator-freezers
+  plain_words: Home fridges with a freezer.
+  examples:
+  - refrigerator
+  group: machinery
+  keywords: []
+- code: '842951'
+  description: Front-end shovel loaders
+  plain_words: Wheel loaders for construction.
+  examples:
+  - wheel loader
+  group: machinery
+  keywords: []
+- code: '851712'
+  description: Telephones for cellular networks
+  plain_words: Mobile phones.
+  examples:
+  - smartphone
+  - mobile phone
+  group: electronics
+  keywords: []
+- code: '850440'
+  description: Static converters
+  plain_words: Chargers and power adapters.
+  examples:
+  - phone charger
+  - power adapter
+  group: electronics
+  keywords: []
+- code: '853950'
+  description: LED lamps
+  plain_words: LED light bulbs.
+  examples:
+  - led bulb
+  group: electronics
+  keywords: []
+- code: '940360'
+  description: Wooden furniture, other
+  plain_words: Wood furniture for home or office.
+  examples:
+  - wooden table
+  - wardrobe
+  group: furniture
+  keywords: []
+- code: '950300'
+  description: Tricycles, scooters, dolls and other toys
+  plain_words: Children's toys.
+  examples:
+  - toy car
+  - doll
+  group: furniture
+  keywords: []
+- code: '691110'
+  description: Tableware of porcelain or china
+  plain_words: Porcelain plates and cups.
+  examples:
+  - porcelain plates
+  group: furniture
+  keywords: []

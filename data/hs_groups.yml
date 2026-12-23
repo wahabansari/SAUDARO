@@ -1,0 +1,55 @@
+- slug: food
+  label: Food and agriculture
+  chapters:
+  - '07'
+  - 08
+  - 09
+  - '10'
+  - '11'
+  - '15'
+  - '17'
+  - '19'
+  - '20'
+  - '21'
+- slug: textiles
+  label: Textiles and garments
+  chapters:
+  - '52'
+  - '61'
+  - '62'
+  - '63'
+- slug: leather
+  label: Leather goods
+  chapters:
+  - '41'
+  - '42'
+  - '64'
+- slug: chemicals
+  label: Chemicals and plastics
+  chapters:
+  - '28'
+  - '29'
+  - '34'
+  - '39'
+- slug: metals
+  label: Metals and tools
+  chapters:
+  - '72'
+  - '73'
+  - '76'
+  - '82'
+- slug: machinery
+  label: Machinery
+  chapters:
+  - '84'
+- slug: electronics
+  label: Electronics
+  chapters:
+  - '85'
+- slug: furniture
+  label: Furniture and household
+  chapters:
+  - '94'
+  - '95'
+  - '69'
+  - '70'

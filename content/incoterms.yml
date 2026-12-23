@@ -1,0 +1,243 @@
+terms:
+- code: EXW
+  name: Ex Works
+  edition: '2020'
+  group: A
+  sea_only: false
+  summary: The buyer collects the goods at the seller's premises.
+  good_for: Buyers who want full control of transport.
+  risk_passes: Risk passes when the goods are made available at the seller's premises.
+  stages:
+    packing_marking: buyer
+    export_clearance: buyer
+    loading_origin: buyer
+    main_carriage: buyer
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: buyer
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: FCA
+  name: Free Carrier
+  edition: '2020'
+  group: F
+  sea_only: false
+  summary: The seller hands the goods to the buyer's carrier, cleared for export.
+  good_for: Most container and multimodal trade.
+  risk_passes: Risk passes when the goods are handed to the carrier named by the buyer.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: buyer
+    main_carriage: buyer
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: buyer
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: FAS
+  name: Free Alongside Ship
+  edition: '2020'
+  group: F
+  sea_only: true
+  summary: The seller places the goods alongside the ship at the port of loading.
+  good_for: Bulk and heavy cargo shipped by sea.
+  risk_passes: Risk passes when the goods are alongside the ship.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: buyer
+    main_carriage: buyer
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: buyer
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: FOB
+  name: Free On Board
+  edition: '2020'
+  group: F
+  sea_only: true
+  summary: The seller loads the goods on the ship chosen by the buyer.
+  good_for: Sea shipments where the buyer books the freight.
+  risk_passes: Risk passes when the goods are on board the ship.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: buyer
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: buyer
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: CFR
+  name: Cost and Freight
+  edition: '2020'
+  group: C
+  sea_only: true
+  summary: The seller pays sea freight to the destination port. The buyer insures.
+  good_for: Buyers who want the seller to book the sea freight.
+  risk_passes: Risk passes when the goods are on board, before the freight is paid by the seller.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: CIF
+  name: Cost, Insurance and Freight
+  edition: '2020'
+  group: C
+  sea_only: true
+  summary: The seller pays freight and minimum insurance to the destination port.
+  good_for: Buyers who want freight and insurance in one price.
+  risk_passes: Risk passes when the goods are on board.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: seller
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: seller
+    import_taxes_by: buyer
+    local_charges: true
+- code: CPT
+  name: Carriage Paid To
+  edition: '2020'
+  group: C
+  sea_only: false
+  summary: The seller pays carriage to a named place. The buyer insures.
+  good_for: Any transport mode where the seller books carriage.
+  risk_passes: Risk passes when the goods are handed to the first carrier.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: buyer
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: buyer
+    import_taxes_by: buyer
+    local_charges: true
+- code: CIP
+  name: Carriage and Insurance Paid To
+  edition: '2020'
+  group: C
+  sea_only: false
+  summary: The seller pays carriage and insurance to a named place.
+  good_for: Any transport mode with insurance included in the price.
+  risk_passes: Risk passes when the goods are handed to the first carrier.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: seller
+    import_clearance: buyer
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: seller
+    import_taxes_by: buyer
+    local_charges: true
+- code: DAP
+  name: Delivered At Place
+  edition: '2020'
+  group: D
+  sea_only: false
+  summary: The seller delivers to a named place, ready for unloading. The buyer clears import.
+  good_for: Door delivery where the buyer handles customs.
+  risk_passes: Risk passes when the goods are ready for unloading at the place.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: seller
+    import_clearance: seller
+    duty_and_tax: buyer
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: seller
+    import_taxes_by: buyer
+    local_charges: true
+- code: DPU
+  name: Delivered At Place Unloaded
+  edition: '2020'
+  group: D
+  sea_only: false
+  summary: The seller delivers and unloads at a named place. The buyer clears import.
+  good_for: Delivery to a terminal or warehouse with unloading.
+  risk_passes: Risk passes when the goods are unloaded at the place.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: seller
+    import_clearance: seller
+    duty_and_tax: seller
+    unloading_delivery: buyer
+  rule:
+    freight_by: seller
+    insurance_by: seller
+    import_taxes_by: buyer
+    local_charges: true
+- code: DDP
+  name: Delivered Duty Paid
+  edition: '2020'
+  group: D
+  sea_only: false
+  summary: The seller delivers cleared for import and pays duty and tax.
+  good_for: Buyers who want one all-in price.
+  risk_passes: Risk passes when the goods are ready for unloading at the place, import cleared.
+  stages:
+    packing_marking: seller
+    export_clearance: seller
+    loading_origin: seller
+    main_carriage: seller
+    insurance: seller
+    import_clearance: seller
+    duty_and_tax: seller
+    unloading_delivery: seller
+  rule:
+    freight_by: seller
+    insurance_by: seller
+    import_taxes_by: seller
+    local_charges: false

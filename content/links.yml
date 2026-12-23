@@ -1,0 +1,19 @@
+paths:
+- /
+- /help
+- /faqs
+- /contact
+- /guides
+- /guides/glossary
+- /guides/incoterms
+- /tools/landed-cost
+- /tools/hs-finder
+- /terms
+- /privacy
+prefixes:
+- /help/
+- /guides/glossary/
+- /guides/
+hosts:
+- www.iccwbo.org
+- www.wcoomd.org

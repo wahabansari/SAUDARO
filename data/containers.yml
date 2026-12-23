@@ -1,0 +1,12 @@
+- code: 20GP
+  label: 20 ft general purpose
+  payload_t: 25
+  inside_length_m: 5.9
+- code: 40GP
+  label: 40 ft general purpose
+  payload_t: 26.5
+  inside_length_m: 12.0
+- code: 40HC
+  label: 40 ft high cube
+  payload_t: 26.5
+  inside_length_m: 12.0

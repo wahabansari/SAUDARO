@@ -1,0 +1,36 @@
+- scope: '1006'
+  kind: document
+  text: Phytosanitary certificate from the exporting country.
+- scope: '1006'
+  kind: document
+  text: Certificate of origin.
+- scope: '1006'
+  kind: check
+  text: Check labelling and any import licence rules of the destination.
+- scope: 08
+  kind: document
+  text: Phytosanitary certificate.
+- scope: '07'
+  kind: document
+  text: Phytosanitary certificate.
+- scope: '61'
+  kind: check
+  text: Check country of origin marking and textile labelling rules.
+- scope: '62'
+  kind: check
+  text: Check country of origin marking and textile labelling rules.
+- scope: '85'
+  kind: check
+  text: Check type approval and safety marks required in the destination.
+- scope: '8517'
+  kind: check
+  text: Phones and radios may need approval from the telecom authority.
+- scope: '39'
+  kind: document
+  text: Safety data sheet if the material is a chemical.
+- scope: '28'
+  kind: document
+  text: Safety data sheet. Dangerous goods rules may apply.
+- scope: '29'
+  kind: document
+  text: Safety data sheet. Dangerous goods rules may apply.
