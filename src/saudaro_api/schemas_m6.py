@@ -162,7 +162,15 @@ class TicketIn(Strict):
     email: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, max_length=254)]
     topic: TicketTopic
     linked_ref: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9 /_-]{1,40}$")] | None = None
-    error_ref: Annotated[str, StringConstraints(pattern=r"^req_[A-Za-z0-9]{4,32}$")] | None = None
+    error_ref: (
+        Annotated[
+            str,
+            StringConstraints(
+                pattern=r"^(req_[A-Za-z0-9]{4,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+            ),
+        ]
+        | None
+    ) = None
     message: long_text(10, 4000)  # type: ignore[valid-type]
     attachment_ids: list[str] = Field(default_factory=list, max_length=20)  # the 5 file rule is ATTACHMENT_LIMIT
     website: str | None = Field(default=None, max_length=200)  # the hidden bot field: must stay empty

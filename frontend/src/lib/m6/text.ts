@@ -67,7 +67,7 @@ export function contactPrefill(params: URLSearchParams): { topic: string; ref: s
 	return {
 		topic: topics.includes(topic) ? topic : '',
 		ref: /^[A-Za-z0-9 /_-]{1,40}$/.test(ref) ? ref : '',
-		error: /^req_[A-Za-z0-9]{4,32}$/.test(error) ? error : ''
+		error: /^(req_[A-Za-z0-9]{4,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(error) ? error : ''
 	};
 }
 

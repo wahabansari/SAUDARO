@@ -1,3 +1,4 @@
+import { isRedirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { ref, refSoft } from '$lib/server/m6';
 import { mine } from '$lib/server/guard';
@@ -17,7 +18,8 @@ export const load: PageServerLoad = async (ctx) => {
 			const me = await mine<{ role: string | null }>(ctx, '/v1/me');
 			role = me.role;
 			if (role) estimates = (await mine<{ items: EstimateRow[] }>(ctx, '/v1/me/landed-cost-estimates?limit=50')).items;
-		} catch {
+		} catch (e) {
+			if (isRedirect(e)) throw e;
 			estimates = [];
 		}
 	}

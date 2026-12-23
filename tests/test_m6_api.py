@@ -512,6 +512,18 @@ def test_feedback_votes(api: Api) -> None:
     assert api.client.post(f"{PUB}/feedback", json={"page_key": "somewhere", "vote": "yes"}).status_code == 422
 
 
+def test_a_no_vote_takes_its_comment_in_a_second_call(api: Api) -> None:
+    key = "help:how-landed-cost-works"
+    assert api.client.post(f"{PUB}/feedback", json={"page_key": key, "vote": "no"}).status_code == 204
+    comment = {"page_key": key, "vote": "no", "comment": "Missing the duty part"}
+    assert api.client.post(f"{PUB}/feedback", json=comment).status_code == 204
+    rows = sql("SELECT vote, comment FROM app.content_feedback")
+    assert len(rows) == 1 and rows[0]["comment"] == "Missing the duty part"
+    other = {"page_key": key, "vote": "no", "comment": "A different thing"}
+    assert api.client.post(f"{PUB}/feedback", json=other).status_code == 204  # a comment is added once only
+    assert sql("SELECT comment FROM app.content_feedback")[0]["comment"] == "Missing the duty part"
+
+
 # ------------------------------------------------------------------ rates job
 RATES = {
     "rates": {"USD": 1, "EUR": 0.9, "GBP": 0.8, "AED": 3.6725, "PKR": 280.5, "INR": 83.2, "CNY": 7.2, "JPY": 150.1}

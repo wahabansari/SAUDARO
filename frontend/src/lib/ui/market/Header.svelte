@@ -222,4 +222,20 @@
 			display: none;
 		}
 	}
+	/* Phones: the currency code, the chat icon and wide buttons make the row wider than the screen. */
+	@media (max-width: 480px) {
+		.hact {
+			gap: 4px;
+		}
+		.curcode,
+		.hact .curb :global(svg:last-child) {
+			display: none;
+		}
+		.hact .btn {
+			padding-inline: 12px;
+		}
+		.hact .hb:first-of-type {
+			display: none;
+		}
+	}
 </style>

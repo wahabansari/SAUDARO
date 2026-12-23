@@ -31,7 +31,7 @@ export const DEFAULT_INSURANCE = '0.3';
 
 export function emptyState(showIn = 'USD'): LandedState {
 	return {
-		productName: '', hsCode: '', quantity: '', unit: 'MT', price: '', priceCurrency: 'USD', incoterm: 'FOB',
+		productName: '', hsCode: '', quantity: '', unit: 'tonne', price: '', priceCurrency: 'USD', incoterm: 'FOB',
 		originPort: null, destinationPort: null, containerType: '', containers: '', freight: '', freightCurrency: 'USD',
 		freightMode: 'total', insurancePct: DEFAULT_INSURANCE, localCharges: '', localCurrency: 'USD', dutyPct: '', taxPct: '',
 		includedTransport: '', showIn

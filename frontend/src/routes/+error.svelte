@@ -24,6 +24,6 @@
 		{#if status === 404}<Button href="/">Go to home</Button><Button variant="outline" href="/catalog">Browse products</Button>
 		{:else if status === 403}<Button href="/">Go to home</Button><Button variant="outline" href="/login">Sign in</Button>
 		{:else if status === 429}<Button onclick={() => location.reload()}>Try again</Button>
-		{:else}<Button onclick={() => location.reload()}>Try again</Button><Button variant="outline" href={`/contact?topic=bug${rid && /^req_[A-Za-z0-9]{4,32}$/.test(rid) ? `&error=${rid}` : ''}`}>Contact support</Button>{/if}
+		{:else}<Button onclick={() => location.reload()}>Try again</Button><Button variant="outline" href={`/contact?topic=bug${rid && /^(req_[A-Za-z0-9]{4,32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(rid) ? `&error=${rid}` : ''}`}>Contact support</Button>{/if}
 	</div>
 </main>

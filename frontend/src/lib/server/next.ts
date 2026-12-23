@@ -5,7 +5,16 @@ const ALLOWED = [
 	/^\/(board|rfqs|chats|negotiations|samples|notifications|seller\/rfqs|compare|catalog|stores)$/,
 	/^\/sell(\/(store|products|certificates|verification|products\/new))?$/,
 	/^\/(rfqs|chats|samples|sell\/products)\/[0-9a-f-]{36}(\/edit)?$/,
-	/^\/(rfqs\/new|samples\/new|board\/RFQ-\d{4}-\d{5})$/
+	/^\/(rfqs\/new|samples\/new|board\/RFQ-\d{4}-\d{5})$/,
+	// Modules 4 to 6: orders, invoices, disputes, plans, seller tools and the public tools (the calculator keeps ?hs=).
+	/^\/account\/(payments|plan)$/,
+	/^\/(orders|invoices|disputes)$/,
+	/^\/invoices\/new$/,
+	/^\/(orders|invoices|disputes)\/[0-9a-f-]{36}$/,
+	/^\/orders\/[0-9a-f-]{36}\/(documents|payments|review|dispute\/new)$/,
+	/^\/seller\/(bulk-upload|invite|share)$/,
+	/^\/(pricing|contact|faqs|help)$/,
+	/^\/tools\/(landed-cost|hs-code-finder)$/
 ];
 
 /** Accepts only a plain own path. Anything else becomes the default landing page. */

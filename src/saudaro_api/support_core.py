@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -268,12 +268,25 @@ async def create_ticket(
 
 # ------------------------------------------------------------------ feedback
 async def save_feedback(session: AsyncSession, secret: bytes, data: FeedbackIn, caller: Caller, today: date) -> bool:
-    """One vote per visitor per page per day. A second vote the same day is accepted but changes nothing."""
+    """One vote per visitor per page per day. A second vote the same day is accepted but changes nothing,
+    except that a No may add its comment once (the page asks for it after the vote is saved)."""
     visitor = hashed(secret, "visitor", today.isoformat(), data.page_key, caller.ip_hash.hex(), caller.user_id or "")
     seen = await session.execute(
         pg_insert(FeedbackSeen).values(day=today, page_key=data.page_key, visitor_hash=visitor).on_conflict_do_nothing()
     )
     if not seen.rowcount:  # type: ignore[attr-defined]
+        if data.vote == "no" and data.comment:
+            await session.execute(
+                update(ContentFeedback)
+                .where(
+                    ContentFeedback.page_key == data.page_key,
+                    ContentFeedback.visitor_hash == visitor,
+                    ContentFeedback.day == today,
+                    ContentFeedback.vote == "no",
+                    ContentFeedback.comment.is_(None),
+                )
+                .values(comment=data.comment)
+            )
         return False
     session.add(
         ContentFeedback(
