@@ -1,0 +1,196 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import CaretDown from 'phosphor-svelte/lib/CaretDown';
+	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
+	import Storefront from 'phosphor-svelte/lib/Storefront';
+	import SealCheck from 'phosphor-svelte/lib/SealCheck';
+	import Scales from 'phosphor-svelte/lib/Scales';
+	import Globe from 'phosphor-svelte/lib/Globe';
+	import FileText from 'phosphor-svelte/lib/FileText';
+	import List from 'phosphor-svelte/lib/List';
+	import X from 'phosphor-svelte/lib/X';
+	import Logo from '$lib/ui/Logo.svelte';
+	import { currency, gate } from '$lib/market/state.svelte';
+	import type { CategoryNode } from '$lib/market/types';
+
+	let { signedIn, categories }: { signedIn: boolean; categories: CategoryNode[] } = $props();
+	const CURRENCIES: Array<[string, string]> = [
+		['USD', 'US dollar'], ['EUR', 'Euro'], ['GBP', 'British pound'], ['AED', 'UAE dirham'],
+		['PKR', 'Pakistani rupee'], ['INR', 'Indian rupee'], ['CNY', 'Chinese yuan'], ['JPY', 'Japanese yen']
+	];
+	let q = $state(page.url.searchParams.get('q') ?? '');
+	let cat = $state('');
+	let menu = $state(false);
+	const path = $derived(page.url.pathname);
+
+	function search(e: SubmitEvent) {
+		e.preventDefault();
+		const p = new URLSearchParams();
+		if (q.trim().length >= 2) p.set('q', q.trim());
+		void goto(`${cat ? `/catalog/${cat}` : '/catalog'}${p.size ? `?${p}` : ''}`);
+		menu = false;
+	}
+	function rfq(e: MouseEvent) {
+		if (!signedIn) {
+			e.preventDefault();
+			gate.show('to post an RFQ');
+		}
+	}
+</script>
+
+<header class="head">
+	<div class="wrap">
+		<Logo />
+		<nav class="mnav" aria-label="Primary" class:open={menu}>
+			<div class="dd">
+				<a href="/catalog" class="hasdd" class:on={path.startsWith('/catalog') || path.startsWith('/categories')}>Marketplace <CaretDown size={14} aria-hidden="true" /></a>
+				<div class="menu">
+					<div class="mega" style="grid-template-columns:1fr 1fr 260px">
+						<div class="mcol">
+							<div class="mh">Find</div>
+							<a href="/catalog" class="mi"><span class="mic"><Storefront size={20} weight="duotone" aria-hidden="true" /></span><span><b>Browse listings</b><small>Products from verified stores</small></span></a>
+							<a href="/stores" class="mi"><span class="mic"><SealCheck size={20} weight="duotone" aria-hidden="true" /></span><span><b>Verified stores</b><small>Documents and shipping record</small></span></a>
+							<a href="/compare" class="mi"><span class="mic"><Scales size={20} weight="duotone" aria-hidden="true" /></span><span><b>Compare suppliers</b><small>Side by side</small></span></a>
+						</div>
+						<div class="mcol">
+							<div class="mh">Trust</div>
+							<a href="/trust/verification" class="mi"><span class="mic"><SealCheck size={20} weight="duotone" aria-hidden="true" /></span><span><b>How verification works</b><small>Levels and what each checks</small></span></a>
+							<a href="/stores" class="mi"><span class="mic"><FileText size={20} weight="duotone" aria-hidden="true" /></span><span><b>Deal passports</b><small>What a store did, not what it says</small></span></a>
+						</div>
+						<div class="mfeat">
+							<b style="font-size:15px">Popular categories</b>
+							<div class="chips">{#each categories.slice(0, 6) as c (c.slug)}<a href="/catalog/{c.slug}">{c.name}</a>{/each}</div>
+							<div class="row g8 sm" style="margin-top:auto;color:var(--ink2)"><SealCheck size={16} weight="duotone" aria-hidden="true" />Every badge is document-checked</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<a href="/stores" class:on={path.startsWith('/stores') || path.startsWith('/s/')}>Stores</a>
+			<a href="/trust/verification" class:on={path.startsWith('/trust')}>Verification</a>
+			<a href="/compare" class:on={path.startsWith('/compare')}>Compare</a>
+		</nav>
+		<form class="search hs" role="search" onsubmit={search}>
+			<label class="cat">
+				<span class="sr-only">Category</span>
+				<select bind:value={cat} aria-label="Category">
+					<option value="">All</option>
+					{#each categories as c (c.slug)}<option value={c.slug}>{c.name}</option>{/each}
+				</select>
+			</label>
+			<input type="search" bind:value={q} placeholder="Search products" aria-label="Search products" maxlength="80" />
+			<button class="go" type="submit" aria-label="Search"><MagnifyingGlass size={18} weight="bold" aria-hidden="true" /></button>
+		</form>
+		<div class="hact">
+			<div class="cur" tabindex="-1">
+				<button class="curb" type="button" aria-haspopup="true"><Globe size={16} weight="duotone" aria-hidden="true" /><span class="curcode">{currency.code}</span><CaretDown size={13} aria-hidden="true" /></button>
+				<div class="curm">
+					<div class="curp">
+						<div class="cuh">Show prices in</div>
+						{#each CURRENCIES as [code, name] (code)}
+							<button type="button" class="curi" class:on={currency.code === code} onclick={(e) => { currency.set(code); (e.currentTarget as HTMLElement).blur(); }}><b>{code}</b><span>{name}</span></button>
+						{/each}
+						<div class="cuf">Rates are indicative. Deals and invoices use the currency agreed in the deal.</div>
+					</div>
+				</div>
+			</div>
+			<a class="btn btn-o hide-sm" href="/rfq/new" onclick={rfq}>Post RFQ</a>
+			{#if signedIn}
+				<a class="btn btn-p" href="/account/profile">Account</a>
+			{:else}
+				<a class="btn btn-t hide-sm" href="/login?next={encodeURIComponent(path + page.url.search)}">Sign in</a>
+				<a class="btn btn-p" href="/signup">Join free</a>
+			{/if}
+			<button class="ibtn burger" type="button" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onclick={() => (menu = !menu)}>
+				{#if menu}<X size={18} aria-hidden="true" />{:else}<List size={18} aria-hidden="true" />{/if}
+			</button>
+		</div>
+	</div>
+</header>
+
+<style>
+	.hs {
+		max-width: 380px;
+		height: 44px;
+		min-width: 230px;
+	}
+	.hs input {
+		min-width: 70px;
+	}
+	.hs .cat select {
+		border: 0;
+		background: transparent;
+		font-weight: 500;
+		max-width: 84px;
+		outline: 0;
+	}
+	.hs input {
+		font: inherit;
+	}
+	.curm {
+		position: absolute;
+		right: 0;
+		top: 100%;
+		padding-top: 8px;
+		z-index: 70;
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(6px);
+		transition: opacity 180ms, transform 180ms, visibility 0s 180ms;
+	}
+	.cur:hover .curm,
+	.cur:focus-within .curm {
+		visibility: visible;
+		opacity: 1;
+		transform: none;
+		transition-delay: 0s;
+	}
+	.curi {
+		display: flex;
+		width: 100%;
+		border: 0;
+		background: transparent;
+		text-align: left;
+		cursor: pointer;
+	}
+	.burger {
+		display: none;
+	}
+	@media (max-width: 1100px) {
+		.hs .cat {
+			display: none;
+		}
+	}
+	@media (max-width: 960px) {
+		.hs {
+			display: none;
+		}
+		.burger {
+			display: inline-flex;
+		}
+		.mnav {
+			display: none;
+		}
+		.mnav.open {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			position: absolute;
+			left: 0;
+			right: 0;
+			top: 100%;
+			background: #fff;
+			border-bottom: 1px solid var(--line);
+			padding: 8px 16px 16px;
+			z-index: 60;
+		}
+		.mnav.open :global(.dd .menu) {
+			display: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.hide-sm {
+			display: none;
+		}
+	}
+</style>

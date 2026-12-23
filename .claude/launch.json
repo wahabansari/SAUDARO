@@ -4,13 +4,33 @@
     {
       "name": "api",
       "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-Command", "Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z_]+)=(.*)$') { Set-Item -Path ('env:' + $Matches[1]) -Value $Matches[2] } }; uv run uvicorn saudaro_api.main:create_app --factory --port 8000"],
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z_]+)=(.*)$') { Set-Item -Path ('env:' + $Matches[1]) -Value $Matches[2] } }; uv run uvicorn saudaro_api.main:create_app --factory --port 8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "api-local",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Get-Content .env | ForEach-Object { if ($_ -match '^([A-Z_]+)=(.*)$') { Set-Item -Path ('env:' + $Matches[1]) -Value $Matches[2] } }; $env:DATABASE_URL='postgresql+asyncpg://saudaro_app:app-test-only@127.0.0.1:54329/saudaro_test'; $env:MIGRATION_DATABASE_URL='postgresql+asyncpg://saudaro_migrator:migrator-test-only@127.0.0.1:54329/saudaro_test'; uv run uvicorn saudaro_api.main:create_app --factory --port 8000"
+      ],
       "port": 8000
     },
     {
       "name": "web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "pnpm@10", "--dir", "frontend", "dev"],
+      "runtimeArgs": [
+        "-y",
+        "pnpm@10",
+        "--dir",
+        "frontend",
+        "dev"
+      ],
       "port": 5173
     }
   ]

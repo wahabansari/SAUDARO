@@ -13,7 +13,7 @@ export default {
 				'script-src': ['self'],
 				'style-src': ['self', 'unsafe-inline'],
 				'connect-src': ['self'],
-				'img-src': ['self', 'data:'],
+				'img-src': ['self', 'data:', 'https://*.supabase.co'],
 				'font-src': ['self'],
 				'object-src': ['none'],
 				'base-uri': ['self'],
