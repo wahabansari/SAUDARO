@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Lock from 'phosphor-svelte/lib/Lock';
@@ -218,9 +219,9 @@
 										{/if}
 									{/if}
 									{#if s.proofs.length}
-										<details><summary class="od-note">Proof history ({s.proofs.length})</summary>
+										<Disclosure>{#snippet head()}Proof history ({s.proofs.length}){/snippet}
 											<ul class="od-act" style="margin-top:8px">{#each s.proofs as x (x.id)}<li><span class="pt"></span><span><span class="od-num">{formatMoney(x.amount, x.currency)}</span> · {PROOF_STATUS[x.status] ?? x.status}{#if x.received_amount} ({formatMoney(x.received_amount, x.currency)} received){/if}<small>{longDate(x.paid_on)}{x.seller_note ? ` · ${x.seller_note}` : ''}</small></span></li>{/each}</ul>
-										</details>
+										</Disclosure>
 									{/if}
 								</div>
 							{/if}

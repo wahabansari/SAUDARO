@@ -87,4 +87,6 @@ export interface SessionPayload {
 	access_token: string;
 	refresh_token: string;
 	expires_in: number;
+	mfa?: 'none' | 'required' | 'setup';
+	must_reenroll?: boolean;
 }

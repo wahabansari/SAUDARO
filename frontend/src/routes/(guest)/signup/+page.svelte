@@ -5,6 +5,7 @@
 	import AuthLayout from '$lib/ui/AuthLayout.svelte';
 	import Field from '$lib/ui/Field.svelte';
 	import PasswordField from '$lib/ui/PasswordField.svelte';
+	import Select from '$lib/ui/Select.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
 	import EnvelopeSimple from 'phosphor-svelte/lib/EnvelopeSimple';
@@ -19,15 +20,11 @@
 	// Typed values stay in memory only. Reloading the page clears them, passwords included.
 	let role = $state<string>('');
 	let fullName = $state('');
-	let jobTitle = $state('');
 	let email = $state('');
-	let phone = $state('');
 	let password = $state('');
 	let company = $state('');
 	let country = $state('');
 	let city = $state('');
-	let registration = $state('');
-	let website = $state('');
 	let terms = $state(false);
 
 	let busy = $state(false);
@@ -57,12 +54,12 @@
 	});
 
 	function first(): boolean {
-		const r = signupStep1.safeParse({ role, fullName, jobTitle, email, phone, password });
+		const r = signupStep1.safeParse({ role, fullName, jobTitle: '', email, phone: '', password });
 		errors = r.success ? {} : fieldErrors(r.error);
 		return r.success;
 	}
 	function second(): boolean {
-		const r = signupStep2.safeParse({ company, country, city, registration, website, terms });
+		const r = signupStep2.safeParse({ company, country, city, registration: '', website: '', terms });
 		errors = r.success ? {} : fieldErrors(r.error);
 		return r.success;
 	}
@@ -163,34 +160,27 @@
 					</div>
 					{#if err('role')}<p class="role-error" tabindex="-1">{err('role')}</p>{/if}
 				</fieldset>
-				<Field label="Full name" name="fullName" bind:value={fullName} error={err('fullName')} autocomplete="name" required enterkeyhint="next">
+				<Field label="Full name" name="fullName" placeholder="Your name as on your ID" bind:value={fullName} error={err('fullName')} autocomplete="name" required enterkeyhint="next">
 					{#snippet icon()}<User size={20} weight="duotone" />{/snippet}
 				</Field>
-				<Field label="Job title" name="jobTitle" bind:value={jobTitle} error={err('jobTitle')} autocomplete="organization-title" enterkeyhint="next" />
 				<Field label="Work email" name="email" type="email" bind:value={email} error={err('email')} autocomplete="email" inputmode="email" placeholder="you@company.com" required enterkeyhint="next">
 					{#snippet icon()}<EnvelopeSimple size={20} weight="duotone" />{/snippet}
 				</Field>
-				<Field label="Mobile number" name="phone" type="tel" bind:value={phone} error={err('phone')} autocomplete="tel" inputmode="tel" placeholder="+92 300 1234567" hint="Saved to your profile. We do not verify it yet." enterkeyhint="next" />
-				<PasswordField label="Password" name="password" bind:value={password} error={err('password')} autocomplete="new-password" hint="At least 12 characters." meter />
+				<PasswordField label="Password" name="password" placeholder="At least 12 characters" bind:value={password} error={err('password')} autocomplete="new-password" meter />
 			</div>
 
 			<div class:hidden={step !== 2} class="grid">
-				<Field label="Company legal name" name="company" bind:value={company} error={err('company')} autocomplete="organization" required enterkeyhint="next">
+				<Field label="Company legal name" name="company" placeholder="Registered company name" bind:value={company} error={err('company')} autocomplete="organization" required enterkeyhint="next">
 					{#snippet icon()}<Buildings size={20} weight="duotone" />{/snippet}
 				</Field>
 				<div class="pair">
 					<div class="select">
 						<label for="country">Country <span class="req">*</span></label>
-						<select id="country" name="country" bind:value={country} aria-invalid={err('country') ? 'true' : undefined} autocomplete="country">
-							<option value="">Choose a country</option>
-							{#each COUNTRIES as c (c.code)}<option value={c.code}>{c.name}</option>{/each}
-						</select>
+						<Select id="country" name="country" fill label="Country" placeholder="Choose a country" bind:value={country} options={COUNTRIES.map((c) => [c.code, c.name])} invalid={!!err('country')} />
 						<p class="slot err">{err('country') ?? ''}</p>
 					</div>
-					<Field label="City" name="city" bind:value={city} error={err('city')} autocomplete="address-level2" enterkeyhint="next" />
+					<Field label="City" name="city" placeholder="e.g. Karachi" bind:value={city} error={err('city')} autocomplete="address-level2" enterkeyhint="next" />
 				</div>
-				<Field label="Registration or tax number" name="registration" bind:value={registration} error={err('registration')} hint="Stored encrypted. Shown masked after saving." enterkeyhint="next" />
-				<Field label="Website" name="website" bind:value={website} error={err('website')} inputmode="url" placeholder="example.com" autocomplete="url" enterkeyhint="done" />
 				<div>
 					<label class="terms">
 						<input type="checkbox" name="terms" bind:checked={terms} aria-invalid={err('terms') ? 'true' : undefined} />
@@ -317,15 +307,19 @@
 		align-items: flex-start;
 		padding: 12px;
 		border: 1px solid var(--line2);
+		background: transparent;
 		border-radius: var(--r-lg);
 		cursor: pointer;
 		transition:
 			border-color var(--t-fast) var(--ease-std),
 			background-color var(--t-fast) var(--ease-std);
 	}
+	.role:hover {
+		border-color: #b9c7de;
+	}
 	.role.picked {
 		border-color: var(--brand);
-		background: var(--tint);
+		box-shadow: var(--focus-shadow);
 	}
 	.role input {
 		position: absolute;
@@ -383,7 +377,7 @@
 	select:focus {
 		outline: 0;
 		border-color: var(--brand);
-		box-shadow: 0 0 0 3px var(--ring);
+		box-shadow: var(--focus-shadow);
 	}
 	select[aria-invalid='true'] {
 		border-color: var(--bad);

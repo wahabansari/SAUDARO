@@ -1,9 +1,10 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
-import { readTokens, refreshSession, secondsLeft } from '$lib/server/session';
+import { keepFlag, readTokens, refreshSession, secondsLeft, setGate, setSession } from '$lib/server/session';
 
 /** Only these backend paths are reachable from the browser. */
-const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?: boolean; long?: boolean }> = [
+// `session`: the answer holds new tokens (after a code was accepted). They go into the cookies and never reach the page.
+const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?: boolean; long?: boolean; session?: boolean }> = [
 	{ methods: ['GET', 'PATCH'], pattern: /^me$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^me\/notification-preferences$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^company$/ },
@@ -14,6 +15,11 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?
 	{ methods: ['DELETE'], pattern: /^company\/invitations\/[0-9a-f-]{36}$/ },
 	{ methods: ['GET'], pattern: /^fx-rates$/, open: true },
 	{ methods: ['POST'], pattern: /^auth\/change-password$/ },
+	// Two-step verification and the Security tab.
+	{ methods: ['GET'], pattern: /^security\/(overview|events|sessions)$/ },
+	{ methods: ['POST'], pattern: /^security\/(mfa\/enroll|recovery-codes|sessions\/revoke-others|mfa\/disable)$/ },
+	{ methods: ['POST'], pattern: /^security\/mfa\/(verify|verify-enrollment)$/, session: true },
+	{ methods: ['GET', 'PATCH'], pattern: /^company\/security$/ },
 	// Module 2. "open" routes answer guests too: they are sent without a token when nobody is signed in.
 	{ methods: ['GET'], pattern: /^(products|stores|categories|home|verification\/levels)$/, open: true },
 	{ methods: ['GET'], pattern: /^(products|stores)\/[a-z0-9-]+(\/[a-z0-9-]+)?(\/(products|reviews|passport|tiers))?$/, open: true },
@@ -232,6 +238,15 @@ const handler: RequestHandler = async (event) => {
 	}
 	if (upstream.status === 401 && !rule.open) {
 		return fail(401, 'AUTH_SESSION_ENDED', 'Please sign in again.', locals.requestId);
+	}
+	if (rule.session && upstream.ok) {
+		const out = (await upstream.json()) as { access_token: string; refresh_token: string; expires_in: number; recovery_codes?: string[] };
+		setSession(cookies, out, keepFlag(cookies));
+		setGate(cookies, false);
+		return new Response(JSON.stringify({ ok: true, ...(out.recovery_codes ? { recovery_codes: out.recovery_codes } : {}) }), {
+			status: 200,
+			headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+		});
 	}
 	const headers = new Headers({ 'cache-control': 'no-store' });
 	const type = upstream.headers.get('content-type');

@@ -1,6 +1,7 @@
 import type { Cookies } from '@sveltejs/kit';
 import { error } from '@sveltejs/kit';
 import { ApiError, callApi } from './api';
+import { unavailable } from './market';
 import type { SiteConfig } from '$lib/m6/types';
 
 interface Ctx { locals: App.Locals; cookies: Cookies }
@@ -29,6 +30,7 @@ export async function ref<T>(ctx: Ctx, path: string, query?: Record<string, stri
 		return await callApi<T>(`/v1/public${path}${qs.size ? `?${qs}` : ''}`, { requestId: ctx.locals.requestId });
 	} catch (e) {
 		if (e instanceof ApiError && (e.status === 404 || e.status === 422)) error(404, 'Not found');
+		unavailable(e);
 		throw e;
 	}
 }

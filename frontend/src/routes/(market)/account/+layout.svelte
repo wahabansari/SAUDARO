@@ -22,7 +22,7 @@
 
 <div class="rq-page"><div class="wrap">
 	<div class="rq-head">
-		<div><h1>Account</h1><p>{data.me.profile.full_name}{data.me.company ? ` · ${data.me.company.legal_name}` : ''}{data.me.role ? ` · ${data.me.role}` : ''}</p></div>
+		<div><h1>Account</h1><p>{data.me.profile.full_name}{data.me.company ? ` · ${data.me.company.legal_name}` : ''}{data.me.role ? ` · ${data.me.role}` : ''}</p>{#if data.mfa}<a class="mfa-b {data.mfa.enabled ? 'on' : 'off'}" href="/account/security">Two-step {data.mfa.enabled ? 'on' : data.mfa.policy === 'required' ? 'needed' : 'off'}</a>{/if}</div>
 		<div class="row g8">
 			{#if data.me.company && data.me.company.kind !== 'importer'}<a class="btn btn-o" href="/sell">Seller area</a>{/if}
 			<form method="POST" action="/account/profile?/logout" use:enhance><Button type="submit" variant="outline">Sign out</Button></form>
@@ -33,3 +33,9 @@
 	</nav>
 	<div class="ac-body">{@render children()}</div>
 </div></div>
+
+<style>
+	.mfa-b { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; text-decoration: none; }
+	.mfa-b.on { background: #e6f6ec; color: #17653a; }
+	.mfa-b.off { background: #fff4dc; color: #8a5a00; }
+</style>

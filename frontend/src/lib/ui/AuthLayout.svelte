@@ -56,6 +56,10 @@
 	.card {
 		width: 100%;
 		max-width: 400px;
+		border: 0;
+		box-shadow: none;
+		background: transparent;
+		padding: 0;
 	}
 	.card.wide {
 		max-width: 520px;
@@ -70,7 +74,8 @@
 		.trust {
 			display: flex;
 			flex-direction: column;
-			justify-content: space-between;
+			justify-content: center;
+			position: relative;
 			padding: 36px 36px 32px;
 			background:
 				radial-gradient(60% 45% at 25% 15%, #b9d4fb 0%, transparent 70%),
@@ -81,13 +86,15 @@
 	.copy {
 		display: flex;
 		flex-direction: column;
+		align-items: center;
+		text-align: center;
 		gap: 14px;
-		margin-top: 12vh;
+		margin: 0 auto;
 	}
 	h2 {
 		font-size: 32px;
 		line-height: 1.2;
-		max-width: 16ch;
+		max-width: 18ch;
 	}
 	.copy > p {
 		color: var(--muted);
@@ -96,6 +103,8 @@
 	}
 	ul {
 		list-style: none;
+		text-align: left;
+		width: 100%;
 		margin: 12px 0 0;
 		padding: 0;
 		display: flex;
@@ -126,5 +135,17 @@
 	}
 	.copyright {
 		color: var(--muted);
+	}
+	@media (min-width: 1024px) {
+		.trust > :global(:first-child) {
+			position: absolute;
+			top: 36px;
+			left: 36px;
+		}
+		.copyright {
+			position: absolute;
+			bottom: 32px;
+			left: 36px;
+		}
 	}
 </style>

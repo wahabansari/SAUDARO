@@ -1,0 +1,183 @@
+/* Form controls: focus is a soft offset shadow (never a ring), and checkboxes and radios use the site's own look. */
+html .inp:focus-within,
+html .search:focus-within {
+	border-color: var(--brand);
+	box-shadow: var(--focus-shadow);
+	outline: none;
+}
+html .m6-in:focus,
+html .m6-search input:focus {
+	outline: none;
+	border-color: var(--brand);
+	box-shadow: var(--focus-shadow);
+}
+html .inp:focus-visible,
+html .inp input:focus-visible,
+html .inp textarea:focus-visible,
+html input:not([type='checkbox']):not([type='radio']):not([type='file']):focus-visible,
+html textarea:focus-visible,
+html select:focus-visible {
+	outline: none;
+}
+html .iv-tile.on,
+html .iv-opt:has(input:checked),
+html .od-step.open,
+html .rq-quote.hl,
+html .pl-card.pop {
+	box-shadow: var(--focus-shadow);
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+	appearance: none;
+	-webkit-appearance: none;
+	display: inline-grid;
+	place-content: center;
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	border: 1.5px solid var(--line2, #d7e0ee);
+	background: #fff center / 12px no-repeat;
+	cursor: pointer;
+	vertical-align: -4px;
+	transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+}
+:where(input[type='checkbox']) {
+	border-radius: 5px;
+}
+:where(input[type='radio']) {
+	border-radius: 50%;
+}
+:where(input[type='checkbox'], input[type='radio']):hover:not(:disabled) {
+	border-color: var(--brand);
+}
+:where(input[type='checkbox']:checked) {
+	background-color: var(--brand);
+	border-color: var(--brand);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:where(input[type='radio']:checked) {
+	border-color: var(--brand);
+	background-image: radial-gradient(circle, var(--brand) 0 38%, transparent 42%);
+	background-size: 100% 100%;
+}
+:where(input[type='checkbox'], input[type='radio']):focus-visible {
+	outline: none;
+	box-shadow: var(--focus-shadow);
+}
+:where(input[type='checkbox'], input[type='radio']):disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Visible file pickers */
+input[type='file']::file-selector-button {
+	margin-right: 12px;
+	padding: 8px 14px;
+	border: 1px solid var(--line2, #d7e0ee);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font: 500 13px var(--font);
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+input[type='file']::file-selector-button:hover {
+	background: #f2f5fa;
+	border-color: #b9c7de;
+}
+
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+/* ---------- One look for every dropdown: compact rows, edge to edge, light full-width separators, thin hover-only scrollbar ---------- */
+.hm-i,
+.m6-combo li {
+	padding: 6px 12px;
+	min-height: 32px;
+	border-radius: 0;
+	border-bottom: 1px solid #f1f3f7;
+	font-size: 14px;
+	line-height: 1.4;
+}
+.hm-i:last-child,
+.m6-combo li:last-child {
+	border-bottom: 0;
+}
+.hm-i:not(.cur) {
+	padding: 8px 12px;
+}
+.hm-i b {
+	font-size: 14px;
+}
+.hm-i span {
+	margin-top: 0;
+	font-size: 12px;
+}
+.hm-i.on,
+.m6-combo li[aria-selected='true'] {
+	background: #f3f7fe;
+	color: var(--brand);
+}
+.hm-i:hover,
+.hm-i:focus-visible,
+.m6-combo li:hover {
+	background: #f2f5fa;
+}
+.hm-h {
+	padding: 8px 12px;
+	font-size: 11px;
+}
+.hm-f {
+	padding: 8px 12px;
+}
+.m6-combo ul {
+	padding: 0;
+	border-radius: 8px;
+	max-height: 240px;
+	box-shadow: 0 0 0 1px rgba(11, 27, 58, 0.06), 0 8px 20px -10px rgba(11, 27, 58, 0.14);
+	border: 0;
+	overflow-x: hidden;
+}
+.hm-scroll {
+	max-height: 240px;
+}
+.hm-scroll,
+.m6-combo ul {
+	overflow-y: auto;
+}
+.hm-scroll::-webkit-scrollbar,
+.m6-combo ul::-webkit-scrollbar {
+	width: 6px;
+	background: transparent;
+}
+.hm-scroll::-webkit-scrollbar-button,
+.hm-scroll::-webkit-scrollbar-track,
+.m6-combo ul::-webkit-scrollbar-button,
+.m6-combo ul::-webkit-scrollbar-track {
+	display: none;
+	background: transparent;
+}
+.hm-scroll::-webkit-scrollbar-thumb,
+.m6-combo ul::-webkit-scrollbar-thumb {
+	background: transparent;
+	border-radius: 6px;
+}
+.hm-scroll:hover::-webkit-scrollbar-thumb,
+.m6-combo ul:hover::-webkit-scrollbar-thumb {
+	background: #d5dbe6;
+}
+@supports not selector(::-webkit-scrollbar) {
+	.hm-scroll,
+	.m6-combo ul {
+		scrollbar-width: thin;
+		scrollbar-color: transparent transparent;
+	}
+	.hm-scroll:hover,
+	.m6-combo ul:hover {
+		scrollbar-color: #d5dbe6 transparent;
+	}
+}

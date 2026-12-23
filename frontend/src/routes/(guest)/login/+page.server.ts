@@ -1,7 +1,7 @@
-import { redirect } from '@sveltejs/kit';
+import { isRedirect, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { callApi, type SessionPayload } from '$lib/server/api';
-import { setSession } from '$lib/server/session';
+import { setGate, setPending, setSession } from '$lib/server/session';
 import { safeNext } from '$lib/server/next';
 import { failFrom, failInvalid } from '$lib/server/respond';
 import { fieldErrors, forgotSchema, loginSchema } from '$lib/schemas/auth';
@@ -26,8 +26,19 @@ export const actions: Actions = {
 				ip: getClientAddress(),
 				requestId: locals.requestId
 			});
+			if (session.mfa === 'required') {
+				// Password was right, but there is no session yet: the code comes first.
+				setPending(cookies, session.access_token, parsed.data.keep);
+				redirect(303, `/login/verify?next=${encodeURIComponent(safeNext(url.searchParams.get('next')))}`);
+			}
 			setSession(cookies, session, parsed.data.keep);
+			if (session.mfa === 'setup') {
+				// This role must have two-step on. They may look around, but the API refuses sensitive actions until it is set up.
+				setGate(cookies, true);
+				redirect(303, '/account/security?setup=1');
+			}
 		} catch (e) {
+			if (isRedirect(e)) throw e;
 			return failFrom(e, { email: parsed.data.email });
 		}
 		redirect(303, safeNext(url.searchParams.get('next')));

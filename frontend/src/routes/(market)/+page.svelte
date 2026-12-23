@@ -5,8 +5,6 @@
 	import Gift from 'phosphor-svelte/lib/Gift';
 	import ShieldCheck from 'phosphor-svelte/lib/ShieldCheck';
 	import ArrowsLeftRight from 'phosphor-svelte/lib/ArrowsLeftRight';
-	import CaretLeft from 'phosphor-svelte/lib/CaretLeft';
-	import CaretRight from 'phosphor-svelte/lib/CaretRight';
 	import Truck from 'phosphor-svelte/lib/Truck';
 	import MapPin from 'phosphor-svelte/lib/MapPin';
 	import Clock from 'phosphor-svelte/lib/Clock';
@@ -143,8 +141,6 @@
 			<div><h2>Featured listings</h2><p>Ready-to-quote products from verified stores.</p></div>
 			<div class="row g12">
 				<a class="more" href="/catalog">View marketplace<Arrow /></a>
-				<button class="ibtn" type="button" aria-label="Previous listings" disabled={!controls.canPrev} onclick={() => controls.prev()}><CaretLeft size={16} aria-hidden="true" /></button>
-				<button class="ibtn" type="button" aria-label="Next listings" disabled={!controls.canNext} onclick={() => controls.next()}><CaretRight size={16} aria-hidden="true" /></button>
 			</div>
 		</div>
 		<Async promise={data.home.then((h) => h?.featured ?? null)} kind="cards" count={4} what="featured listings" emptyIcon={Storefront} emptyTitle="No featured listings yet" emptyText="Listings from verified stores will be shown here once they are published.">

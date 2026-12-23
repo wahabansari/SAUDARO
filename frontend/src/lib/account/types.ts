@@ -21,7 +21,8 @@ export const PREF_LABELS: Record<string, [string, string]> = {
 	samples: ['Samples', 'Sample requests and shipping updates.'],
 	orders: ['Orders', 'Order created, production, shipping, documents and completion.'],
 	payments: ['Payments', 'Payment due, proofs, confirmations, changed bank details and refunds.'],
-	disputes: ['Disputes', 'Dispute opened, replies, staff proposals and decisions.']
+	disputes: ['Disputes', 'Dispute opened, replies, staff proposals and decisions.'],
+	new_signin: ['New sign-in alert', 'An email when someone signs in from a device we have not seen. Other security emails are always sent.']
 };
 export const ROLE_TEXT: Record<string, string> = {
 	owner: 'Owner: everything, including roles and ownership.',
@@ -29,3 +30,32 @@ export const ROLE_TEXT: Record<string, string> = {
 	sales: 'Sales: quotations, chats and samples. Cannot accept a deal.',
 	viewer: 'Viewer: read only.'
 };
+
+export interface SecurityOverviewT {
+	mfa: {
+		enabled: boolean;
+		policy: 'required' | 'recommended' | 'optional';
+		grace_until: string | null;
+		second_factor_fresh: boolean;
+		factors: Array<{ id: string; name: string | null; added_at: string | null; last_used_at: string | null }>;
+	};
+	recovery_codes: { left: number; total: number };
+	password_changed_at: string | null;
+	sessions: number;
+}
+export interface SecurityEventT { id: number | string; type: string; created_at: string; device: string; network: string | null }
+export interface SecuritySessionT { id: number | string; device: string; browser: string; network: string | null; last_active: string | null; current: boolean }
+export const EVENT_TEXT: Record<string, string> = {
+	login_new_device: 'Signed in from a new device',
+	password_changed: 'Password changed',
+	email_changed: 'Email address changed',
+	mfa_enabled: 'Two-step verification turned on',
+	mfa_disabled: 'Two-step verification turned off',
+	mfa_recovery_used: 'Recovery code used',
+	mfa_locked: 'Too many wrong codes, sign-in locked for 15 minutes',
+	recovery_codes_regenerated: 'New recovery codes created',
+	bank_details_changed: 'Bank details changed',
+	session_revoked: 'Signed out of other devices',
+	team_member_invited: 'Team member invited'
+};
+export interface TeamSecurityT { require_team_mfa: boolean; grace_until: string | null; members: Array<{ user_id: string; mfa: 'on' | 'off' | 'grace' }> }

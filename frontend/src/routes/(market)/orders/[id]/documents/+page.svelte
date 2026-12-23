@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import FileText from 'phosphor-svelte/lib/FileText';
@@ -140,8 +141,8 @@
 			{/each}
 
 			{#each groups as g (g.phase)}
-				<details class="card od-card od-group" open={g.phase === firstWork}>
-					<summary><span>{PHASES[g.phase] ?? g.phase}</span><span class="od-note">{done(g)} of {g.items.length} done</span></summary>
+				<Disclosure open={g.phase === firstWork}>
+					{#snippet head()}<span>{PHASES[g.phase] ?? g.phase}</span><span class="od-note">{done(g)} of {g.items.length} done</span>{/snippet}
 					{#each g.items as s (s.id)}
 						{@const due = dueText(s.due_at, clock)}
 						<div class="od-doc" id="slot-{s.id}" class:hl={hl === s.id}>
@@ -155,7 +156,7 @@
 							</span>
 						</div>
 					{/each}
-				</details>
+				</Disclosure>
 			{/each}
 		</div>
 		<aside class="od-side">

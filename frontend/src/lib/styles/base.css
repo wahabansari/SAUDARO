@@ -40,7 +40,16 @@ a {
 	text-decoration: none;
 }
 a:hover {
-	text-decoration: underline;
+	text-decoration: none;
+}
+/* Headings and the page body take programmatic focus after navigation: never draw a ring on them. */
+h1:focus,
+h2:focus,
+h3:focus,
+h4:focus,
+[tabindex='-1']:focus,
+main:focus {
+	outline: none;
 }
 :focus-visible {
 	outline: 2px solid var(--brand);
@@ -48,6 +57,19 @@ a:hover {
 }
 button {
 	font: inherit;
+}
+/* Every interactive thing eases between states instead of snapping. */
+a,
+button,
+[role='button'],
+[role='option'],
+[role='menuitem'],
+[role='tab'],
+summary,
+input,
+select,
+textarea {
+	transition: background-color 0.18s var(--ease-std), color 0.18s var(--ease-std), border-color 0.18s var(--ease-std), box-shadow 0.2s var(--ease-std), opacity 0.18s var(--ease-std), transform 0.22s var(--ease-out);
 }
 .sr-only {
 	position: absolute;
@@ -89,4 +111,19 @@ button {
 		align-items: center;
 		min-height: 44px;
 	}
+}
+
+/* Native selects and date inputs are hidden behind the site's own controls (see lib/ui/native). */
+.np-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+	overflow: hidden;
+}
+.inp.sel .cv {
+	display: none;
 }

@@ -249,7 +249,7 @@ html,body{overflow-x:clip}
 .mega .mfeat .chips a:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 .mega .mfoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:#F7F8FA;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .mega .mfoot a{height:auto;padding:0;background:transparent;color:var(--brand);font-weight:600;gap:6px}
-.mega .mfoot a:hover{background:transparent;text-decoration:underline}
+.mega .mfoot a:hover{background:transparent}
 .mesh{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 .mesh i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75}
 .mesh i:nth-child(1){width:46%;height:70%;left:4%;top:-18%;background:#9CC8FF;animation:dr1 14s ease-in-out infinite}
@@ -641,3 +641,6 @@ code.cb{display:block;white-space:pre-wrap;word-break:break-all;background:#0B1B
 .ovl .bn{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center}
 .ovl .odr{position:absolute;top:0;right:0;bottom:0;display:flex}
 .ovl .odr>div{height:100%!important}
+/* Sticky footer: a short page still pushes the footer to the bottom of the window. */
+.shell{min-height:100dvh;display:flex;flex-direction:column}
+.shell>main{flex:1 0 auto}

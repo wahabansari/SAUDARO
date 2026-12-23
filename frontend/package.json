@@ -27,6 +27,8 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5",
+    "@internationalized/date": "^3.12.4",
+    "bits-ui": "^2.24.3",
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
     "phosphor-svelte": "^3",

@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { Cookies } from '@sveltejs/kit';
 import { ApiError, callApi } from './api';
 import { clearSession, readTokens } from './session';
+import { unavailable } from './market';
 
 interface Ctx { locals: App.Locals; cookies: Cookies; url: URL }
 
@@ -20,6 +21,7 @@ export async function mine<T>(ctx: Ctx, path: string): Promise<T> {
 			clearSession(ctx.cookies);
 			redirect(303, `/login?next=${encodeURIComponent(ctx.url.pathname + ctx.url.search)}`);
 		}
+		unavailable(e);
 		throw e;
 	}
 }

@@ -3,6 +3,9 @@
 	import { page } from '$app/state';
 	import type { Component } from 'svelte';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
+	import Spotlight from './Spotlight.svelte';
+	import HoverMenu from '$lib/ui/HoverMenu.svelte';
+	import { NavigationMenu } from 'bits-ui';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import Storefront from 'phosphor-svelte/lib/Storefront';
 	import SealCheck from 'phosphor-svelte/lib/SealCheck';
@@ -30,7 +33,7 @@
 	import { live } from '$lib/chat/live.svelte';
 	import Logo from '$lib/ui/Logo.svelte';
 	import Arrow from '$lib/ui/Arrow.svelte';
-	import { currency, gate } from '$lib/market/state.svelte';
+	import { compare, currency, gate } from '$lib/market/state.svelte';
 	import type { CategoryNode } from '$lib/market/types';
 
 	type Icon = Component<{ size?: number; weight?: 'duotone'; 'aria-hidden'?: 'true' }>;
@@ -41,6 +44,10 @@
 		['USD', 'US dollar'], ['EUR', 'Euro'], ['GBP', 'British pound'], ['AED', 'UAE dirham'],
 		['PKR', 'Pakistani rupee'], ['INR', 'Indian rupee'], ['CNY', 'Chinese yuan'], ['JPY', 'Japanese yen']
 	];
+	function openCompare(e: MouseEvent) {
+		e.preventDefault();
+		compare.open = true;
+	}
 	const FIND: Item[] = [
 		{ href: '/catalog', icon: Storefront, title: 'Browse listings', text: 'Products from verified stores' },
 		{ href: '/stores', icon: SealCheck, title: 'Verified stores', text: 'Documents and shipping record' },
@@ -78,10 +85,25 @@
 		{ href: '/trust/verification', icon: SealCheck, title: 'Verification levels', text: 'What Saudaro checks for every store' }
 	];
 
-	let q = $state(page.url.searchParams.get('q') ?? '');
-	let cat = $state('');
+	const WIDTHS = { market: 760, work: 560, help: 780 } as const;
+	let navValue = $state('');
+	let navEl = $state<HTMLElement | null>(null);
+	let vx = $state(0);
+	const closeNav = () => (navValue = '');
+	// One panel opens from the left edge of the first trigger and stays put; switching menus only resizes it and slides the content.
+	$effect(() => {
+		if (!navEl || !navValue) return;
+		const first = navEl.querySelector<HTMLElement>('[data-k]');
+		if (!first) return;
+		const root = navEl.getBoundingClientRect();
+		const widest = Math.max(...Object.values(WIDTHS));
+		const rowLeft = navEl.parentElement?.getBoundingClientRect().left ?? 12;
+		const want = first.getBoundingClientRect().left - root.left;
+		const max = window.innerWidth - root.left - widest - 12;
+		vx = Math.max(Math.max(12, rowLeft) - root.left, Math.min(want, max));
+	});
 	let menu = $state(false);
-	let searching = $state(false);
+	let spot = $state(false);
 	let stuck = $state(false);
 	const path = $derived(page.url.pathname);
 	const at = (...prefixes: string[]) => prefixes.some((p) => path.startsWith(p));
@@ -93,19 +115,23 @@
 		return () => window.removeEventListener('scroll', onScroll);
 	});
 	$effect(() => {
+		// Ctrl/Cmd+K, or / when nobody is typing, opens the spotlight from any page.
+		const onKey = (e: KeyboardEvent) => {
+			const el = e.target as HTMLElement | null;
+			const typing = !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+			if ((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) {
+				e.preventDefault();
+				spot = true;
+			}
+		};
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	});
+	$effect(() => {
 		void path;
 		menu = false;
-		searching = false;
 	});
 
-	function search(e: SubmitEvent) {
-		e.preventDefault();
-		const p = new URLSearchParams();
-		if (q.trim().length >= 2) p.set('q', q.trim());
-		void goto(`${cat ? `/catalog/${cat}` : '/catalog'}${p.size ? `?${p}` : ''}`);
-		menu = false;
-		searching = false;
-	}
 	function rfq(e: MouseEvent) {
 		if (!signedIn) {
 			e.preventDefault();
@@ -118,90 +144,103 @@
 	}
 </script>
 
+{#snippet item(i: Item, onclick?: (e: MouseEvent) => void)}
+	<a href={i.href} class="mi" {onclick}><span class="mic"><i.icon size={20} aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>
+{/snippet}
+
 <div class="hx-top">
 	<div class="wrap hx-topin">
-		<div class="hx-dd hx-cur">
-			<button class="hx-tl" type="button" aria-haspopup="true"><Globe size={15} weight="duotone" aria-hidden="true" /><span class="hx-ts">{currency.code}</span><CaretDown class="hx-chv" size={12} aria-hidden="true" /></button>
-			<div class="hx-pop">
-				<div class="hx-panel">
-					<div class="cuh">Show prices in</div>
+		<nav class="hx-tnav" aria-label="Quick links">
+			<a class="hx-tl" href="/stores" class:on={at('/stores', '/s/')}>Stores</a>
+			<a class="hx-tl" href="/board" class:on={at('/board')}>RFQ board</a>
+			<a class="hx-tl" href="/how-it-works" class:on={at('/how-it-works')}>How it works</a>
+		</nav>
+		<div class="hx-tright">
+		<HoverMenu align="end" width="300px" offset={4}>
+			{#snippet trigger({ open, props })}
+				<button {...props} class="hx-tl" type="button" aria-label="Currency, {currency.code}"><Globe size={15} weight="duotone" aria-hidden="true" /><span class="hx-ts">{currency.code}</span><CaretDown class="hx-chv" size={12} aria-hidden="true" /></button>
+			{/snippet}
+			{#snippet panel({ close })}
+				<div class="hm-h">Show prices in</div>
+				<div class="hm-list hm-scroll">
 					{#each CURRENCIES as [code, name] (code)}
-						<button type="button" class="curi" class:on={currency.code === code} onclick={(e) => pick(e, code)}><b>{code}</b><span>{name}</span></button>
+						<button type="button" class="hm-i cur" class:on={currency.code === code} onclick={(e) => { pick(e, code); close(); }}><b>{code}</b><span>{name}</span></button>
 					{/each}
-					<div class="cuf">Rates are indicative. Deals, invoices and payments always use the currency agreed in the deal.{#if !signedIn} <a href="/login?next={encodeURIComponent(path)}" style="display:inline;padding:0">Sign in to save a default</a>.{/if}</div>
 				</div>
-			</div>
-		</div>
-		<div class="hx-dd">
-			<button class="hx-tl" type="button" aria-haspopup="true">Pricing<CaretDown class="hx-chv" size={12} aria-hidden="true" /></button>
-			<div class="hx-pop">
-				<div class="hx-panel">{#each PRICING as i (i.href)}<a href={i.href}><b>{i.title}</b><span>{i.text}</span></a>{/each}</div>
-			</div>
-		</div>
+				<div class="hm-f">Rates are indicative. Deals, invoices and payments always use the currency agreed in the deal.{#if !signedIn} <a href="/login?next={encodeURIComponent(path)}">Sign in to save a default</a>.{/if}</div>
+			{/snippet}
+		</HoverMenu>
+		<HoverMenu align="end" width="300px" offset={4}>
+			{#snippet trigger({ props })}
+				<button {...props} class="hx-tl" type="button">Pricing<CaretDown class="hx-chv" size={12} aria-hidden="true" /></button>
+			{/snippet}
+			{#snippet panel()}
+				<div class="hm-list">{#each PRICING as i (i.href)}<a href={i.href} class="hm-i"><b>{i.title}</b><span>{i.text}</span></a>{/each}</div>
+			{/snippet}
+		</HoverMenu>
 		{#if signedIn}
 			<a class="hx-tl" href="/account/profile"><SignIn size={15} weight="duotone" aria-hidden="true" />Account</a>
 		{:else}
 			<a class="hx-tl" href="/login?next={encodeURIComponent(path + page.url.search)}"><SignIn size={15} weight="duotone" aria-hidden="true" />Sign in</a>
 		{/if}
+		</div>
 	</div>
 </div>
 
 <header class="head hxh" class:hx-stuck={stuck}>
-	<div class="wrap">
+	<div class="wrap hx-row">
 		<Logo />
-		<nav class="hx-nav" aria-label="Primary">
-			<div class="hx-item">
-				<a href="/catalog" class="hx-n" class:on={at('/catalog', '/categories', '/compare')}>Marketplace<CaretDown class="hx-chv" size={13} aria-hidden="true" /></a>
-				<div class="hx-sec">
-					<div class="mega" style="--w:820px;grid-template-columns:1fr 1fr 260px">
-						<div class="mcol">
-							<div class="mh">Find</div>
-							{#each FIND as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}
+		<NavigationMenu.Root class="hx-nav" bind:value={navValue} delayDuration={80} skipDelayDuration={400} aria-label="Primary" bind:ref={navEl}>
+			<NavigationMenu.List class="hx-nl">
+				<NavigationMenu.Item value="market">
+					<NavigationMenu.Trigger class="hx-n {at('/catalog', '/categories', '/compare') ? 'on' : ''}" data-k="market">Marketplace<CaretDown class="hx-chv" size={13} aria-hidden="true" /></NavigationMenu.Trigger>
+					<NavigationMenu.Content class="hx-nc">
+						<div class="mega hm-mega side" style="width:{WIDTHS.market}px">
+							<div class="mcol">
+								<div class="mh">Find</div>
+								{#each FIND as i (i.href)}{@render item(i, i.href === '/compare' ? openCompare : undefined)}{/each}
+							</div>
+							<div class="mcol">
+								<div class="mh">Buy</div>
+								{#each BUY as i (i.href)}{@render item(i, i.rfq ? rfq : undefined)}{/each}
+							</div>
+							<div class="mfeat">
+								<div class="chips hx-chips">{#each categories.slice(0, 6) as c (c.slug)}<a href="/catalog/{c.slug}" onclick={closeNav}>{c.name}</a>{/each}</div>
+								<div class="row g8 sm" style="color:var(--ink2)"><SealCheck size={16} weight="duotone" aria-hidden="true" />Every store is document-checked</div>
+							</div>
 						</div>
-						<div class="mcol">
-							<div class="mh">Buy</div>
-							{#each BUY as i (i.href)}<a href={i.href} class="mi" onclick={i.rfq ? rfq : undefined}><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}
+					</NavigationMenu.Content>
+				</NavigationMenu.Item>
+				{#if signedIn}
+					<NavigationMenu.Item value="work">
+						<NavigationMenu.Trigger class="hx-n {at('/rfqs', '/negotiations', '/orders', '/invoices', '/seller', '/samples', '/disputes') ? 'on' : ''}" data-k="work">Workspace{#if live.unread.rfqs_awaiting}<span class="dot-n" aria-label="{live.unread.rfqs_awaiting} RFQs with quotations to review">{live.unread.rfqs_awaiting}</span>{/if}<CaretDown class="hx-chv" size={13} aria-hidden="true" /></NavigationMenu.Trigger>
+						<NavigationMenu.Content class="hx-nc">
+							<div class="mega hm-mega" style="width:{WIDTHS.work}px">
+								<div class="mcol">{#each WORK.slice(0, 2) as i (i.href)}{@render item(i)}{/each}</div>
+								<div class="mcol">{#each WORK.slice(2) as i (i.href)}{@render item(i)}{/each}</div>
+							</div>
+						</NavigationMenu.Content>
+					</NavigationMenu.Item>
+				{/if}
+				<NavigationMenu.Item value="help">
+					<NavigationMenu.Trigger class="hx-n {at('/help', '/guides', '/tools', '/faqs') ? 'on' : ''}" data-k="help">Resources<CaretDown class="hx-chv" size={13} aria-hidden="true" /></NavigationMenu.Trigger>
+					<NavigationMenu.Content class="hx-nc">
+						<div class="mega hm-mega" style="--cols:3;width:{WIDTHS.help}px">
+							<div class="mcol"><div class="mh">Learn</div>{#each LEARN as i (i.href)}{@render item(i)}{/each}</div>
+							<div class="mcol"><div class="mh">Guides</div>{#each GUIDES as i (i.href)}{@render item(i)}{/each}</div>
+							<div class="mcol"><div class="mh">Free tools</div>{#each TOOLS as i (i.href)}{@render item(i)}{/each}</div>
+							<div class="mfeat">
+								<span class="sm muted">Need a hand? We reply within one business day.</span>
+								<a class="btn btn-p btn-sm" href="/contact" style="align-self:flex-start" onclick={closeNav}><Headset size={16} weight="duotone" aria-hidden="true" />Contact support<Arrow /></a>
+							</div>
 						</div>
-						<div class="mfeat">
-							<b style="font-size:15px">Popular categories</b>
-							<div class="chips hx-chips">{#each categories.slice(0, 6) as c (c.slug)}<a href="/catalog/{c.slug}">{c.name}</a>{/each}</div>
-							<div class="row g8 sm" style="margin-top:auto;color:var(--ink2)"><SealCheck size={16} weight="duotone" aria-hidden="true" />Every store is document-checked</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			<a class="hx-n" href="/stores" class:on={at('/stores', '/s/')}>Stores</a>
-			<a class="hx-n" href="/board" class:on={at('/board')}>RFQ board</a>
-			<a class="hx-n" href="/how-it-works" class:on={at('/how-it-works')}>How it works</a>
-			{#if signedIn}
-				<div class="hx-item">
-					<a href="/rfqs" class="hx-n" class:on={at('/rfqs', '/negotiations', '/orders', '/invoices', '/seller', '/samples', '/disputes')}>Workspace{#if live.unread.rfqs_awaiting}<span class="dot-n" aria-label="{live.unread.rfqs_awaiting} RFQs with quotations to review">{live.unread.rfqs_awaiting}</span>{/if}<CaretDown class="hx-chv" size={13} aria-hidden="true" /></a>
-					<div class="hx-sec">
-						<div class="mega" style="--w:560px;grid-template-columns:1fr 1fr">
-							<div class="mcol">{#each WORK.slice(0, 2) as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}</div>
-							<div class="mcol">{#each WORK.slice(2) as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}</div>
-						</div>
-					</div>
-				</div>
-			{/if}
-			<div class="hx-item">
-				<a href="/help" class="hx-n" class:on={at('/help', '/guides', '/tools', '/faqs')}>Resources<CaretDown class="hx-chv" size={13} aria-hidden="true" /></a>
-				<div class="hx-sec">
-					<div class="mega" style="--w:900px;grid-template-columns:1fr 1fr 1fr 240px">
-						<div class="mcol"><div class="mh">Learn</div>{#each LEARN as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}</div>
-						<div class="mcol"><div class="mh">Guides</div>{#each GUIDES as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}</div>
-						<div class="mcol"><div class="mh">Free tools</div>{#each TOOLS as i (i.href)}<a href={i.href} class="mi"><span class="mic"><i.icon size={20} weight="duotone" aria-hidden="true" /></span><span><b>{i.title}</b><small>{i.text}</small></span></a>{/each}</div>
-						<div class="mfeat">
-							<b style="font-size:15px">Need a hand?</b>
-							<p class="sm muted">Our team replies within one business day.</p>
-							<a class="btn btn-p btn-sm" href="/contact" style="align-self:flex-start"><Headset size={16} weight="duotone" aria-hidden="true" />Contact support<Arrow /></a>
-						</div>
-					</div>
-				</div>
-			</div>
-		</nav>
+					</NavigationMenu.Content>
+				</NavigationMenu.Item>
+			</NavigationMenu.List>
+			<div class="hx-vpw" style="--vx:{vx}px"><NavigationMenu.Viewport class="hx-vp" /></div>
+		</NavigationMenu.Root>
 		<div class="hact">
-			<button class="ibtn" type="button" aria-label="Search products" aria-expanded={searching} onclick={() => (searching = !searching)}><MagnifyingGlass size={18} aria-hidden="true" /></button>
+			<button class="ibtn" type="button" aria-label="Search (Ctrl K)" aria-haspopup="dialog" onclick={() => (spot = true)}><MagnifyingGlass size={18} aria-hidden="true" /></button>
 			<a class="btn btn-o hide-sm" href="/rfqs/new" onclick={rfq}><FileText size={16} weight="duotone" aria-hidden="true" />Post RFQ</a>
 			{#if signedIn}
 				<a class="ibtn hb" href="/chats" aria-label="Chats{live.unread.threads ? `, ${live.unread.threads} unread` : ''}"><ChatCircle size={18} aria-hidden="true" />{#if live.unread.threads}<span class="dot-n">{live.unread.threads > 99 ? '99+' : live.unread.threads}</span>{/if}</a>
@@ -216,24 +255,6 @@
 			</button>
 		</div>
 	</div>
-	{#if searching}
-		<div class="hx-search">
-			<div class="wrap">
-				<form class="search" role="search" onsubmit={search}>
-					<label class="cat">
-						<span class="sr-only">Category</span>
-						<select bind:value={cat} aria-label="Category">
-							<option value="">All</option>
-							{#each categories as c (c.slug)}<option value={c.slug}>{c.name}</option>{/each}
-						</select>
-					</label>
-					<!-- svelte-ignore a11y_autofocus -->
-					<input type="search" bind:value={q} placeholder="Search products" aria-label="Search products" maxlength="80" autofocus />
-					<button class="go" type="submit" aria-label="Search"><MagnifyingGlass size={18} weight="bold" aria-hidden="true" /></button>
-				</form>
-			</div>
-		</div>
-	{/if}
 	{#if menu}
 		<div class="hx-mob">
 			<h5>Marketplace</h5>
@@ -241,11 +262,14 @@
 			{#if signedIn}<h5>Workspace</h5>{#each WORK as i (i.href)}<a href={i.href}><i.icon size={18} weight="duotone" aria-hidden="true" />{i.title}</a>{/each}{/if}
 			<h5>Resources</h5>
 			{#each [...LEARN, ...GUIDES, ...TOOLS] as i (i.href)}<a href={i.href}><i.icon size={18} weight="duotone" aria-hidden="true" />{i.title}</a>{/each}
+			<a href="/stores"><Storefront size={18} weight="duotone" aria-hidden="true" />Stores</a>
+			<a href="/board"><ClipboardText size={18} weight="duotone" aria-hidden="true" />RFQ board</a>
 			<a href="/how-it-works"><Question size={18} weight="duotone" aria-hidden="true" />How it works</a>
 			<a href="/pricing"><Tag size={18} weight="duotone" aria-hidden="true" />Pricing</a>
 		</div>
 	{/if}
 </header>
+<Spotlight bind:open={spot} {categories} />
 
 <style>
 	.hide-sm {

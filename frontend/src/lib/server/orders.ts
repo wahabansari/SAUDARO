@@ -1,5 +1,6 @@
 import { error, redirect, type Cookies } from '@sveltejs/kit';
 import { ApiError } from './api';
+import { unavailable } from './market';
 import { mine, requireSignedIn } from './guard';
 import type { MeT, OrderPage, Role } from '$lib/orders/types';
 
@@ -51,6 +52,7 @@ export async function read<T>(ctx: Ctx, path: string): Promise<T> {
 		return await mine<T>(ctx, path);
 	} catch (e) {
 		if (e instanceof ApiError && (e.status === 404 || e.status === 422)) error(404, 'We could not find that order.');
+		unavailable(e);
 		throw e;
 	}
 }

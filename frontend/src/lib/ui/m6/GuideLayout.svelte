@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import Crumbs from './Crumbs.svelte';
@@ -56,14 +57,14 @@
 	<div class="m6-guide">
 		<aside>
 			<nav class="m6-toc" aria-label="On this page">
-				<details open>
-					<summary>On this page</summary>
+				<Disclosure open>
+					{#snippet head()}On this page{/snippet}
 					<ol>
 						{#each sections as s (s.id)}
 							<li><a href="#{s.id}" aria-current={active === s.id ? 'true' : undefined} onclick={(e) => jump(e, s.id)}>{s.title}</a></li>
 						{/each}
 					</ol>
-				</details>
+				</Disclosure>
 			</nav>
 		</aside>
 		<article>

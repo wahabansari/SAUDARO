@@ -6,8 +6,10 @@ export default defineConfig({
 	// Each Phosphor icon is its own deep import. Letting Vite pre-bundle them one by one makes the dev server
 	// re-optimise and reload the page every time a route imports a new icon, which looked like the loader repeating.
 	optimizeDeps: {
-		exclude: ['phosphor-svelte'],
+		exclude: ['phosphor-svelte', 'bits-ui'],
 		include: ['embla-carousel', 'embla-carousel-autoplay', 'zod', 'qrcode']
 	},
+	// Bits UI ships .svelte files: the server build has to compile them instead of loading them from node_modules.
+	ssr: { noExternal: ['bits-ui'] },
 	test: { include: ['src/**/*.test.ts'] }
 });

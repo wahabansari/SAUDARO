@@ -23,6 +23,22 @@
 	let banner = $state<string | null>(null);
 	let removing = $state<MemberT | null>(null);
 	let removeOpen = $state(false);
+	let switching = $state(false);
+	const mfaOf = (id: string) => data.security?.members.find((m) => m.user_id === id)?.mfa ?? null;
+	async function flipTeamMfa() {
+		if (!data.security || switching) return;
+		switching = true;
+		try {
+			// call() opens the code prompt by itself when a fresh check is needed.
+			await call('PATCH', 'company/security', { require_team_mfa: !data.security.require_team_mfa });
+			toasts.push(data.security.require_team_mfa ? 'Two-step is no longer required' : 'Two-step is required. Teammates have 7 days to set it up.');
+			await invalidateAll();
+		} catch (e) {
+			toasts.push(describe(e));
+		} finally {
+			switching = false;
+		}
+	}
 
 	function openInvite() {
 		email = '';
@@ -88,9 +104,15 @@
 <section class="card ac-card">
 	<div class="row g8" style="justify-content:space-between"><h2>Team</h2>{#if canManage}<Button onclick={openInvite}>Invite teammate</Button>{/if}</div>
 	{#if !canManage}<Alert variant="info">Only owners and admins can invite or remove people.</Alert>{/if}
+	{#if isOwner && data.security}
+		<div class="ac-sw">
+			<div class="grow"><b>Require two-step for team</b><small>Everyone in the company must use an authenticator app. New rules start with a 7-day grace period.</small></div>
+			<button type="button" role="switch" aria-checked={data.security.require_team_mfa} aria-label="Require two-step for team" class="btn sm {data.security.require_team_mfa ? 'btn-p' : 'btn-o'}" disabled={switching} onclick={flipTeamMfa}>{data.security.require_team_mfa ? 'On' : 'Off'}</button>
+		</div>
+	{/if}
 	<div style="overflow-x:auto">
 		<table class="ac-tbl">
-			<thead><tr><th>Person</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+			<thead><tr><th>Person</th><th>Role</th><th>Joined</th>{#if data.security}<th>Two-step</th>{/if}<th></th></tr></thead>
 			<tbody>
 				{#each data.members as m (m.user_id)}
 					<tr>
@@ -101,6 +123,7 @@
 							{:else}<span title={why(m) ?? ROLE_TEXT[m.role]}>{m.role}</span>{/if}
 						</td>
 						<td>{fmtDate(m.joined_at)}</td>
+						{#if data.security}<td>{#if mfaOf(m.user_id)}<span class="chip">{mfaOf(m.user_id) === 'on' ? 'On' : mfaOf(m.user_id) === 'grace' ? 'Grace period' : 'Off'}</span>{/if}</td>{/if}
 						<td style="text-align:right">
 							{#if canManage && m.user_id !== me}<button type="button" class="btn btn-t sm" disabled={Boolean(why(m))} title={why(m) ?? undefined} onclick={() => { removing = m; banner = null; removeOpen = true; }}>Remove</button>{/if}
 						</td>

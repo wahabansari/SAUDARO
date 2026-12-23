@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import { formatMoney } from '$lib/orders/format';
 	import { LINE_LABEL, lineNote, warningText, compareText, type LandedState } from '$lib/m6/landed';
 	import { dayText } from '$lib/m6/text';
@@ -50,10 +51,10 @@
 		<li class="tot"><span>Total</span><span class="amt">{formatMoney(result.total, result.currency)}</span></li>
 	</ul>
 
-	<details>
-		<summary style="cursor:pointer;font-weight:600">How we calculated this</summary>
-		<p class="note" style="margin-top:6px">Customs value ({result.customs_value.basis}): {formatMoney(result.customs_value.amount, result.currency)}. Duty and tax are worked out from this value.</p>
-	</details>
+	<Disclosure>
+		{#snippet head()}How we calculated this{/snippet}
+		<p class="note">Customs value ({result.customs_value.basis}): {formatMoney(result.customs_value.amount, result.currency)}. Duty and tax are worked out from this value.</p>
+	</Disclosure>
 
 	{#if result.warnings.length}
 		<ul class="m6-warns" role="status">{#each result.warnings as w (w)}{@const t = warningText(w, ctx)}{#if t}<li>{t}</li>{/if}{/each}</ul>

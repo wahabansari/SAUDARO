@@ -4,6 +4,7 @@
 	import '$lib/styles/orders.css';
 	import '$lib/styles/m5.css';
 	import '$lib/styles/m6.css';
+	import '$lib/styles/forms.css';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/ui/market/Header.svelte';
@@ -36,8 +37,10 @@
 	});
 </script>
 
-<Header signedIn={data.signedIn} categories={data.categories} />
-<main id="main">{@render children()}</main>
-<Footer />
+<div class="shell">
+	<Header signedIn={data.signedIn} categories={data.categories} />
+	<main id="main">{@render children()}</main>
+	<Footer />
+</div>
 <Overlays signedIn={data.signedIn} version={data.site?.cookie_notice_version ?? 1} />
 <PlanLimitDialog />

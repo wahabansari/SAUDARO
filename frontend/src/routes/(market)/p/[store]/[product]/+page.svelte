@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Accordion from '$lib/ui/Accordion.svelte';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import CaretRight from 'phosphor-svelte/lib/CaretRight';
@@ -313,9 +314,7 @@
 	{#if p.faq.length}
 		<section id="faq" class="blk">
 			<h2>Questions about this product</h2>
-			<div class="card" style="padding:4px 24px">
-				{#each p.faq as q, i (i)}<details class="fq" open={i === 0}><summary>{q.question}<span class="cv"><CaretDown size={18} aria-hidden="true" /></span></summary><p>{q.answer}</p></details>{/each}
-			</div>
+			<Accordion items={p.faq.map((x) => ({ q: x.question, a: x.answer }))} open={[p.faq[0].question]} />
 		</section>
 	{:else}<span id="faq"></span>{/if}
 

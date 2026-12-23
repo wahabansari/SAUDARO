@@ -1,3 +1,5 @@
+import { requestStepUp } from '$lib/security/stepup.svelte';
+
 /** Browser side calls to the API through the site's own proxy. Components use these, never fetch directly. */
 export interface FieldErrors { [field: string]: string }
 
@@ -36,7 +38,23 @@ function parse(status: number, payload: unknown, headers: Headers): ApiFail {
 	);
 }
 
+/** Sends the request. If the API asks for a fresh authenticator code, the shared prompt opens and the request is
+ * sent once more after the code is accepted, so no page has to handle this itself. */
 export async function call<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T> {
+	try {
+		return await send<T>(method, path, body, extra);
+	} catch (e) {
+		if (e instanceof ApiFail && e.status === 403 && e.code === 'mfa_required' && typeof window !== 'undefined') {
+			if (await requestStepUp()) return await send<T>(method, path, body, extra);
+		}
+		if (e instanceof ApiFail && e.status === 403 && e.code === 'mfa_setup_required' && typeof location !== 'undefined' && location.pathname !== '/account/security') {
+			location.assign('/account/security?setup=1');
+		}
+		throw e;
+	}
+}
+
+async function send<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T> {
 	let res: Response;
 	try {
 		res = await fetch(`/api/v1/${path}`, {
@@ -88,6 +106,9 @@ export function describe(e: unknown): string {
 }
 
 const CODES: Record<string, string> = {
+	mfa_required: 'Confirm it is you with the code from your authenticator app.',
+	mfa_setup_required: 'Your role needs two-step verification. Set it up in Account, then Security.',
+	mfa_cannot_disable: 'Your role needs two-step verification, so it cannot be turned off.',
 	RFQ_NOT_OPEN: 'This RFQ is no longer open.',
 	RFQ_LOCKED_FIELD: 'These fields are locked because stores have quoted.',
 	NOT_MATCHED: 'This RFQ is limited to other stores.',

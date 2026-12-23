@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount, untrack } from 'svelte';
@@ -65,9 +66,9 @@
 				<small>Paid this month</small>
 				<b>{main ? formatMoney(main.paid_this_month, main.currency) : '0'}</b>
 				{#if data.summary.currencies.length > 1}
-					<details style="font-size:12.5px"><summary>+{data.summary.currencies.length - 1} more</summary>
+					<Disclosure>{#snippet head()}+{data.summary.currencies.length - 1} more{/snippet}
 						{#each data.summary.currencies.slice(1) as cu (cu.currency)}<div class="od-num">{formatMoney(cu.paid_this_month, cu.currency)}</div>{/each}
-					</details>
+					</Disclosure>
 				{/if}
 			</a>
 		</div>

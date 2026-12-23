@@ -38,9 +38,47 @@ export function setSession(cookies: Cookies, tokens: SessionPayload, keep: boole
 	cookies.set(n.keep, keep ? '1' : '0', options(keep ? WEEK : undefined));
 }
 
+/** Whether this browser asked to stay signed in (the cookie lifetime a new session should copy). */
+export function keepFlag(cookies: Cookies): boolean {
+	return cookies.get(names().keep) !== '0';
+}
+
+// A sign-in that still needs its authenticator code holds the first-step token here, for 10 minutes, and no session.
+export function setPending(cookies: Cookies, access: string, keep: boolean) {
+	const name = insecure() ? 'sd_mfa' : '__Host-sd_mfa';
+	cookies.set(name, JSON.stringify({ a: access, k: keep }), options(600));
+}
+
+export function readPending(cookies: Cookies): { access: string; keep: boolean } | null {
+	try {
+		const raw = cookies.get(insecure() ? 'sd_mfa' : '__Host-sd_mfa');
+		const v = raw ? (JSON.parse(raw) as { a?: string; k?: boolean }) : null;
+		return v && typeof v.a === 'string' ? { access: v.a, keep: v.k !== false } : null;
+	} catch {
+		return null;
+	}
+}
+
+export function clearPending(cookies: Cookies) {
+	cookies.delete(insecure() ? 'sd_mfa' : '__Host-sd_mfa', { path: '/' });
+}
+
+// A UX hint only (the API enforces the rule): this person's role needs two-step and it is not set up yet.
+export function setGate(cookies: Cookies, on: boolean) {
+	const name = insecure() ? 'sd_gate' : '__Host-sd_gate';
+	if (on) cookies.set(name, '1', options(undefined));
+	else cookies.delete(name, { path: '/' });
+}
+
+export function gateOn(cookies: Cookies): boolean {
+	return cookies.get(insecure() ? 'sd_gate' : '__Host-sd_gate') === '1';
+}
+
 export function clearSession(cookies: Cookies) {
 	const n = names();
 	for (const name of [n.at, n.rt, n.keep]) cookies.delete(name, { path: '/' });
+	setGate(cookies, false);
+	clearPending(cookies);
 }
 
 /** Only the expiry is read, to decide when to refresh. Claims are never trusted for access decisions. */

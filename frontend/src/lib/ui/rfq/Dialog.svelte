@@ -1,7 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { Dialog as Bits } from 'bits-ui';
 	import X from 'phosphor-svelte/lib/X';
 
+	/** The site's modal (Bits UI dialog). Every dialog uses this one look: grey header, close button, body, optional footer. */
 	interface Props {
 		open: boolean;
 		title: string;
@@ -11,29 +13,25 @@
 		children: Snippet;
 	}
 	let { open = $bindable(), title, busy = false, wide = false, onclose, children }: Props = $props();
-	let el = $state<HTMLDialogElement>();
-	const id = $props.id();
 
-	$effect(() => {
-		if (!el) return;
-		if (open && !el.open) el.showModal();
-		if (!open && el.open) el.close();
-	});
-	function close() {
-		if (busy) return; // while a request runs, nothing closes the dialog
-		open = false;
-		onclose?.();
+	function change(next: boolean) {
+		if (!next && busy) return; // while a request runs, nothing closes the dialog
+		open = next;
+		if (!next) onclose?.();
 	}
 </script>
 
-<dialog bind:this={el} class="rq-dlg" class:wide aria-labelledby="{id}-t" oncancel={(e) => { e.preventDefault(); close(); }} onclick={(e) => { if (e.target === el) close(); }}>
-	{#if open}
-		<div class="rq-dlg-in">
-			<header>
-				<h2 id="{id}-t">{title}</h2>
-				<button type="button" class="mx" aria-label="Close" disabled={busy} onclick={close}><X size={18} aria-hidden="true" /></button>
-			</header>
-			{@render children()}
-		</div>
-	{/if}
-</dialog>
+<Bits.Root {open} onOpenChange={change}>
+	<Bits.Portal>
+		<Bits.Overlay class="md-ov" />
+		<Bits.Content class="rq-dlg {wide ? 'wide' : ''}" aria-describedby={undefined} interactOutsideBehavior={busy ? 'ignore' : 'close'} escapeKeydownBehavior={busy ? 'ignore' : 'close'}>
+			<div class="rq-dlg-in">
+				<header>
+					<Bits.Title class="md-t">{title}</Bits.Title>
+					<Bits.Close class="mx" aria-label="Close" disabled={busy}><X size={18} aria-hidden="true" /></Bits.Close>
+				</header>
+				{@render children()}
+			</div>
+		</Bits.Content>
+	</Bits.Portal>
+</Bits.Root>

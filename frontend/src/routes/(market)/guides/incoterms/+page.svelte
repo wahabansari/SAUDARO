@@ -48,7 +48,7 @@
 		{#if data.terms === null}
 			<Callout tone="warning">The table is not available now. Please try again in a minute.</Callout>
 		{:else}
-			<div class="m6-tw" role="region" aria-label="Who pays for what, by term" tabindex="0">
+			<div class="m6-tw fit" role="region" aria-label="Who pays for what, by term">
 				<table>
 					<caption class="vh">Who pays for each stage, by trade term. S means the seller, B means the buyer.</caption>
 					<thead><tr><th scope="col">Term</th>{#each STAGES as [, label] (label)}<th scope="col">{label}</th>{/each}</tr></thead>

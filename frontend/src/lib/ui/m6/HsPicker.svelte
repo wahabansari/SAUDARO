@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Dialog from '$lib/ui/rfq/Dialog.svelte';
 	import { showHs } from '$lib/m6/text';
+	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 
 	let { open = $bindable(), onpick }: { open: boolean; onpick: (code: string) => void } = $props();
 	let q = $state('');
@@ -35,19 +36,94 @@
 </script>
 
 <Dialog bind:open title="Find an HS code">
-	<div class="m6-f" style="padding:0 4px">
-		<label for="hsp-q">Describe the product</label>
-		<input id="hsp-q" bind:this={box} class="m6-in" type="search" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="For example basmati rice" bind:value={q} oninput={type} onkeydown={key} />
-		{#if hint}<span class="hint" role="status">Type at least 2 letters</span>{/if}
+	<div class="body">
+		<label class="fld" for="hsp-q"><span class="lbl">Describe the product</span>
+			<span class="inp"><MagnifyingGlass size={18} aria-hidden="true" /><input id="hsp-q" bind:this={box} type="search" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="For example basmati rice" bind:value={q} oninput={type} onkeydown={key} autocomplete="off" /></span>
+			{#if hint}<span class="hint" role="status">Type at least 2 letters</span>{/if}
+		</label>
+		{#if hits}
+			<ul class="hs-list" role="listbox" aria-label="Suggested codes">
+				{#each hits as h, i (h.code)}
+					<li role="option" aria-selected={i === hi}>
+						<button type="button" class="hs-row" class:on={i === hi} onclick={() => use(h.code)} onmouseenter={() => (hi = i)}>
+							<b class="hs-code">{showHs(h.code)}</b>
+							<span class="hs-d">{h.description}</span>
+							<span class="hs-use">Use</span>
+						</button>
+					</li>
+				{/each}
+				{#if !hits.length}<li class="hs-none">No codes found. Try a simpler word like rice or cotton.</li>{/if}
+			</ul>
+		{/if}
 	</div>
-	<ul class="m6-files" role="listbox" aria-label="Suggested codes" style="padding:0 4px 8px">
-		{#each hits ?? [] as h, i (h.code)}
-			<li role="option" aria-selected={i === hi} style={i === hi ? 'border-color:var(--brand)' : ''}>
-				<span><b class="m6-code">{showHs(h.code)}</b> {h.description}</span>
-				<button type="button" class="btn btn-o btn-sm" onclick={() => use(h.code)}>Use {showHs(h.code)}</button>
-			</li>
-		{/each}
-		{#if hits && !hits.length}<li>No codes found. Try a simpler word like rice or cotton.</li>{/if}
-	</ul>
-	<p class="note" style="padding:0 4px 8px">Want more detail? Open the <a href="/tools/hs-code-finder">HS code finder</a>.</p>
+	<footer style="justify-content:space-between;align-items:center">
+		<span class="note" style="margin:0">Want more detail? Open the <a href="/tools/hs-code-finder">HS code finder</a>.</span>
+		<button type="button" class="btn btn-t" onclick={() => (open = false)}>Close</button>
+	</footer>
 </Dialog>
+
+<style>
+	.hs-list {
+		list-style: none;
+		margin: 4px 0 0;
+		padding: 4px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		max-height: 280px;
+		overflow: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.hs-row {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		padding: 10px 12px;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		text-align: left;
+		cursor: pointer;
+		font: inherit;
+		color: var(--ink);
+	}
+	.hs-row.on,
+	.hs-row:hover {
+		background: #f3f5f9;
+	}
+	.hs-code {
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		color: var(--brand);
+		background: #e9f0fc;
+		padding: 2px 8px;
+		border-radius: 6px;
+		font-size: 13px;
+	}
+	.hs-d {
+		font-size: 14px;
+		color: var(--ink2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.hs-use {
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--brand);
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	.hs-row.on .hs-use,
+	.hs-row:hover .hs-use {
+		opacity: 1;
+	}
+	.hs-none {
+		padding: 14px;
+		color: var(--muted);
+		font-size: 14px;
+	}
+</style>

@@ -10,6 +10,7 @@
 	import ProductCard from '$lib/ui/market/ProductCard.svelte';
 	import FilterPanel from '$lib/ui/market/FilterPanel.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
+	import Select from '$lib/ui/Select.svelte';
 	import { INCOTERM_GROUPS, CERTS, EMPTY, SORTS, activeCount, filtersToApiParams, filtersToUrlParams, totalFromFacets, type Filters } from '$lib/market/filters';
 	import { countryName } from '$lib/market/format';
 	import { gate, toasts } from '$lib/market/state.svelte';
@@ -151,28 +152,26 @@
 			<h1 style="font-size:32px;font-weight:600">{title}</h1>
 			<p class="muted" style="margin-top:4px">{#if total !== null}Showing 1 to {items.length} of {total.toLocaleString('en-US')} listing{total === 1 ? '' : 's'}{:else}Showing 1 to {items.length}, more available{/if}</p>
 		</div>
-		<a class="btn btn-o" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={18} weight="duotone" aria-hidden="true" />Can’t find it? Post an RFQ</a>
+		<div class="row g12 wrapf">
+			<button type="button" class="btn btn-o btn-sm filt" onclick={openDrawer}><Funnel size={16} weight="duotone" aria-hidden="true" />Filters{#if activeCount(f)} ({activeCount(f)}){/if}</button>
+			<span class="row g8 sm muted">Sort by
+				<Select label="Sort" size="sm" pill align="end" width="190px" value={f.sort || (f.q ? 'relevant' : 'newest')} options={SORTS.filter(([k]) => k !== 'relevant' || f.q)} onchange={(v) => apply({ ...f, sort: v })} />
+			</span>
+			<a class="btn btn-o btn-sm hide-md" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={16} weight="duotone" aria-hidden="true" />Post an RFQ</a>
+		</div>
 	</div>
 
 	<div class="layout">
 		<aside class="side" aria-label="Filters"><FilterPanel value={f} {facets} {cats} catTitle="Category" onchange={apply} onclear={clear} /></aside>
 		<div class="col g16" style="min-width:0">
-			<div class="row sp card bar">
-				<div class="row g8 wrapf">
-					<button type="button" class="btn btn-o btn-sm filt" onclick={openDrawer}><Funnel size={16} weight="duotone" aria-hidden="true" />Filters{#if activeCount(f)} ({activeCount(f)}){/if}</button>
+			{#if chips.length}
+				<div class="row g8 wrapf applied" aria-label="Applied filters">
 					{#each chips as c (c.key)}
 						<span class="tag lg chip" animate:flip={{ duration: 150 }}>{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" /></button></span>
 					{/each}
 					{#if chips.length > 1}<button type="button" class="lnkb sm b6" onclick={clear}>Clear all</button>{/if}
 				</div>
-				<label class="row g8 sm muted" style="flex:none">Sort by
-					<span class="inp sel" style="height:36px;min-width:170px;border-radius:999px;font-size:13px">
-						<select aria-label="Sort" value={f.sort || (f.q ? 'relevant' : 'newest')} onchange={(e) => apply({ ...f, sort: (e.currentTarget as HTMLSelectElement).value })}>
-							{#each SORTS.filter(([k]) => k !== 'relevant' || f.q) as [k, label] (k)}<option value={k}>{label}</option>{/each}
-						</select>
-					</span>
-				</label>
-			</div>
+			{/if}
 
 			{#if items.length === 0}
 				<div class="card empty col g12">
@@ -186,7 +185,7 @@
 				</div>
 			{:else}
 				<div class="grid" class:dim aria-busy={dim}>
-					{#each items as p (p.id)}<ProductCard {p} signedIn={data.signedIn} selectable />{/each}
+					{#each items as p (p.id)}<ProductCard {p} signedIn={data.signedIn} />{/each}
 				</div>
 				<div class="col g8" style="align-items:center;padding:12px 0 28px">
 					{#if cursor}<button type="button" class="btn btn-o" disabled={loadingMore} onclick={loadMore}>{loadingMore ? 'Loading…' : 'Load more'}</button>{/if}
@@ -226,11 +225,13 @@
 		overflow: auto;
 		padding-right: 6px;
 	}
-	.bar {
-		padding: 10px 14px;
-		background: var(--s1);
-		gap: 12px;
-		flex-wrap: wrap;
+	.applied {
+		margin-top: -4px;
+	}
+	@media (max-width: 760px) {
+		.hide-md {
+			display: none;
+		}
 	}
 	.chip {
 		background: var(--tint);

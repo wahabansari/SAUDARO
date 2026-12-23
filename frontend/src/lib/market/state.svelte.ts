@@ -59,6 +59,7 @@ export const toasts = new Toasts();
 class Compare {
 	slugs = $state<string[]>(readList(COMPARE_KEY));
 	names = $state<Record<string, string>>({});
+	open = $state(false);
 	has = (slug: string) => this.slugs.includes(slug);
 	toggle(slug: string, name: string) {
 		if (this.has(slug)) this.remove(slug);

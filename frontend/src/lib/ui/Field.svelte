@@ -99,14 +99,17 @@
 		padding: 0 14px;
 		border: 1px solid var(--line2);
 		border-radius: var(--r-lg);
-		background: var(--s0);
+		background: transparent;
 		transition:
 			border-color var(--t-fast) var(--ease-std),
 			box-shadow var(--t-fast) var(--ease-std);
 	}
+	.box:hover {
+		border-color: #b9c7de;
+	}
 	.box:focus-within {
 		border-color: var(--brand);
-		box-shadow: 0 0 0 3px var(--ring);
+		box-shadow: var(--focus-shadow);
 	}
 	.box.bad {
 		border-color: var(--bad);
