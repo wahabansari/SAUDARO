@@ -20,13 +20,17 @@ Image.MAX_IMAGE_PIXELS = 36_000_000  # a decompression bomb is refused before it
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 DOC_TYPES = {"application/pdf", "image/jpeg", "image/png"}
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ATTACHMENT_TYPES = {"application/pdf", "image/jpeg", "image/png", XLSX}
+ORDER_FILE_TYPES = {"application/pdf", "image/jpeg", "image/png", XLSX, DOCX}
+PHOTO_TYPES = {"image/jpeg", "image/png"}
 _EXTENSIONS = {
     "application/pdf": "pdf",
     "image/jpeg": "jpg",
     "image/png": "png",
     "image/webp": "webp",
     XLSX: "xlsx",
+    DOCX: "docx",
 }
 MAX_IMAGE_SIDE = 6000
 MAX_PDF_PAGES = 30
@@ -40,6 +44,9 @@ LIMIT_LOGO = 2 * MB
 LIMIT_COVER = 5 * MB
 LIMIT_DOCUMENT = 10 * MB
 LIMIT_ATTACHMENT = 20 * MB
+LIMIT_ORDER_DOC = 15 * MB
+LIMIT_PROOF = 10 * MB
+LIMIT_REVIEW_PHOTO = 5 * MB
 
 
 def too_large() -> AppError:
@@ -171,6 +178,41 @@ def inspect_xlsx(data: bytes) -> None:
         raise
     except Exception as exc:  # a corrupt or hostile file is simply refused
         raise not_allowed() from exc
+
+
+def inspect_docx(data: bytes) -> None:
+    """A Word file must be a plain zip of XML parts: no macros and no embedded objects."""
+    import io
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if sum(i.file_size for i in archive.infolist()) > 200 * MB:
+                raise not_allowed()
+            names = {i.filename.lower() for i in archive.infolist()}
+        if "word/document.xml" not in names or any(
+            n.endswith("vbaproject.bin") or n.startswith("word/embeddings/") for n in names
+        ):
+            raise not_allowed()
+    except AppError:
+        raise
+    except Exception as exc:
+        raise not_allowed() from exc
+
+
+def check_order_file(data: bytes, *, photos_only: bool = False) -> str:
+    """Order documents and evidence: PDF, JPG, PNG, XLSX or DOCX (photos only for review pictures)."""
+    mime = detect_type(data, PHOTO_TYPES if photos_only else ORDER_FILE_TYPES)
+    if mime == "application/pdf":
+        inspect_pdf(data)
+    elif mime == XLSX:
+        inspect_xlsx(data)
+    elif mime == DOCX:
+        inspect_docx(data)
+    else:
+        process_image(data, sizes=(240,))
+    scan(data)
+    return mime
 
 
 def check_attachment(data: bytes) -> str:

@@ -30,6 +30,9 @@ EVENT_KEYS = (
     "messages",
     "offers",
     "samples",
+    "orders",
+    "payments",
+    "disputes",
 )
 # Security notices (password changed, new sign-in) are always sent and are not listed here.
 

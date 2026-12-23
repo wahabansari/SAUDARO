@@ -54,6 +54,14 @@ THREAD_CREATE = Limit("thread_create", 30, 86400)
 TYPING = Limit("typing", 1, 3)
 SAMPLE_REQUEST = Limit("sample_request", 10, 86400)
 
+# Module 4 (doc section 9).
+PAYMENT_REVEAL = Limit("payment_reveal", 20, 3600)  # per user
+ORDER_UPLOADS = Limit("order_uploads", 60, 3600)  # per user: proofs, documents, evidence
+PAYMENT_DECISIONS = Limit("payment_decisions", 60, 3600)  # per company: confirm and reject payments
+DISPUTE_SEND = Limit("dispute_send", 5, 86400)  # per company
+REAUTH_TRIES = Limit("reauth", 5, 900, lock_on_reach=True)  # per user: 5 wrong passwords lock 15 minutes
+ZIP_DOWNLOAD = Limit("zip_download", 5, 3600)  # per user
+
 
 def rate_limited(retry_after: int) -> AppError:
     return AppError(

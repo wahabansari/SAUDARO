@@ -270,6 +270,7 @@ class DealRecord(_AppTable):
     delivery_result: Mapped[str] = mapped_column(Text)
     outcome: Mapped[str] = mapped_column(Text)
     completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    days_late: Mapped[int | None] = mapped_column(Integer)
 
 
 class Review(_AppTable):
@@ -286,6 +287,8 @@ class Review(_AppTable):
     rating_communication: Mapped[int | None] = mapped_column(SmallInteger)
     rating_shipping: Mapped[int | None] = mapped_column(SmallInteger)
     body: Mapped[str | None] = mapped_column(Text)
+    title: Mapped[str | None] = mapped_column(Text)
+    would_order_again: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default="visible")
     created_at: Mapped[datetime] = _ts()
 

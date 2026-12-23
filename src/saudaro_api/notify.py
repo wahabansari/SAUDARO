@@ -78,6 +78,91 @@ KINDS: dict[str, Kind] = {
     "sample.shipped": Kind("samples", True, lambda d: "Sample shipped, tracking added", lambda d: "/samples"),
     "sample.delivered": Kind("samples", True, lambda d: "Sample delivered", lambda d: "/samples"),
 }
+
+
+def _order(d: dict[str, Any]) -> str:
+    return f"/orders/{d['order_id']}" if d.get("order_id") else "/orders"
+
+
+def _pay(d: dict[str, Any]) -> str:
+    return _order(d) + "?tab=payments"
+
+
+def _dispute(d: dict[str, Any]) -> str:
+    return _order(d) + "?tab=dispute"
+
+
+def _num(d: dict[str, Any]) -> str:
+    return str(d.get("number") or "your order")
+
+
+def _step(d: dict[str, Any]) -> str:
+    return f"{_num(d)}, payment {d['step']}" if d.get("step") else _num(d)
+
+
+# Module 4: orders, payments, disputes (doc sections 5, 7 and 8). Titles carry numbers and names only.
+KINDS.update(
+    {
+        "order.created": Kind("orders", True, lambda d: f"Order {_num(d)} created from your deal", _order),
+        "order.production_done": Kind("orders", True, lambda d: f"{_num(d)}: production is finished", _order),
+        "order.inspection_done": Kind("orders", True, lambda d: f"{_num(d)}: inspection passed", _order),
+        "order.shipped": Kind("orders", True, lambda d: f"{_num(d)} has shipped", _order),
+        "order.delivered": Kind("orders", True, lambda d: f"{_num(d)} was marked delivered", _order),
+        "order.completed": Kind("orders", True, lambda d: f"{_num(d)} is complete", _order),
+        "order.cancelled": Kind("orders", True, lambda d: f"{_num(d)} was cancelled", _order),
+        "order.document": Kind("orders", False, lambda d: f"{_num(d)}: a document was added", _order),
+        "order.issue": Kind("orders", False, lambda d: f"{_num(d)}: a document needs a check", _order),
+        "order.task_reminder": Kind("orders", False, lambda d: f"{_num(d)}: something is waiting for you", _order),
+        "order.document_due": Kind("orders", False, lambda d: f"{_num(d)}: a document is due soon", _order),
+        "order.auto_complete_soon": Kind("orders", True, lambda d: f"{_num(d)} completes soon", _order),
+        "payment.due": Kind("payments", True, lambda d: f"{_step(d)} is due", _pay),
+        "payment.due_soon": Kind("payments", True, lambda d: f"{_step(d)} is due soon", _pay),
+        "payment.overdue": Kind("payments", True, lambda d: f"{_step(d)} is overdue", _pay),
+        "payment.proof_sent": Kind("payments", True, lambda d: f"{_step(d)}: proof of payment sent", _pay),
+        "payment.confirmed": Kind("payments", True, lambda d: f"{_step(d)}: payment confirmed", _pay),
+        "payment.partial": Kind("payments", True, lambda d: f"{_step(d)}: part of the payment arrived", _pay),
+        "payment.not_received": Kind("payments", True, lambda d: f"{_step(d)}: payment not received", _pay),
+        "payment.lc_opened": Kind("payments", True, lambda d: f"{_step(d)}: the L/C is confirmed", _pay),
+        "payment.details_shared": Kind("payments", True, lambda d: f"{_num(d)}: payment details are ready", _pay),
+        "payment.details_changed": Kind(
+            "payments",
+            True,
+            lambda d: (
+                f"{_num(d)}: the seller's bank details changed. Saudaro never changes bank details by message. "
+                "Confirm by phone before you pay"
+            ),
+            _pay,
+        ),
+        "refund.owed": Kind("payments", True, lambda d: f"{_num(d)}: a refund is owed", _pay),
+        "refund.sent": Kind("payments", True, lambda d: f"{_num(d)}: the refund was sent", _pay),
+        "refund.confirmed": Kind("payments", True, lambda d: f"{_num(d)}: the refund was confirmed", _pay),
+        "refund.disputed": Kind(
+            "payments", True, lambda d: f"{_num(d)}: the buyer says the refund did not arrive", _pay
+        ),
+        "refund.reminder": Kind("payments", True, lambda d: f"{_num(d)}: a refund is waiting", _pay),
+        "dispute.opened": Kind("disputes", True, lambda d: f"A dispute was opened on {_num(d)}", _dispute),
+        "dispute.reply_due": Kind("disputes", True, lambda d: f"{_num(d)}: your dispute reply is due soon", _dispute),
+        "dispute.replied": Kind("disputes", True, lambda d: f"{_num(d)}: the seller replied to the dispute", _dispute),
+        "dispute.evidence": Kind("disputes", False, lambda d: f"{_num(d)}: new dispute evidence", _dispute),
+        "dispute.review": Kind(
+            "disputes", True, lambda d: f"{_num(d)}: Saudaro staff are reviewing the dispute", _dispute
+        ),
+        "dispute.proposal": Kind(
+            "disputes", True, lambda d: f"{_num(d)}: a proposal is waiting for your answer", _dispute
+        ),
+        "dispute.evidence_requested": Kind(
+            "disputes", True, lambda d: f"{_num(d)}: staff asked for more evidence", _dispute
+        ),
+        "dispute.resolved": Kind("disputes", True, lambda d: f"{_num(d)}: the dispute is resolved", _dispute),
+        "dispute.withdrawn": Kind("disputes", True, lambda d: f"{_num(d)}: the dispute was withdrawn", _dispute),
+        "dispute.deadline": Kind("disputes", True, lambda d: f"{_num(d)}: a dispute deadline is near", _dispute),
+        "review.received": Kind("orders", True, lambda d: f"{_num(d)}: a buyer reviewed your store", _order),
+        "review.reply": Kind("orders", False, lambda d: f"{_num(d)}: the store replied to your review", _order),
+    }
+)
+DATA_KEYS = {
+    "rfq_id", "thread_id", "offer_id", "quotation_id", "sample_id", "deal_id", "order_id", "dispute_id", "number", "step",
+}  # fmt: skip
 PREF_KEYS = tuple(dict.fromkeys(k.pref_key for k in KINDS.values()))
 # Email for these waits for the unread check (10 minutes) instead of going out at once.
 DEFERRED_EMAIL = {"thread.message"}
@@ -191,11 +276,7 @@ async def notify(
             kind=kind,
             title=spec.title(info)[:200],
             link=spec.link(info)[:200],
-            data={
-                k: v
-                for k, v in info.items()
-                if k in {"rfq_id", "thread_id", "offer_id", "quotation_id", "sample_id", "deal_id"}
-            },
+            data={k: v for k, v in info.items() if k in DATA_KEYS},
         )
         session.add(row)
         await session.flush()

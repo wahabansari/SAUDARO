@@ -213,6 +213,10 @@ class ReviewOut(Out):
     month: str
     rating: int
     text: str | None
+    title: str | None = None
+    would_order_again: str | None = None
+    reply: str | None = None
+    reply_month: str | None = None
 
 
 class ReviewPage(Out):

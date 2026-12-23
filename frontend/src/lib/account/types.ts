@@ -18,7 +18,10 @@ export const PREF_LABELS: Record<string, [string, string]> = {
 	rfq_updates: ['RFQs and quotations', 'New matching RFQs, quotations received, questions and answers.'],
 	messages: ['Messages', 'A message waited unread for 10 minutes.'],
 	offers: ['Offers and deals', 'Offers, counters and accepted deals.'],
-	samples: ['Samples', 'Sample requests and shipping updates.']
+	samples: ['Samples', 'Sample requests and shipping updates.'],
+	orders: ['Orders', 'Order created, production, shipping, documents and completion.'],
+	payments: ['Payments', 'Payment due, proofs, confirmations, changed bank details and refunds.'],
+	disputes: ['Disputes', 'Dispute opened, replies, staff proposals and decisions.']
 };
 export const ROLE_TEXT: Record<string, string> = {
 	owner: 'Owner: everything, including roles and ownership.',

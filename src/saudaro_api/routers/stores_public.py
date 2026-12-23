@@ -21,6 +21,7 @@ from saudaro_api.models_m2 import (
     StoreStats,
     VerificationEvent,
 )
+from saudaro_api.models_orders import ReviewReply
 from saudaro_api.presenters import store_card, years_since
 from saudaro_api.routers.browse import not_found, search_products, signer_of
 from saudaro_api.schemas_m2 import (
@@ -161,8 +162,20 @@ async def store_reviews(
     average = Decimal(sum(int(k) * v for k, v in breakdown.items())) / count if count else None
     signer = signer_of(svc)
     stmt = (
-        select(Review.id, Review.reviewer_label, Review.rating_overall, Review.body, Review.created_at, Company.country)
+        select(
+            Review.id,
+            Review.reviewer_label,
+            Review.rating_overall,
+            Review.body,
+            Review.title,
+            Review.would_order_again,
+            Review.created_at,
+            Company.country,
+            ReviewReply.body.label("reply"),
+            ReviewReply.created_at.label("reply_at"),
+        )
         .outerjoin(Company, Company.id == Review.reviewer_company_id)
+        .outerjoin(ReviewReply, ReviewReply.review_id == Review.id)
         .where(*visible)
     )
     page = 1
@@ -194,6 +207,10 @@ async def store_reviews(
                 month=_month(r.created_at),
                 rating=r.rating_overall,
                 text=r.body,
+                title=r.title,
+                would_order_again=r.would_order_again,
+                reply=r.reply,
+                reply_month=_month(r.reply_at) if r.reply_at else None,
             )
             for r in rows
         ],
@@ -295,6 +312,7 @@ async def build_passport(session: AsyncSession, row: Any, viewer: Viewer) -> dic
                 "product": d.product_title,
                 "value_band": d.value_band,
                 "delivery": d.delivery_result,
+                "days_late": d.days_late,
                 "outcome": d.outcome,
                 "month": d.completed_at.strftime("%Y-%m"),
             }

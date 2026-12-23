@@ -12,7 +12,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from sqlalchemy import and_, func, insert, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 
-from saudaro_api import audit, media
+from saudaro_api import audit, media, passport_core
 from saudaro_api.access import StaffOnly
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, Svc
@@ -467,7 +467,7 @@ async def takedown_product(
 async def hide_review(
     review_id: str, body: ReasonIn, request: Request, staff: StaffOnly, session: DbSession
 ) -> dict[str, str]:
-    await session.execute(text("SELECT app.set_review_status(:r, 'hidden')"), {"r": _uuid(review_id)})
+    await passport_core.hide_public(session, _uuid(review_id), body.reason)
     await write_audit(
         session,
         request,

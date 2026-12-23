@@ -270,7 +270,7 @@ def test_cleanup_and_digest_and_outbox(w: World) -> None:
     assert run_job(chat_jobs.outbox_dispatch) == 0
     seen: list[dict[str, Any]] = []
 
-    async def handler(payload: dict[str, Any]) -> None:
+    async def handler(_session: Any, payload: dict[str, Any]) -> None:
         seen.append(payload)
 
     chat_jobs.HANDLERS["deal.agreed"] = handler

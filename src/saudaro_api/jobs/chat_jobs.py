@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import delete, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from saudaro_api.chat_core import offer_event, other_of, system_message
@@ -44,7 +44,11 @@ UNREAD_EMAIL_AFTER_MINUTES = 10
 OFFER_REMINDER_HOURS = 6
 RFQ_REMINDER_HOURS = 24
 ORPHAN_AFTER = timedelta(hours=24)
-HANDLERS: dict[str, Callable[[dict[str, Any]], Awaitable[None]]] = {}  # Module 4 registers `deal.agreed` here
+# A handler runs inside the dispatcher's transaction (one savepoint per row), so its writes and the
+# `dispatched_at` mark stand or fall together. Module 4 registers `deal.agreed` here.
+Handler = Callable[[AsyncSession, dict[str, Any]], Awaitable[None]]
+HANDLERS: dict[str, Handler] = {}
+MAX_OUTBOX_ATTEMPTS = 10
 
 
 async def _locked(session: AsyncSession, name: str) -> bool:
@@ -302,6 +306,7 @@ async def cleanup_orphan_files(database: Database, storage: Storage, now: dateti
         known = set((await session.execute(select(RfqAttachment.file_path))).scalars())
         known |= set((await session.execute(select(ThreadAttachment.file_path))).scalars())
         known |= {p for p in (await session.execute(select(Quotation.file_path))).scalars() if p}
+        known |= await _order_jobs().order_file_keys(session)
     stale = [
         o.path
         for o in await storage.list_objects(DEAL_BUCKET)
@@ -311,9 +316,11 @@ async def cleanup_orphan_files(database: Database, storage: Storage, now: dateti
     return len(stale)
 
 
-async def outbox_dispatch(database: Database) -> int:
-    """Hands each outbox row to its handler exactly once. Rows with no handler yet wait."""
+async def outbox_dispatch(database: Database, now: datetime | None = None) -> int:
+    """Hands each outbox row to its handler exactly once. Rows with no handler yet wait. A failing row is retried
+    with a growing delay and, after 10 tries, parked as a dead letter that staff can see and retry by hand."""
     done = 0
+    now = now or datetime.now(UTC)
     async with database.sessionmaker() as session, session.begin():
         if not await _locked(session, "outbox_dispatch"):
             return 0
@@ -321,7 +328,11 @@ async def outbox_dispatch(database: Database) -> int:
             (
                 await session.execute(
                     select(Outbox)
-                    .where(Outbox.dispatched_at.is_(None))
+                    .where(
+                        Outbox.dispatched_at.is_(None),
+                        Outbox.dead_at.is_(None),
+                        or_(Outbox.next_attempt_at.is_(None), Outbox.next_attempt_at <= now),
+                    )
                     .order_by(Outbox.id)
                     .limit(100)
                     .with_for_update(skip_locked=True)
@@ -334,13 +345,30 @@ async def outbox_dispatch(database: Database) -> int:
             handler = HANDLERS.get(row.kind)
             if handler is None:
                 continue
-            await handler(dict(row.payload))
-            row.dispatched_at = datetime.now(UTC)
+            try:
+                async with session.begin_nested():
+                    await handler(session, dict(row.payload))
+            except Exception as exc:
+                row.attempts += 1
+                row.last_error = f"{type(exc).__name__}: {exc}"[:500]
+                if row.attempts >= MAX_OUTBOX_ATTEMPTS:
+                    row.dead_at = now
+                else:
+                    row.next_attempt_at = now + timedelta(minutes=2**row.attempts)
+                log.warning("outbox_failed", kind=row.kind, attempts=row.attempts, error=type(exc).__name__)
+                continue
+            row.dispatched_at = now
             done += 1
     return done
 
 
 # ------------------------------------------------------------------ entry point
+def _order_jobs() -> Any:
+    from saudaro_api.jobs import order_jobs
+
+    return order_jobs
+
+
 def _mailer(settings: Settings, client: httpx.AsyncClient) -> Mailer:
     if settings.email_provider == "resend" and settings.email_api_key:
         return ResendMailer(client, settings.email_api_key.get_secret_value(), settings.email_from)
@@ -369,7 +397,12 @@ async def main(name: str, settings: Settings | None = None) -> None:
                 case "cleanup_orphan_files":
                     result = await cleanup_orphan_files(database, SupabaseStorage(client, settings))
                 case "outbox_dispatch":
+                    from saudaro_api.jobs import order_jobs
+
+                    order_jobs.install_handlers(settings)
                     result = await outbox_dispatch(database)
+                case name if name in _order_jobs().JOBS:
+                    result = await _order_jobs().JOBS[name](database)
                 case _:
                     raise SystemExit(f"unknown job: {name}")
             log.info("chat_job_done", job=name, changed=result)
