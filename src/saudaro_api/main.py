@@ -16,6 +16,7 @@ from saudaro_api.logging import configure_logging
 from saudaro_api.middleware import BodyLimitMiddleware, RequestContextMiddleware
 from saudaro_api.routers import (
     auth,
+    board,
     browse,
     company,
     engage,
@@ -23,6 +24,7 @@ from saudaro_api.routers import (
     health,
     invitations,
     me,
+    rfq,
     staff,
     store_admin,
     store_media,
@@ -127,6 +129,8 @@ def create_app(
         invitations.router,
         fx.router,
         browse.router,
+        board.router,  # before rfq: /v1/rfqs/for-me must not be read as an RFQ id
+        rfq.router,
         engage.router,
         stores_public.router,
         store_admin.router,

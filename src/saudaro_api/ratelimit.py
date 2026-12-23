@@ -40,6 +40,15 @@ REPORTS_PER_USER = Limit("reports_user", 10, 86400)
 UPLOADS_PER_STORE = Limit("uploads_store", 60, 3600)
 VIEWS_GUEST = Limit("views_guest", 120, 3600)
 VIEWS_USER = Limit("views_user", 240, 3600)
+# Module 3, doc section 9. New companies (first 7 days) get the lower limits.
+RFQ_CREATE = Limit("rfq_create", 10, 86400)
+RFQ_CREATE_NEW = Limit("rfq_create_new", 3, 86400)
+RFQ_PUBLISH = Limit("rfq_publish", 10, 86400)
+QUOTE_SEND = Limit("quote_send", 50, 86400)
+QUOTE_SEND_NEW = Limit("quote_send_new", 10, 86400)
+RFQ_QUESTION = Limit("rfq_question", 10, 86400)
+MATCH_PREVIEW = Limit("match_preview", 30, 3600)
+FILE_UPLOADS = Limit("file_uploads", 30, 3600)
 
 
 def rate_limited(retry_after: int) -> AppError:

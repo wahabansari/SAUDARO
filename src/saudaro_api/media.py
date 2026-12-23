@@ -19,7 +19,15 @@ Image.MAX_IMAGE_PIXELS = 36_000_000  # a decompression bomb is refused before it
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 DOC_TYPES = {"application/pdf", "image/jpeg", "image/png"}
-_EXTENSIONS = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ATTACHMENT_TYPES = {"application/pdf", "image/jpeg", "image/png", XLSX}
+_EXTENSIONS = {
+    "application/pdf": "pdf",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    XLSX: "xlsx",
+}
 MAX_IMAGE_SIDE = 6000
 MAX_PDF_PAGES = 30
 IMAGE_SIZES = (1200, 600, 240)
@@ -31,6 +39,7 @@ LIMIT_PRODUCT_IMAGE = 8 * MB
 LIMIT_LOGO = 2 * MB
 LIMIT_COVER = 5 * MB
 LIMIT_DOCUMENT = 10 * MB
+LIMIT_ATTACHMENT = 20 * MB
 
 
 def too_large() -> AppError:
@@ -138,6 +147,41 @@ def check_document(data: bytes) -> str:
         inspect_pdf(data)
     else:
         process_image(data, sizes=(240,))  # a corrupt or oversized picture is refused here
+    scan(data)
+    return mime
+
+
+def inspect_xlsx(data: bytes) -> None:
+    """A workbook must be a plain zip of XML parts: no macros, no embedded objects, and it must open read only."""
+    import io
+    import zipfile
+
+    from openpyxl import load_workbook
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if sum(i.file_size for i in archive.infolist()) > 200 * MB:  # a zip bomb
+                raise not_allowed()
+            names = {i.filename.lower() for i in archive.infolist()}
+        if any(n.endswith("vbaproject.bin") or n.startswith("xl/embeddings/") for n in names):
+            raise not_allowed()
+        workbook = load_workbook(io.BytesIO(data), read_only=True, keep_vba=False, data_only=True)
+        workbook.close()
+    except AppError:
+        raise
+    except Exception as exc:  # a corrupt or hostile file is simply refused
+        raise not_allowed() from exc
+
+
+def check_attachment(data: bytes) -> str:
+    """PDF, JPG, PNG or XLSX, by content. Returns the mime type."""
+    mime = detect_type(data, ATTACHMENT_TYPES)
+    if mime == "application/pdf":
+        inspect_pdf(data)
+    elif mime == XLSX:
+        inspect_xlsx(data)
+    else:
+        process_image(data, sizes=(240,))
     scan(data)
     return mime
 

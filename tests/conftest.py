@@ -35,6 +35,7 @@ ADMIN_TEST_DSN = ADMIN_DSN.rsplit("/", 1)[0] + f"/{TEST_DB}"
 # 32 bytes, base64: a throwaway key used by tests only.
 ENC_KEYS = "1:QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU="
 ALL_TABLES = (
+    "app.rfqs, app.rfq_counters, "
     "app.profiles, app.companies, app.company_members, app.invitations, app.notification_preferences, "
     "app.audit_log, app.rate_limits, app.fx_rates, app.categories, app.reports, app.saved_stores, "
     "app.saved_products, app.compare_sets, app.expiry_reminders, app.store_daily_stats"

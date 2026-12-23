@@ -14,6 +14,7 @@ log = get_logger(__name__)
 PUBLIC_BUCKET = "public-media"
 PRIVATE_BUCKET = "private-docs"
 KYC_BUCKET = "kyc-docs"
+DEAL_BUCKET = "deal-files"  # RFQ attachments, quotation PDFs, chat files (private)
 SIGNED_LINK_SECONDS = 60
 
 

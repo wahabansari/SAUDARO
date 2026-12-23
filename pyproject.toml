@@ -16,6 +16,7 @@ dependencies = [
     "itsdangerous>=2.2.0",
     "jinja2>=3.1.6",
     "nh3>=0.3.8",
+    "openpyxl>=3.1.5",
     "pikepdf>=10.18.5",
     "pillow>=13.0.0",
     "pycountry>=26.2.16",
@@ -82,7 +83,7 @@ plugins = ["pydantic.mypy"]
 files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["asyncpg", "asyncpg.*", "filetype", "filetype.*"]
+module = ["asyncpg", "asyncpg.*", "filetype", "filetype.*", "openpyxl", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.bandit]

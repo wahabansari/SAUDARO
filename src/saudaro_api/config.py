@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     # JSON bodies are capped at 256 KB; uploads (multipart to the upload URLs only) may be a little over the 10 MB file cap.
     max_body_bytes: int = 262_144
-    upload_max_bytes: int = 11_000_000
+    upload_max_bytes: int = 21_000_000
     # Staff routes answer only on this Host (the protected internal address). Unset in production = staff routes off.
     staff_host: str | None = None
 

@@ -55,6 +55,11 @@ BROWSE = {
     ("GET", "/v1/stores/{slug}/passport"),
     ("GET", "/v1/stores/{slug}/products"),
     ("GET", "/v1/stores/{slug}/reviews"),
+    # Module 3: the public RFQ board and private links. A guest sees public fields only.
+    ("GET", "/v1/board"),
+    ("GET", "/v1/board/{number}"),
+    ("GET", "/v1/board/{number}/attachments/{attachment_id}/link"),
+    ("GET", "/v1/rfqs/link/{token}"),
 }
 ENGAGE = {  # any signed-in user
     ("GET", "/v1/me/compare"),
@@ -121,7 +126,34 @@ STAFF = {
     ("POST", "/v1/staff/stores/{slug}/restore"),
     ("POST", "/v1/staff/stores/{slug}/suspend"),
 }
-SIGNED_IN = ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+RFQ = {  # buyer side: members of any company; sellers and quotations: members of a company with a published store
+    ("POST", "/v1/rfqs"),
+    ("GET", "/v1/rfqs"),
+    ("POST", "/v1/rfqs/match-preview"),
+    ("GET", "/v1/rfqs/for-me"),
+    ("GET", "/v1/rfqs/{rfq_id}"),
+    ("PATCH", "/v1/rfqs/{rfq_id}"),
+    ("POST", "/v1/rfqs/{rfq_id}/attachments"),
+    ("DELETE", "/v1/rfqs/{rfq_id}/attachments/{attachment_id}"),
+    ("GET", "/v1/rfqs/{rfq_id}/attachments/{attachment_id}/link"),
+    ("POST", "/v1/rfqs/{rfq_id}/invites"),
+    ("POST", "/v1/rfqs/{rfq_id}/publish"),
+    ("POST", "/v1/rfqs/{rfq_id}/rotate-link"),
+    ("POST", "/v1/rfqs/{rfq_id}/extend"),
+    ("POST", "/v1/rfqs/{rfq_id}/close"),
+    ("POST", "/v1/rfqs/{rfq_id}/cancel"),
+    ("GET", "/v1/rfqs/{rfq_id}/quotes"),
+    ("GET", "/v1/rfqs/{rfq_id}/compare"),
+    ("GET", "/v1/rfqs/{rfq_id}/questions"),
+    ("POST", "/v1/rfqs/{rfq_id}/questions"),
+    ("POST", "/v1/rfqs/{rfq_id}/questions/{question_id}/answer"),
+    ("GET", "/v1/rfqs/{rfq_id}/my-questions"),
+    ("POST", "/v1/rfqs/{rfq_id}/quotes"),
+    ("PATCH", "/v1/quotes/{quote_id}"),
+    ("POST", "/v1/quotes/{quote_id}/withdraw"),
+    ("POST", "/v1/quotes/{quote_id}/file"),
+}
+SIGNED_IN = RFQ | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
 
 
 def _all_routes(api: Api) -> set[tuple[str, str]]:
