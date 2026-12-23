@@ -125,9 +125,18 @@ export const saved = new Saved();
 class Currency {
 	code = $state('USD');
 	rates = $state<Record<string, number>>({});
-	set(code: string) {
+	/** The cookie is written only after the visitor accepted all cookies. A signed-in user also saves it on the account. */
+	set(code: string, signedIn = false) {
 		this.code = code;
-		if (browser) document.cookie = `sd_cur=${code}; path=/; max-age=31536000; samesite=lax`;
+		if (!browser) return;
+		if (/(?:^|; )sd_consent=all/.test(document.cookie)) document.cookie = `sd_cur=${code}; path=/; max-age=31536000; samesite=lax`;
+		if (signedIn) {
+			void fetch('/api/v1/me/preferences', {
+				method: 'PUT',
+				headers: { origin: location.origin, 'content-type': 'application/json' },
+				body: JSON.stringify({ display_currency: code })
+			}).catch(() => undefined);
+		}
 	}
 	convert(amount: number, from: string): { value: number; code: string; converted: boolean } {
 		const to = this.code;

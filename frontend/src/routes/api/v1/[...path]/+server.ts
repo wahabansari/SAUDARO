@@ -117,6 +117,16 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?
 	{ methods: ['GET', 'DELETE'], pattern: /^history-claims\/[0-9a-f-]{36}$/ },
 	{ methods: ['POST'], pattern: /^history-claims\/[0-9a-f-]{36}\/files$/, upload: true },
 	{ methods: ['GET'], pattern: /^exports\/(invoices|orders)\.csv$/, long: true },
+	// Module 6: tools, guides and help. Public routes answer guests without a token.
+	{ methods: ['GET'], pattern: /^public\/(site-config|fx-rates|incoterms|faqs|help\/topics|help\/search|hs\/groups|hs\/search|hs\/suggest|tariffs\/countries|ports|content-index|tools\/landed-cost\/options)$/, open: true },
+	{ methods: ['GET'], pattern: /^public\/(hs\/[0-9. ]{6,8}|glossary(\/[a-z0-9-]{1,80})?|help\/articles\/[a-z0-9-]{3,80})$/, open: true },
+	{ methods: ['POST'], pattern: /^public\/(tools\/landed-cost\/calculate|tools\/prefills|feedback|support\/tickets)$/, open: true },
+	{ methods: ['POST'], pattern: /^public\/support\/attachments$/, open: true, upload: true },
+	{ methods: ['GET'], pattern: /^prefills\/[A-Za-z0-9_-]{22}$/ },
+	{ methods: ['GET', 'PUT'], pattern: /^me\/preferences$/ },
+	{ methods: ['PUT'], pattern: /^me\/consent$/ },
+	{ methods: ['GET', 'POST'], pattern: /^me\/landed-cost-estimates$/ },
+	{ methods: ['GET', 'DELETE'], pattern: /^me\/landed-cost-estimates\/[0-9a-f-]{36}$/ },
 	// Seller area: store, products, certificates, verification.
 	{ methods: ['GET', 'POST', 'PATCH'], pattern: /^store$/ },
 	{ methods: ['POST'], pattern: /^store\/(publish|unpublish)$/ },

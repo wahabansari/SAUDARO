@@ -2,56 +2,28 @@
 	import { page } from '$app/state';
 	import Logo from '$lib/ui/Logo.svelte';
 	import Button from '$lib/ui/Button.svelte';
-	const missing = $derived(page.status === 404);
+	const status = $derived(page.status);
+	const rid = $derived(page.error?.requestId ?? null);
+	const text = $derived(
+		status === 404 ? ['Page not found', 'The page you are looking for may have moved or no longer exists.']
+		: status === 403 ? ['You cannot open this page', 'Your account does not have access to this page.']
+		: status === 429 ? ['Too many requests', 'Try again in a moment.']
+		: ['Something went wrong', 'We could not load this page. Try again, and if it keeps happening, contact support.']
+	);
 </script>
 
-<svelte:head><title>{missing ? 'Page not found' : 'Something went wrong'} · Saudaro</title></svelte:head>
+<svelte:head><title>{text[0]} · Saudaro</title><meta name="robots" content="noindex" /></svelte:head>
 
-<header><Logo /></header>
-<main id="main">
-	<p class="code">{page.status}</p>
-	<h1>{missing ? 'We could not find that page' : 'Something went wrong on our side'}</h1>
-	<p class="sub">
-		{missing
-			? 'The link may be old or mistyped. Head back and try again.'
-			: 'Please try again in a moment. If it keeps happening, contact support.'}
-	</p>
-	{#if !missing && page.error?.requestId}<small>Reference: {page.error.requestId}</small>{/if}
-	<div class="actions">
-		<Button href="/">Go to home</Button>
-		{#if !missing}<Button variant="outline" onclick={() => location.reload()}>Try again</Button>{/if}
+<header style="padding:20px 32px;border-bottom:1px solid var(--line)"><Logo /></header>
+<main id="main" class="m6-err">
+	<p class="big" aria-hidden="true">{status}</p>
+	<h1>{text[0]}</h1>
+	<p class="muted">{text[1]}</p>
+	{#if rid}<small style="color:var(--muted)">Reference: {rid}</small>{/if}
+	<div class="acts">
+		{#if status === 404}<Button href="/">Go to home</Button><Button variant="outline" href="/catalog">Browse products</Button>
+		{:else if status === 403}<Button href="/">Go to home</Button><Button variant="outline" href="/login">Sign in</Button>
+		{:else if status === 429}<Button onclick={() => location.reload()}>Try again</Button>
+		{:else}<Button onclick={() => location.reload()}>Try again</Button><Button variant="outline" href={`/contact?topic=bug${rid && /^req_[A-Za-z0-9]{4,32}$/.test(rid) ? `&error=${rid}` : ''}`}>Contact support</Button>{/if}
 	</div>
 </main>
-
-<style>
-	header {
-		padding: 20px 32px;
-		border-bottom: 1px solid var(--line);
-	}
-	main {
-		max-width: 560px;
-		margin: 12vh auto 0;
-		padding: 0 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		align-items: flex-start;
-	}
-	.code {
-		font-size: 14px;
-		font-weight: 600;
-		color: var(--brand);
-	}
-	h1 {
-		font-size: 30px;
-		line-height: 1.2;
-	}
-	.sub {
-		color: var(--muted);
-	}
-	.actions {
-		display: flex;
-		gap: 10px;
-		margin-top: 12px;
-	}
-</style>

@@ -69,6 +69,24 @@
 					</div>
 				</div>
 			</div>
+			<div class="dd">
+				<a href="/help" class="hasdd" class:on={path.startsWith('/help') || path.startsWith('/guides') || path.startsWith('/tools') || path.startsWith('/faqs')}>Resources <CaretDown size={14} aria-hidden="true" /></a>
+				<div class="menu">
+					<div class="mega" style="grid-template-columns:1fr 1fr">
+						<div class="mcol">
+							<div class="mh">Tools</div>
+							<a href="/tools/hs-code-finder" class="mi" aria-current={path.startsWith('/tools/hs') ? 'page' : undefined}><span class="mic"><MagnifyingGlass size={20} weight="duotone" aria-hidden="true" /></span><span><b>HS code finder</b><small>Find the customs code</small></span></a>
+							<a href="/tools/landed-cost" class="mi" aria-current={path.startsWith('/tools/landed') ? 'page' : undefined}><span class="mic"><Scales size={20} weight="duotone" aria-hidden="true" /></span><span><b>Landed cost calculator</b><small>Freight, duty and tax</small></span></a>
+						</div>
+						<div class="mcol">
+							<div class="mh">Learn</div>
+							<a href="/guides/incoterms" class="mi"><span class="mic"><Globe size={20} weight="duotone" aria-hidden="true" /></span><span><b>Incoterms guide</b><small>Who pays for what</small></span></a>
+							<a href="/guides/shipping-customs" class="mi"><span class="mic"><FileText size={20} weight="duotone" aria-hidden="true" /></span><span><b>Shipping and customs</b><small>Guides, documents, glossary</small></span></a>
+							<a href="/help" class="mi"><span class="mic"><ChatCircle size={20} weight="duotone" aria-hidden="true" /></span><span><b>Help centre</b><small>Articles, FAQs, contact</small></span></a>
+						</div>
+					</div>
+				</div>
+			</div>
 			<a href="/board" class:on={path.startsWith('/board')}>RFQ board</a>
 			{#if signedIn}<a href="/rfqs" class:on={path.startsWith('/rfqs') || path.startsWith('/seller')}>My RFQs{#if live.unread.rfqs_awaiting}<span class="dot-n" aria-label="{live.unread.rfqs_awaiting} RFQs with quotations to review">{live.unread.rfqs_awaiting}</span>{/if}</a>
 			<a href="/negotiations" class:on={path.startsWith('/negotiations') || path.startsWith('/samples')}>Negotiations</a>
@@ -96,9 +114,9 @@
 					<div class="curp">
 						<div class="cuh">Show prices in</div>
 						{#each CURRENCIES as [code, name] (code)}
-							<button type="button" class="curi" class:on={currency.code === code} onclick={(e) => { currency.set(code); (e.currentTarget as HTMLElement).blur(); }}><b>{code}</b><span>{name}</span></button>
+							<button type="button" class="curi" class:on={currency.code === code} onclick={(e) => { currency.set(code, signedIn); (e.currentTarget as HTMLElement).blur(); }}><b>{code}</b><span>{name}</span></button>
 						{/each}
-						<div class="cuf">Rates are indicative. Deals and invoices use the currency agreed in the deal.</div>
+						<div class="cuf">Rates are indicative. Deals, invoices and payments always use the currency agreed in the deal.{#if !signedIn} <a href="/login?next={encodeURIComponent(path)}">Sign in to save a default</a>.{/if}</div>
 					</div>
 				</div>
 			</div>

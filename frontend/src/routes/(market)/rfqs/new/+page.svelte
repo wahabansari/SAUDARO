@@ -19,6 +19,7 @@
 	{:else if categories.length === 0}
 		<Alert variant="error">Could not load categories. Please reload the page.</Alert>
 	{:else}
-		<Wizard {categories} canBilling={data.canBilling} />
+		{#if data.prefillGone}<Alert variant="warning">That link was already used or has expired. Start again from the calculator, or fill the form by hand.</Alert>{/if}
+		<Wizard {categories} canBilling={data.canBilling} prefill={data.prefill} />
 	{/if}
 </div></div>

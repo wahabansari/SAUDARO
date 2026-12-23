@@ -9,7 +9,7 @@
 	import { compare, gate, nextRelease, toasts } from '$lib/market/state.svelte';
 	import { cookies } from '$lib/market/cookies.svelte';
 
-	let { signedIn }: { signedIn: boolean } = $props();
+	let { signedIn, version = 1 }: { signedIn: boolean; version?: number } = $props();
 	onMount(() => cookies.init());
 
 	const next = $derived(encodeURIComponent(gate.returnTo));
@@ -77,10 +77,10 @@
 {#if cookies.shown}
 	<div class="cookies" role="region" aria-label="Cookie choice" transition:fly={{ y: 80, duration: 240 }}>
 		<div class="wrap row sp g24">
-			<div class="row g12"><Cookie size={26} weight="duotone" aria-hidden="true" /><p class="sm">We use necessary cookies to keep you signed in and remember your currency. Analytics run only if you accept all.</p></div>
+			<div class="row g12"><Cookie size={26} weight="duotone" aria-hidden="true" /><p class="sm">We use cookies to keep you signed in and to remember your currency. We count visits without cookies. No advertising cookies.</p></div>
 			<div class="row g8">
-				<button class="btn btn-o" type="button" onclick={() => cookies.save('necessary')}>Necessary only</button>
-				<button class="btn btn-p" type="button" onclick={() => cookies.save('all')}>Accept all</button>
+				<button class="btn btn-o" type="button" onclick={() => cookies.save('necessary', signedIn, version)}>Necessary only</button>
+				<button class="btn btn-p" type="button" onclick={() => cookies.save('all', signedIn, version)}>Accept all</button>
 			</div>
 		</div>
 	</div>

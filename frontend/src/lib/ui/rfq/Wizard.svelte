@@ -19,7 +19,7 @@
 	import Trash from 'phosphor-svelte/lib/Trash';
 
 	interface Cat { slug: string; name: string; children?: Cat[] }
-	let { initial = null, categories, canBilling }: { initial?: Rfq | null; categories: Cat[]; canBilling: boolean } = $props();
+	let { initial = null, categories, canBilling, prefill = null }: { initial?: Rfq | null; categories: Cat[]; canBilling: boolean; prefill?: { token: string; fields: Partial<Draft> } | null } = $props();
 
 	const published = $derived(initial !== null && initial.status !== 'draft');
 	const hasQuotes = $derived(published && (initial?.quote_count ?? 0) > 0);
@@ -65,7 +65,7 @@
 		}
 		const b = await loadBackup<Draft>(`rfq-wizard:${initial?.id ?? 'new'}`);
 		if (b && JSON.stringify(b.value) !== JSON.stringify(d) && b.value.product_name) restore = { draft: b.value, at: b.saved_at };
-		else if (!initial) d = { ...d };
+		else if (!initial) d = { ...d, ...(prefill?.fields ?? {}) };
 		void guardStep();
 	});
 	function useBackup() {
@@ -118,7 +118,7 @@
 		status = 'saving';
 		try {
 			if (!rfq) {
-				rfq = await call<Rfq>('POST', 'rfqs', toPayload(before));
+				rfq = await call<Rfq>('POST', prefill?.token ? `rfqs?prefill_token=${encodeURIComponent(prefill.token)}` : 'rfqs', toPayload(before));
 			} else {
 				const keys = changedKeys(saved, before).filter((k) => !(hasQuotes && LOCKED_AFTER_QUOTE.has(k)));
 				if (keys.length) rfq = await call<Rfq>('PATCH', `rfqs/${rfq.id}`, toPayload(before, keys));
