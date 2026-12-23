@@ -5,7 +5,7 @@ import type { UnreadT } from './types';
 
 export type LiveEvent = { name: string; data: Record<string, unknown> };
 type Handler = (e: LiveEvent) => void;
-const EVENTS = ['message.new', 'thread.read', 'offer.updated', 'sample.updated', 'presence', 'typing', 'notification.new', 'order.updated', 'payment.updated', 'document.updated', 'dispute.updated'];
+const EVENTS = ['message.new', 'thread.read', 'offer.updated', 'sample.updated', 'presence', 'typing', 'notification.new', 'order.updated', 'payment.updated', 'document.updated', 'dispute.updated', 'invoice.updated', 'invoice.sent'];
 const BACKOFF = [1000, 2000, 5000, 10_000, 30_000];
 
 class Live {

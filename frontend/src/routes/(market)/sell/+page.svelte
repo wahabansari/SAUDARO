@@ -33,4 +33,14 @@
 			{/each}
 		</ul>
 	</section>
+	<section class="card ac-card" style="margin-top:20px;max-width:560px">
+		<h2>Tools</h2>
+		<ul class="ac-check" style="list-style:none;padding:0">
+			<li><a href="/seller/share">Share your store: links, QR code and quote button</a></li>
+			<li><a href="/seller/bulk-upload">Bulk upload products from a spreadsheet</a></li>
+			<li><a href="/seller/invite">Invite companies and earn rewards</a></li>
+			<li><a href="/invoices">Invoices</a></li>
+			<li><a href="/account/plan">Your plan and usage</a></li>
+		</ul>
+	</section>
 {/if}

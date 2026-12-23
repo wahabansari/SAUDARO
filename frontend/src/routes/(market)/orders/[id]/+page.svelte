@@ -192,6 +192,9 @@
 				</section>
 			</div>
 
+			{#if seller && write}
+				<a class="card od-card" href="/invoices/new?order={o.id}" style="color:inherit;margin-bottom:16px"><h2>Invoice</h2><span class="od-note">Create a proforma or commercial invoice for this order, or open the ones you made.</span></a>
+			{/if}
 			<div class="od-two">
 				<a class="card od-card" href="{base}/documents" style="color:inherit"><h2>Documents</h2><p class="od-big">{d.documents.done} of {d.documents.total} ready</p><span class="od-note">Open the checklist</span></a>
 				<a class="card od-card" href="{base}/payments" style="color:inherit"><h2>Payments</h2><p class="od-big od-num">{formatMoney(d.payments.confirmed, d.payments.currency)} <small class="od-note">of {formatMoney(d.payments.total, d.payments.currency)} confirmed</small></p>{#if o.payment_on_hold}<StatusChip kind="step" status="on_hold" />{:else if d.payments.all_confirmed}<StatusChip kind="step" status="confirmed" />{/if}<span class="od-note">Saudaro records payment status. Funds move through your bank.</span></a>

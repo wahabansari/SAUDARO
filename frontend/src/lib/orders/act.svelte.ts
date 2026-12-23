@@ -2,6 +2,8 @@
 import { invalidateAll } from '$app/navigation';
 import { call, upload, ApiFail, describe } from '$lib/rfq/client';
 import { toasts } from '$lib/market/state.svelte';
+import { M5_MESSAGES, PLAN_CODES } from '$lib/m5/format';
+import { planLimit } from '$lib/m5/plan.svelte';
 
 const MESSAGES: Record<string, string> = {
 	ORDER_BAD_STATE: 'This order has changed. We refreshed it.',
@@ -25,10 +27,11 @@ const MESSAGES: Record<string, string> = {
 	OFFLINE: 'You are offline. Connect to continue.'
 };
 /** Codes after which the page data is stale and must be loaded again. */
-const REFRESH = new Set(['ORDER_BAD_STATE', 'STEP_NOT_DUE', 'STEP_ON_HOLD', 'PROOF_PENDING', 'REFUND_BAD_STATE', 'MILESTONE_ORDER', 'IDEMPOTENCY_CONFLICT', 'DISPUTE_OPEN', 'ACK_REQUIRED']);
+const REFRESH = new Set(['INVOICE_LOCKED', 'ORDER_BAD_STATE', 'STEP_NOT_DUE', 'STEP_ON_HOLD', 'PROOF_PENDING', 'REFUND_BAD_STATE', 'MILESTONE_ORDER', 'IDEMPOTENCY_CONFLICT', 'DISPUTE_OPEN', 'ACK_REQUIRED']);
 
 export function explain(e: unknown): string {
 	if (e instanceof ApiFail && MESSAGES[e.code]) return MESSAGES[e.code];
+	if (e instanceof ApiFail && !PLAN_CODES.has(e.code) && M5_MESSAGES[e.code]) return M5_MESSAGES[e.code];
 	return describe(e);
 }
 
@@ -83,6 +86,7 @@ export class Act {
 			this.fields = e.fields;
 			this.extra = e.extra;
 			this.requestId = e.status >= 500 ? e.requestId : null;
+			if (PLAN_CODES.has(e.code)) planLimit.show(e.code, e.message, e.extra);
 			// A 4xx answer was not stored, so a fresh key is safe. After a network error or a 5xx the first call may have landed: keep the key.
 			if (e.status >= 400 && e.status < 500) this.key = crypto.randomUUID();
 			if (REFRESH.has(e.code)) {

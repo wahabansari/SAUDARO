@@ -6,7 +6,7 @@
 
 	let { data, children } = $props();
 	const tabs = $derived([
-		['profile', 'Profile'], ['company', 'Company'], ['notifications', 'Notifications'], ['security', 'Security'], ['team', 'Team'],
+		['profile', 'Profile'], ['company', 'Company'], ['notifications', 'Notifications'], ['security', 'Security'], ['team', 'Team'], ['plan', 'Plan'],
 		...(data.me.company && data.me.company.kind !== 'importer' && ['owner', 'admin'].includes(data.me.role ?? '') ? [['payments', 'Payments']] : [])
 	]);
 	const here = $derived(page.url.pathname.split('/')[2] ?? 'profile');

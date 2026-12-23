@@ -2,11 +2,13 @@
 	import '$lib/styles/market.css';
 	import '$lib/styles/rfq.css';
 	import '$lib/styles/orders.css';
+	import '$lib/styles/m5.css';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/ui/market/Header.svelte';
 	import Footer from '$lib/ui/market/Footer.svelte';
 	import Overlays from '$lib/ui/market/Overlays.svelte';
+	import PlanLimitDialog from '$lib/ui/m5/PlanLimitDialog.svelte';
 	import { currency, saved } from '$lib/market/state.svelte';
 	import { live } from '$lib/chat/live.svelte';
 
@@ -37,3 +39,4 @@
 <main id="main">{@render children()}</main>
 <Footer />
 <Overlays signedIn={data.signedIn} />
+<PlanLimitDialog />
