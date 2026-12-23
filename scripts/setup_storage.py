@@ -1,4 +1,4 @@
-"""Create the three Storage buckets Module 2 needs (safe to run twice).
+"""Create the Storage buckets the API needs (safe to run twice).
 
     uv run python scripts/setup_storage.py
 
@@ -21,6 +21,7 @@ BUCKETS = {
         "file_size_limit": 11 * 1024 * 1024,
         "allowed_mime_types": ["application/pdf", "image/jpeg", "image/png"],
     },
+    "deal-files": {"public": False, "file_size_limit": 21 * 1024 * 1024},
     "kyc-docs": {
         "public": False,
         "file_size_limit": 11 * 1024 * 1024,

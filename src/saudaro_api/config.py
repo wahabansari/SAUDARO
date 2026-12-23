@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # JSON bodies are capped at 256 KB; uploads (multipart to the upload URLs only) may be a little over the 10 MB file cap.
     max_body_bytes: int = 262_144
     upload_max_bytes: int = 21_000_000
+    # Live events: LISTEN needs a direct or session-mode connection (not the transaction pooler). Unset = database_url.
+    realtime_database_url: SecretStr | None = None
+    # A stream is closed with a `reauth` event after this long, so it never outlives the 15 minute access token.
+    stream_max_seconds: int = 840
     # Staff routes answer only on this Host (the protected internal address). Unset in production = staff routes off.
     staff_host: str | None = None
 

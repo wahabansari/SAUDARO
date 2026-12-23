@@ -237,3 +237,23 @@ def test_signed_in_requests_are_limited_to_120_a_minute(api: Api) -> None:
     codes = [api.client.get("/v1/me", headers=headers).status_code for _ in range(122)]
     assert codes[:120] == [200] * 120
     assert 429 in codes[120:]
+
+
+def test_avatar_upload_is_checked_and_reencoded(api: Api) -> None:
+    from tests.m2 import png
+
+    session = api.register("amina@example.com")
+    head = Api.bearer(session)
+    ok = api.client.post("/v1/me/avatar", files={"file": ("me.png", png((600, 400)), "image/png")}, headers=head)
+    assert ok.status_code == 200, ok.text
+    profile = ok.json()["profile"]
+    assert profile["avatar_path"].endswith("-256.webp") and profile["avatar_url"]
+    assert api.client.get("/v1/me", headers=head).json()["profile"]["avatar_url"] == profile["avatar_url"]
+    bad = api.client.post("/v1/me/avatar", files={"file": ("me.png", b"not an image", "image/png")}, headers=head)
+    assert bad.status_code == 415
+    big = api.client.post(
+        "/v1/me/avatar", files={"file": ("me.png", b"\x89PNG" + b"0" * 2_200_000, "image/png")}, headers=head
+    )
+    assert big.status_code == 413
+    other = api.register("bob@example.com")
+    assert api.client.get("/v1/me", headers=Api.bearer(other)).json()["profile"]["avatar_url"] is None

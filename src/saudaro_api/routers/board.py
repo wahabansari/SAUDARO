@@ -13,14 +13,16 @@ from starlette.concurrency import run_in_threadpool
 
 from saudaro_api import media, ratelimit
 from saudaro_api.access import DetailViewer, ListViewer, throttle_subject
+from saudaro_api.chat_core import load_thread, refuse_if_blocked
 from saudaro_api.deps import DbSession, Member, Svc, require_role
 from saudaro_api.errors import AppError
 from saudaro_api.models import Company
 from saudaro_api.models_m2 import Category, Product, StoreProfile
 from saudaro_api.models_m3 import Quotation, QuotationVersion, Rfq, RfqAttachment, RfqInvite, RfqMatch, RfqQuestion
 from saudaro_api.notify import notify
+from saudaro_api.offer_core import get_or_create_thread, quote_offer, withdraw_quote_offer
 from saudaro_api.paging import CursorSigner, query_hash
-from saudaro_api.quote_core import out_of_range, quote_out, valid_until_ok
+from saudaro_api.quote_core import out_of_range, quote_out, thread_id_of, valid_until_ok
 from saudaro_api.rfq_core import (
     LIVE_QUOTE,
     add_event,
@@ -231,6 +233,7 @@ async def _full_detail(session: AsyncSession, rfq: Rfq, company_id: str, rights:
             )
         )
     ).scalar_one_or_none()
+    detail.my_thread_id = await thread_id_of(session, rfq.id, company_id)
     if rights == "quoted":  # buyer name and files only once the store has quoted
         name = (
             await session.execute(select(Company.legal_name).where(Company.id == rfq.buyer_company_id))
@@ -358,7 +361,7 @@ async def ask_question(rfq_id: str, body: QuestionIn, member: SellerRole, svc: S
     await session.flush()
     await session.refresh(row)
     await add_event(session, rfq.id, "edited", member.company_id, {"question": True})
-    await notify(session, [rfq.buyer_company_id], "rfq.question", {"rfq_id": rfq.id})
+    await notify(session, [rfq.buyer_company_id], "rfq.question", {"rfq_id": rfq.id}, actor=member.company_id)
     return QuestionOut(
         id=row.id, question=row.question, answer=None, is_public=False, created_at=row.created_at, answered_at=None
     )
@@ -439,6 +442,7 @@ async def send_quote(
     ).first()
     if live:
         raise AppError("QUOTE_EXISTS", "Your store already quoted. Revise that quotation instead.", 409)
+    await refuse_if_blocked(session, member.company_id, rfq.buyer_company_id)
     await _check_quote(rfq, body.price, body.currency, body.qty_available, body.valid_until, body.confirm)
     product_id = None
     if body.product_slug:
@@ -476,8 +480,19 @@ async def send_quote(
     await session.refresh(quote)
     await add_event(session, rfq.id, "quote_received", member.company_id, {"quotation_id": quote.id})
     await audit_as(session, request, member, "quote.sent", {"rfq_id": rfq.id, "quotation_id": quote.id})
-    await notify(session, [rfq.buyer_company_id], "rfq.quote_received", {"rfq_id": rfq.id, "quotation_id": quote.id})
-    return await quote_out(session, quote)  # thread_id arrives with the threads change
+    thread, _ = await get_or_create_thread(
+        session, buyer=rfq.buyer_company_id, seller=member.company_id, kind="rfq", rfq_id=rfq.id, quotation_id=quote.id
+    )
+    thread.quotation_id = quote.id
+    await quote_offer(session, thread, quote, member.user_id, revised=False)
+    await notify(
+        session,
+        [rfq.buyer_company_id],
+        "rfq.quote_received",
+        {"rfq_id": rfq.id, "quotation_id": quote.id, "thread_id": thread.id},
+        actor=member.company_id,
+    )
+    return await quote_out(session, quote, thread_id=thread.id)
 
 
 async def _own_quote(session: AsyncSession, member: Member, quote_id: str) -> Quotation:
@@ -533,8 +548,18 @@ async def revise_quote(
     await session.refresh(q)
     await add_event(session, rfq.id, "quote_revised", member.company_id, {"quotation_id": q.id, "version": q.version})
     await audit_as(session, request, member, "quote.revised", {"quotation_id": q.id, "version": q.version})
-    await notify(session, [rfq.buyer_company_id], "rfq.quote_revised", {"rfq_id": rfq.id, "quotation_id": q.id})
-    return await quote_out(session, q)
+    thread_id = await thread_id_of(session, rfq.id, member.company_id)
+    if thread_id:
+        thread = await load_thread(session, member.company_id, thread_id, lock=True)
+        await quote_offer(session, thread, q, member.user_id, revised=True)
+    await notify(
+        session,
+        [rfq.buyer_company_id],
+        "rfq.quote_revised",
+        {"rfq_id": rfq.id, "quotation_id": q.id, "thread_id": thread_id},
+        actor=member.company_id,
+    )
+    return await quote_out(session, q, thread_id=thread_id)
 
 
 @router.post("/quotes/{quote_id}/withdraw", response_model=QuoteOut)
@@ -546,7 +571,10 @@ async def withdraw_quote(quote_id: str, member: SellerRole, session: DbSession) 
         update(Quotation).where(Quotation.id == q.id).values(status="withdrawn", updated_at=func.now())
     )
     await session.refresh(q)
-    return await quote_out(session, q)
+    thread_id = await thread_id_of(session, q.rfq_id, member.company_id)
+    if thread_id:
+        await withdraw_quote_offer(session, await load_thread(session, member.company_id, thread_id, lock=True), q)
+    return await quote_out(session, q, thread_id=thread_id)
 
 
 @router.post("/quotes/{quote_id}/file", response_model=QuoteOut)

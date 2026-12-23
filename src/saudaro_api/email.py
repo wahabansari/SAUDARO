@@ -1,6 +1,6 @@
 """Outgoing email: verify and reset links, invitations and security notices. Supabase sends none of them."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 import httpx
@@ -38,6 +38,7 @@ class Email:
     subject: str
     text: str
     html: str
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 class Mailer(Protocol):
@@ -71,6 +72,7 @@ class ResendMailer:
                 "subject": message.subject,
                 "text": message.text,
                 "html": message.html,
+                **({"headers": message.headers} if message.headers else {}),
             },
             timeout=10.0,
         )
@@ -106,3 +108,22 @@ async def send_quietly(mailer: Mailer, message: Email) -> None:
         await mailer.send(message)
     except Exception:
         log.exception("email_send_failed", subject=message.subject)
+
+
+_NOTICE = _env.from_string(
+    "<p>{{ title }}</p>"
+    '<p><a href="{{ link }}">Open on SAUDARO</a></p>'
+    '<p style="color:#666;font-size:12px"><a href="{{ manage }}">Manage notifications</a></p>'
+)
+
+
+def notification_email(*, to: str, title: str, link: str, manage: str) -> Email:
+    """A short notice with one button. It never holds message text, prices of anyone, files or contact details."""
+    text = f"{title}\n\nOpen: {link}\n\nManage notifications: {manage}"
+    return Email(
+        to,
+        title,
+        text,
+        _NOTICE.render(title=title, link=link, manage=manage),
+        headers={"List-Unsubscribe": f"<{manage}>"},
+    )

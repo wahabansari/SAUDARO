@@ -44,7 +44,7 @@
 			<h1 class="h1">Source from verified exporters. <span class="grad-t">Negotiate in one thread.</span></h1>
 			<p class="muted lead">Saudaro connects importers with exporters who show their documents up front, so you compare real quotations instead of chasing emails.</p>
 			<div class="row g12 wrapf">
-				<a class="btn btn-p btn-lg" href="/rfq/new" onclick={rfq}><FileText size={18} weight="duotone" aria-hidden="true" />Post an RFQ</a>
+				<a class="btn btn-p btn-lg" href="/rfqs/new" onclick={rfq}><FileText size={18} weight="duotone" aria-hidden="true" />Post an RFQ</a>
 				<a class="btn btn-o btn-lg" href="/stores" style="background:#fff"><SealCheck size={18} weight="duotone" aria-hidden="true" />Browse verified stores</a>
 			</div>
 			<div class="row g24 wrapf sm">

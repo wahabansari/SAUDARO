@@ -5,7 +5,8 @@
 	import ProductCard from '$lib/ui/market/ProductCard.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import { leadTime, qty } from '$lib/market/format';
-	import { gate, nextRelease } from '$lib/market/state.svelte';
+	import { goto } from '$app/navigation';
+	import { gate } from '$lib/market/state.svelte';
 
 	let { data } = $props();
 	const c = $derived(data.category);
@@ -22,7 +23,7 @@
 				].filter((t) => t[1]) as Array<[string, string]>)
 			: []
 	);
-	const rfq = () => (data.signedIn ? nextRelease.show('Posting an RFQ') : gate.show('to post an RFQ'));
+	const rfq = () => (data.signedIn ? goto('/rfqs/new') : gate.show('to post an RFQ'));
 </script>
 
 <Meta title={`${c.name} suppliers and exporters`} description={`Compare verified ${c.name.toLowerCase()} exporters, current price ranges and shipping terms. Post one RFQ and let them quote.`} />

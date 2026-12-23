@@ -381,7 +381,7 @@ class CompareIn(Strict):
 
 
 class ReportIn(Strict):
-    target_type: Literal["product", "store", "review"]
+    target_type: Literal["product", "store", "review", "thread", "message"]
     target_id: Annotated[str, Field(pattern=r"^[0-9a-fA-F-]{36}$")]
     reason: Literal["spam", "fake", "offensive", "wrong_info", "ip_violation", "other"]
     note: text_field(0, 500) | None = None  # type: ignore[valid-type]

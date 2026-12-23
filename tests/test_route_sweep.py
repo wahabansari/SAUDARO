@@ -27,6 +27,7 @@ ANY_MEMBER = {  # any signed-in user
     ("POST", "/v1/auth/change-password"),
     ("GET", "/v1/me"),
     ("PATCH", "/v1/me"),
+    ("POST", "/v1/me/avatar"),
     ("GET", "/v1/me/notification-preferences"),
     ("PUT", "/v1/me/notification-preferences"),
     ("GET", "/v1/company"),
@@ -108,6 +109,7 @@ VERIFICATION = {  # owner or admin of any company
     ("POST", "/v1/store/verification/applications/{application_id}/documents"),
     ("DELETE", "/v1/store/verification/applications/{application_id}/documents/{document_id}"),
     ("POST", "/v1/store/verification/applications/{application_id}/submit"),
+    ("POST", "/v1/store/verification/applications/{application_id}/withdraw"),
 }
 STAFF = {
     ("GET", "/v1/staff/applications"),
@@ -153,7 +155,43 @@ RFQ = {  # buyer side: members of any company; sellers and quotations: members o
     ("POST", "/v1/quotes/{quote_id}/withdraw"),
     ("POST", "/v1/quotes/{quote_id}/file"),
 }
-SIGNED_IN = RFQ | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+OWNER_OR_ADMIN = OWNER_OR_ADMIN | {("POST", "/v1/offers/{offer_id}/accept")}
+CHAT = {  # threads, offers, samples, notifications: members of a company (the server checks the roles inside)
+    ("DELETE", "/v1/companies/{company_id}/block"),
+    ("DELETE", "/v1/threads/{thread_id}/messages/{message_id}"),
+    ("DELETE", "/v1/threads/{thread_id}/mute"),
+    ("GET", "/v1/deals/{deal_id}"),
+    ("GET", "/v1/me/unread"),
+    ("GET", "/v1/negotiations"),
+    ("GET", "/v1/notifications"),
+    ("GET", "/v1/samples"),
+    ("GET", "/v1/samples/{sample_id}"),
+    ("GET", "/v1/stream"),
+    ("GET", "/v1/threads"),
+    ("GET", "/v1/threads/{thread_id}"),
+    ("GET", "/v1/threads/{thread_id}/files/{file_id}/link"),
+    ("GET", "/v1/threads/{thread_id}/messages"),
+    ("GET", "/v1/threads/{thread_id}/offers"),
+    ("POST", "/v1/notifications/read"),
+    ("POST", "/v1/offers/{offer_id}/withdraw"),
+    ("POST", "/v1/rfqs/{rfq_id}/request-details"),
+    ("POST", "/v1/samples"),
+    ("POST", "/v1/samples/{sample_id}/accept"),
+    ("POST", "/v1/samples/{sample_id}/cancel"),
+    ("POST", "/v1/samples/{sample_id}/decline"),
+    ("POST", "/v1/samples/{sample_id}/delivered"),
+    ("POST", "/v1/samples/{sample_id}/ship"),
+    ("POST", "/v1/threads"),
+    ("POST", "/v1/threads/{thread_id}/files"),
+    ("POST", "/v1/threads/{thread_id}/messages"),
+    ("POST", "/v1/threads/{thread_id}/offers"),
+    ("POST", "/v1/threads/{thread_id}/read"),
+    ("POST", "/v1/threads/{thread_id}/typing"),
+    ("PUT", "/v1/companies/{company_id}/block"),
+    ("PUT", "/v1/threads/{thread_id}/mute"),
+    ("GET", "/v1/staff/threads/{thread_id}/messages"),
+}
+SIGNED_IN = RFQ | CHAT | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
 
 
 def _all_routes(api: Api) -> set[tuple[str, str]]:

@@ -123,6 +123,7 @@ class ProfileOut(BaseModel):
     job_title: str | None
     phone: str | None
     avatar_path: str | None
+    avatar_url: str | None = None
     display_currency: Currency
     language: str
     time_zone: str

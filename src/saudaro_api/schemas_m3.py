@@ -281,6 +281,7 @@ class BoardDetail(Out):
     buyer_name: str | None = None
     attachments: list[AttachmentOut] | None = None
     my_quote_id: str | None = None
+    my_thread_id: str | None = None
 
 
 class ForMeItem(Out):

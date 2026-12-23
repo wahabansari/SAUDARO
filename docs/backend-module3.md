@@ -458,26 +458,24 @@ Modules 1 and 2 libraries stay. Module 3 adds only what the new work needs.
 async def accept_offer(db, caller, offer_id, offer_hash, idem_key):
     async with db.begin():
         offer = await db.get(Offer, offer_id)
-        thread = await db.execute(
-            select(Thread).where(Thread.id == offer.thread_id).with_for_update()
-        )
+        thread = await db.execute(select(Thread).where(Thread.id == offer.thread_id).with_for_update())
         thread = thread.scalar_one()
         require_member(caller, thread)
         if offer.from_company_id == caller.company_id:
-            raise ApiError('NOT_RECEIVER', 403)
-        if offer.status != 'pending':
-            raise ApiError('OFFER_CHANGED', 409)
+            raise ApiError("NOT_RECEIVER", 403)
+        if offer.status != "pending":
+            raise ApiError("OFFER_CHANGED", 409)
         if offer.valid_until <= now():
-            raise ApiError('OFFER_EXPIRED', 409)
+            raise ApiError("OFFER_EXPIRED", 409)
         if offer_hash != offer.terms_hash():
-            raise ApiError('OFFER_CHANGED', 409)
-        offer.status = 'accepted'
+            raise ApiError("OFFER_CHANGED", 409)
+        offer.status = "accepted"
         deal = make_deal(thread, offer)  # copies terms, computes total
-        thread.status = 'deal'
-        await add_system_message(db, thread, 'Offer accepted')
-        await add_outbox(db, 'deal.agreed', deal.id)
-        await notify_both(db, thread, 'offer.accepted')
-        await audit(db, caller, 'offer.accepted', offer.id)
+        thread.status = "deal"
+        await add_system_message(db, thread, "Offer accepted")
+        await add_outbox(db, "deal.agreed", deal.id)
+        await notify_both(db, thread, "offer.accepted")
+        await audit(db, caller, "offer.accepted", offer.id)
     return deal
 ```
 

@@ -25,7 +25,9 @@
 	import ReportDialog from '$lib/ui/market/ReportDialog.svelte';
 	import Flag from 'phosphor-svelte/lib/Flag';
 	import { countryName, initials, kindLabel, leadTime, percent, qty } from '$lib/market/format';
-	import { currency, gate, nextRelease, toasts } from '$lib/market/state.svelte';
+	import { goto } from '$app/navigation';
+	import { chatAboutProduct } from '$lib/chat/open';
+	import { currency, gate, toasts } from '$lib/market/state.svelte';
 	import type { DocumentRow } from '$lib/market/types';
 
 	let { data } = $props();
@@ -89,8 +91,10 @@
 	});
 
 	function ask(what: string, reason: string) {
-		if (!data.signedIn) gate.show(reason);
-		else nextRelease.show(what);
+		if (!data.signedIn) return gate.show(reason);
+		if (what === 'Requesting a sample') return void goto(`/samples/new?product=${p.id}&store=${p.store.slug}&slug=${p.slug}`);
+		if (what === 'Asking a question') return void chatAboutProduct(p.id);
+		void goto('/rfqs/new');
 	}
 	async function openDoc(d: DocumentRow) {
 		if (d.locked) {

@@ -10,6 +10,9 @@
 	import FileText from 'phosphor-svelte/lib/FileText';
 	import List from 'phosphor-svelte/lib/List';
 	import X from 'phosphor-svelte/lib/X';
+	import ChatCircle from 'phosphor-svelte/lib/ChatCircle';
+	import Bell from 'phosphor-svelte/lib/Bell';
+	import { live } from '$lib/chat/live.svelte';
 	import Logo from '$lib/ui/Logo.svelte';
 	import { currency, gate } from '$lib/market/state.svelte';
 	import type { CategoryNode } from '$lib/market/types';
@@ -66,6 +69,9 @@
 					</div>
 				</div>
 			</div>
+			<a href="/board" class:on={path.startsWith('/board')}>RFQ board</a>
+			{#if signedIn}<a href="/rfqs" class:on={path.startsWith('/rfqs') || path.startsWith('/seller')}>My RFQs{#if live.unread.rfqs_awaiting}<span class="dot-n" aria-label="{live.unread.rfqs_awaiting} RFQs with quotations to review">{live.unread.rfqs_awaiting}</span>{/if}</a>
+			<a href="/negotiations" class:on={path.startsWith('/negotiations') || path.startsWith('/samples')}>Negotiations</a>{/if}
 			<a href="/stores" class:on={path.startsWith('/stores') || path.startsWith('/s/')}>Stores</a>
 			<a href="/trust/verification" class:on={path.startsWith('/trust')}>Verification</a>
 			<a href="/compare" class:on={path.startsWith('/compare')}>Compare</a>
@@ -94,8 +100,11 @@
 					</div>
 				</div>
 			</div>
-			<a class="btn btn-o hide-sm" href="/rfq/new" onclick={rfq}>Post RFQ</a>
+			<a class="btn btn-o hide-sm" href="/rfqs/new" onclick={rfq}>Post RFQ</a>
 			{#if signedIn}
+				<a class="ibtn hb" href="/chats" aria-label="Chats{live.unread.threads ? `, ${live.unread.threads} unread` : ''}"><ChatCircle size={18} aria-hidden="true" />{#if live.unread.threads}<span class="dot-n">{live.unread.threads > 99 ? '99+' : live.unread.threads}</span>{/if}</a>
+				<a class="ibtn hb" href="/notifications" aria-label="Notifications{live.unread.notifications ? `, ${live.unread.notifications} unread` : ''}"><Bell size={18} aria-hidden="true" />{#if live.unread.notifications}<span class="dot-n">{live.unread.notifications > 99 ? '99+' : live.unread.notifications}</span>{/if}</a>
+				<a class="btn btn-t hide-sm" href="/sell">Sell</a>
 				<a class="btn btn-p" href="/account/profile">Account</a>
 			{:else}
 				<a class="btn btn-t hide-sm" href="/login?next={encodeURIComponent(path + page.url.search)}">Sign in</a>

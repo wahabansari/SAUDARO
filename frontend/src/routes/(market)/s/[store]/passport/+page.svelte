@@ -14,7 +14,8 @@
 	import VerifiedBadge from '$lib/ui/market/VerifiedBadge.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import { countryName, percent } from '$lib/market/format';
-	import { gate, nextRelease, toasts } from '$lib/market/state.svelte';
+	import { goto } from '$app/navigation';
+	import { gate, toasts } from '$lib/market/state.svelte';
 
 	let { data } = $props();
 	const pp = $derived(data.passport);
@@ -57,7 +58,10 @@
 	] as Array<[typeof Truck, string, string | null]>);
 	const RATINGS: Array<[string, string]> = [['quality', 'Quality'], ['as_described', 'As described'], ['communication', 'Communication'], ['shipping', 'Shipping']];
 	const hasRatings = $derived(RATINGS.some(([k]) => pp.category_ratings[k] !== null));
-	const ask = (what: string, reason: string) => (data.signedIn ? nextRelease.show(what) : gate.show(reason));
+	const ask = (what: string, reason: string) => {
+		if (!data.signedIn) return gate.show(reason);
+		void goto(what === 'Chat' ? `/s/${data.passport.store.slug}#contact` : '/rfqs/new');
+	};
 	const date = (v: unknown) => new Date(String(v)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 	const text = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : String(v));
 </script>

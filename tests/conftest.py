@@ -38,7 +38,8 @@ ALL_TABLES = (
     "app.rfqs, app.rfq_counters, "
     "app.profiles, app.companies, app.company_members, app.invitations, app.notification_preferences, "
     "app.audit_log, app.rate_limits, app.fx_rates, app.categories, app.reports, app.saved_stores, "
-    "app.saved_products, app.compare_sets, app.expiry_reminders, app.store_daily_stats"
+    "app.saved_products, app.compare_sets, app.expiry_reminders, app.store_daily_stats, "
+    "app.email_outbox, app.idempotency_keys, app.outbox, app.reminders_sent, app.notifications"
 )
 
 

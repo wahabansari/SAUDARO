@@ -9,7 +9,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Request, Response
 from itsdangerous import BadSignature, URLSafeTimedSerializer
-from sqlalchemy import func, insert, select, text, update
+from sqlalchemy import and_, func, insert, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from saudaro_api import audit, media
@@ -18,6 +18,7 @@ from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, Svc
 from saudaro_api.errors import AppError
 from saudaro_api.models import Company
+from saudaro_api.models_chat import Message
 from saudaro_api.models_m2 import (
     CertificationType,
     Product,
@@ -517,3 +518,55 @@ async def resolve_report(
         metadata={"report_id": row.id, "action": body.action},
     )  # fmt: skip
     return {"status": body.action}
+
+
+@router.get("/threads/{thread_id}/messages")
+async def reported_thread(
+    thread_id: str,
+    request: Request,
+    staff: StaffOnly,
+    session: DbSession,
+    reason: Annotated[str, Query(min_length=5, max_length=200)],
+) -> dict[str, Any]:
+    """Staff read a thread only while a report is open on it (or on one of its messages); every read is audit logged."""
+    tid = _uuid(thread_id)
+    open_report = (
+        await session.execute(
+            select(Report.id)
+            .where(Report.status == "open")
+            .where(
+                or_(
+                    and_(Report.target_type == "thread", Report.target_id == tid),
+                    and_(
+                        Report.target_type == "message",
+                        Report.target_id.in_(select(Message.ref).where(Message.thread_id == tid)),
+                    ),
+                )
+            )
+            .limit(1)
+        )
+    ).first()
+    if open_report is None:
+        raise _not_found()
+    rows = (
+        (await session.execute(select(Message).where(Message.thread_id == tid).order_by(Message.id).limit(500)))
+        .scalars()
+        .all()
+    )
+    await write_audit(
+        session, request, "staff.thread_read", actor=staff.user_id, metadata={"thread_id": tid, "reason": reason[:200]}
+    )
+    return {
+        "items": [
+            {
+                "id": m.id,
+                "ref": m.ref,
+                "type": m.type,
+                "body": m.original_body or m.body,
+                "masked": m.masked,
+                "sender_company_id": m.sender_company_id,
+                "created_at": m.created_at,
+            }
+            for m in rows
+        ]
+    }

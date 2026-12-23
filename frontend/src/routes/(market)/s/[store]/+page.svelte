@@ -21,7 +21,8 @@
 	import Stars from '$lib/ui/market/Stars.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import { countryName, initials, percent } from '$lib/market/format';
-	import { gate, nextRelease, toasts } from '$lib/market/state.svelte';
+	import { chatAboutProduct } from '$lib/chat/open';
+	import { gate, toasts } from '$lib/market/state.svelte';
 	import type { ProductCardData } from '$lib/market/types';
 
 	let { data } = $props();
@@ -86,7 +87,13 @@
 			toasts.push(url);
 		}
 	}
-	const ask = (what: string, reason: string) => (data.signedIn ? nextRelease.show(what) : gate.show(reason));
+	function ask(what: string, reason: string) {
+		if (!data.signedIn) return gate.show(reason);
+		if (what !== 'Chat') return void goto('/rfqs/new');
+		const first = items[0];
+		if (first) void chatAboutProduct(first.id);
+		else toasts.push('This store has no products to chat about yet. Send it an RFQ instead.');
+	}
 	const tiles = $derived(
 		[
 			[Timer, 't-a', 'Response rate', percent(stats.response_rate), stats.avg_reply_hours ? `Replies within ${Math.round(Number(stats.avg_reply_hours))} h` : 'Last 12 months'],

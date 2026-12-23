@@ -14,6 +14,7 @@ from saudaro_api.email import ConsoleMailer, Mailer, ResendMailer
 from saudaro_api.errors import install_error_handlers
 from saudaro_api.logging import configure_logging
 from saudaro_api.middleware import BodyLimitMiddleware, RequestContextMiddleware
+from saudaro_api.realtime import Hub, asyncpg_dsn
 from saudaro_api.routers import (
     auth,
     board,
@@ -24,11 +25,16 @@ from saudaro_api.routers import (
     health,
     invitations,
     me,
+    notifications,
+    offers,
     rfq,
+    samples,
     staff,
     store_admin,
     store_media,
     stores_public,
+    stream,
+    threads,
     verification,
 )
 from saudaro_api.security import BreachChecker, FieldCrypto, HibpBreachChecker, NoBreachChecker
@@ -85,9 +91,14 @@ def create_app(
                 settings, client, auth_provider=auth_provider, mailer=mailer, breaches=breaches, storage=storage
             )
             app.state.services = services
+            hub = Hub()
+            app.state.hub = hub
+            realtime_url = settings.realtime_database_url or settings.database_url
+            hub.start(asyncpg_dsn(realtime_url.get_secret_value()))
             try:
                 yield
             finally:
+                await hub.stop()
                 await services.db.close()
 
     # The interactive docs are off in production so the API shape is not advertised.
@@ -131,6 +142,11 @@ def create_app(
         browse.router,
         board.router,  # before rfq: /v1/rfqs/for-me must not be read as an RFQ id
         rfq.router,
+        threads.router,
+        offers.router,
+        samples.router,
+        notifications.router,
+        stream.router,
         engage.router,
         stores_public.router,
         store_admin.router,

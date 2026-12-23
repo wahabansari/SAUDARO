@@ -151,7 +151,7 @@
 			<h1 style="font-size:32px;font-weight:600">{title}</h1>
 			<p class="muted" style="margin-top:4px">{#if total !== null}Showing 1 to {items.length} of {total.toLocaleString('en-US')} listing{total === 1 ? '' : 's'}{:else}Showing 1 to {items.length}, more available{/if}</p>
 		</div>
-		<a class="btn btn-o" href="/rfq/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={18} weight="duotone" aria-hidden="true" />Can’t find it? Post an RFQ</a>
+		<a class="btn btn-o" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={18} weight="duotone" aria-hidden="true" />Can’t find it? Post an RFQ</a>
 	</div>
 
 	<div class="layout">
@@ -181,7 +181,7 @@
 					{#if chips.length}<div class="row g8 wrapf" style="justify-content:center">{#each chips as c (c.key)}<span class="tag lg chip">{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" /></button></span>{/each}</div>{/if}
 					<div class="row g12" style="justify-content:center">
 						{#if !noFilters}<button class="btn btn-p" type="button" onclick={clear}>Clear all filters</button>{/if}
-						<a class="btn btn-o" href="/rfq/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}>Post an RFQ</a>
+						<a class="btn btn-o" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}>Post an RFQ</a>
 					</div>
 				</div>
 			{:else}

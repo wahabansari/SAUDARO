@@ -1,18 +1,25 @@
 <script lang="ts">
 	import '$lib/styles/market.css';
+	import '$lib/styles/rfq.css';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/ui/market/Header.svelte';
 	import Footer from '$lib/ui/market/Footer.svelte';
 	import Overlays from '$lib/ui/market/Overlays.svelte';
 	import { currency, saved } from '$lib/market/state.svelte';
+	import { live } from '$lib/chat/live.svelte';
 
 	let { data, children } = $props();
 	$effect.pre(() => {
 		currency.code = data.currency;
 		currency.rates = data.rates;
 	});
-	onMount(() => void saved.load(data.signedIn));
+	onMount(() => {
+		void saved.load(data.signedIn);
+		if (!data.signedIn) return;
+		live.start();
+		return () => live.stop();
+	});
 	// Route changes cross-fade where the browser supports view transitions.
 	onNavigate((nav) => {
 		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from saudaro_api.models import Company
+from saudaro_api.models_chat import Thread
 from saudaro_api.models_m2 import CertificationType, StoreCertificate, StoreProfile, StoreStats
 from saudaro_api.models_m3 import Quotation, Rfq
 from saudaro_api.schemas_m3 import QuoteOut, StoreMini
@@ -63,9 +64,19 @@ async def store_certificates(session: AsyncSession, company_id: str) -> list[str
     return sorted(set(rows.scalars()))
 
 
+async def thread_id_of(session: AsyncSession, rfq_id: str, seller_company_id: str) -> str | None:
+    """The negotiation thread this quotation opened (one per RFQ and store)."""
+    return (
+        await session.execute(
+            select(Thread.id).where(Thread.rfq_id == rfq_id, Thread.seller_company_id == seller_company_id)
+        )
+    ).scalar_one_or_none()
+
+
 async def quote_out(
     session: AsyncSession, q: Quotation, *, with_store: bool = False, thread_id: str | None = None
 ) -> QuoteOut:
+    thread_id = thread_id or await thread_id_of(session, q.rfq_id, q.seller_company_id)
     return QuoteOut(
         id=q.id,
         rfq_id=q.rfq_id,

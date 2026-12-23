@@ -363,3 +363,19 @@ def test_reports_are_resolved_by_staff(m: Market, seller: dict[str, Any]) -> Non
     )
     assert done.json()["status"] == "dismissed"
     assert m.client.get("/v1/staff/reports", headers=m.h(staff)).json()["items"] == []
+
+
+def test_a_company_can_withdraw_and_then_apply_again(m: Market, seller: dict[str, Any]) -> None:
+    app_id = start(m, seller)
+    done = m.client.post(f"{BASE}/applications/{app_id}/withdraw", headers=m.h(seller))
+    assert done.status_code == 200
+    assert m.client.get(BASE, headers=m.h(seller)).json()["application"]["status"] == "withdrawn"
+    assert m.client.post(f"{BASE}/applications/{app_id}/withdraw", headers=m.h(seller)).status_code == 409
+    assert m.client.post(f"{BASE}/applications/{uuid_text()}/withdraw", headers=m.h(seller)).status_code == 404
+    assert m.client.post(f"{BASE}/applications", json={"target_level": 2}, headers=m.h(seller)).status_code == 201
+
+
+def uuid_text() -> str:
+    import uuid
+
+    return str(uuid.uuid4())

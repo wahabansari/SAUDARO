@@ -10,7 +10,8 @@
 	import Heart from './Heart.svelte';
 	import Money from './Money.svelte';
 	import { countryName, leadTime, qty } from '$lib/market/format';
-	import { compare, gate, nextRelease } from '$lib/market/state.svelte';
+	import { goto } from '$app/navigation';
+	import { compare, gate } from '$lib/market/state.svelte';
 	import type { ProductCardData } from '$lib/market/types';
 
 	let { p, signedIn = false, selectable = false }: { p: ProductCardData; signedIn?: boolean; selectable?: boolean } = $props();
@@ -21,7 +22,7 @@
 		e.preventDefault();
 		e.stopPropagation();
 		if (!signedIn) gate.show('to request a quotation');
-		else nextRelease.show('Requesting a quotation');
+		else void goto('/rfqs/new');
 	}
 </script>
 

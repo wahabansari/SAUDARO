@@ -30,6 +30,9 @@ MODULE2_TABLES = {
 MODULE3_TABLES = {
     "rfqs", "rfq_attachments", "rfq_invites", "rfq_matches", "rfq_questions", "rfq_events", "quotations",
     "quotation_versions", "rfq_counters",
+    "threads", "thread_members", "messages", "thread_attachments", "thread_events", "blocks", "offers", "deals",
+    "idempotency_keys", "outbox", "sample_requests", "sample_delivery", "notifications", "email_outbox",
+    "reminders_sent",
 }  # fmt: skip
 TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES
 NEW_COMPANY = "INSERT INTO app.companies (legal_name, kind, country) VALUES (:n, 'both', 'PK') RETURNING id"

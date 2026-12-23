@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Request
-from sqlalchemy import delete, func, insert, select, text
+from sqlalchemy import delete, func, insert, or_, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from saudaro_api import audit, ratelimit
@@ -13,6 +13,8 @@ from saudaro_api.access import DetailViewer, ListViewer, throttle_subject
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, SignedIn, Svc
 from saudaro_api.errors import AppError
+from saudaro_api.models import CompanyMember
+from saudaro_api.models_chat import Message, Thread
 from saudaro_api.models_m2 import (
     CompareItem,
     CompareSet,
@@ -227,12 +229,27 @@ async def clear_compare(user: SignedIn, session: DbSession) -> None:
 
 
 # ------------------------------------------------------------------ reports
+async def _own_thread_target(session: DbSession, user_id: str, kind: str, target: str) -> Any:
+    """A thread or message can be reported only by a member of one of its two companies."""
+    mine = select(CompanyMember.company_id).where(CompanyMember.user_id == user_id, CompanyMember.status == "active")
+    member_of = or_(Thread.buyer_company_id.in_(mine), Thread.seller_company_id.in_(mine))
+    if kind == "thread":
+        return (await session.execute(select(Thread.id).where(Thread.id == target, member_of))).first()
+    return (
+        await session.execute(
+            select(Message.id).join(Thread, Thread.id == Message.thread_id).where(Message.ref == target, member_of)
+        )
+    ).first()
+
+
 @router.post("/reports", status_code=201)
 async def report(body: ReportIn, request: Request, user: SignedIn, svc: Svc, session: DbSession) -> dict[str, str]:
     await throttle_subject(svc, ratelimit.REPORTS_PER_USER, user.id)
     target = _uuid_or_404(body.target_id)
     table = {"product": PublicProduct.c.id, "store": PublicStore.c.company_id}
-    if body.target_type == "review":
+    if body.target_type in ("thread", "message"):
+        known = await _own_thread_target(session, user.id, body.target_type, target)
+    elif body.target_type == "review":
         known = (
             await session.execute(select(Review.id).where(Review.id == target, Review.status == "visible"))
         ).first()

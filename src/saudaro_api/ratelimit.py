@@ -49,6 +49,10 @@ QUOTE_SEND_NEW = Limit("quote_send_new", 10, 86400)
 RFQ_QUESTION = Limit("rfq_question", 10, 86400)
 MATCH_PREVIEW = Limit("match_preview", 30, 3600)
 FILE_UPLOADS = Limit("file_uploads", 30, 3600)
+MESSAGE_SEND = Limit("message_send", 60, 60)
+THREAD_CREATE = Limit("thread_create", 30, 86400)
+TYPING = Limit("typing", 1, 3)
+SAMPLE_REQUEST = Limit("sample_request", 10, 86400)
 
 
 def rate_limited(retry_after: int) -> AppError:

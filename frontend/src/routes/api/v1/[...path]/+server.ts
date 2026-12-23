@@ -3,7 +3,7 @@ import { env } from '$env/dynamic/private';
 import { readTokens, refreshSession, secondsLeft } from '$lib/server/session';
 
 /** Only these backend paths are reachable from the browser. */
-const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean }> = [
+const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?: boolean }> = [
 	{ methods: ['GET', 'PATCH'], pattern: /^me$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^me\/notification-preferences$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^company$/ },
@@ -13,7 +13,7 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean }> = [
 	{ methods: ['GET', 'POST'], pattern: /^company\/invitations$/ },
 	{ methods: ['DELETE'], pattern: /^company\/invitations\/[0-9a-f-]{36}$/ },
 	{ methods: ['GET'], pattern: /^fx-rates$/, open: true },
-	{ methods: ['POST'], pattern: /^auth\/(change-password|logout)$/ },
+	{ methods: ['POST'], pattern: /^auth\/change-password$/ },
 	// Module 2. "open" routes answer guests too: they are sent without a token when nobody is signed in.
 	{ methods: ['GET'], pattern: /^(products|stores|categories|home|verification\/levels)$/, open: true },
 	{ methods: ['GET'], pattern: /^(products|stores)\/[a-z0-9-]+(\/[a-z0-9-]+)?(\/(products|reviews|passport|tiers))?$/, open: true },
@@ -22,9 +22,66 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean }> = [
 	{ methods: ['GET'], pattern: /^me\/saved\/(stores|products)$/ },
 	{ methods: ['PUT', 'DELETE'], pattern: /^me\/saved\/(stores\/[a-z0-9-]+|products\/[0-9a-f-]{36})$/ },
 	{ methods: ['GET', 'PUT', 'DELETE'], pattern: /^me\/compare$/ },
-	{ methods: ['POST'], pattern: /^reports$/ }
+	{ methods: ['POST'], pattern: /^reports$/ },
+	// Module 3: RFQs and quotations. The public board and private links answer guests too.
+	{ methods: ['GET'], pattern: /^board$/, open: true },
+	{ methods: ['GET'], pattern: /^board\/RFQ-\d{4}-\d{5}$/, open: true },
+	{ methods: ['GET'], pattern: /^board\/RFQ-\d{4}-\d{5}\/attachments\/[0-9a-f-]{36}\/link$/, open: true },
+	{ methods: ['GET'], pattern: /^rfqs\/link\/[A-Za-z0-9_-]{16,100}$/, open: true },
+	{ methods: ['GET', 'POST'], pattern: /^rfqs$/ },
+	{ methods: ['GET'], pattern: /^rfqs\/for-me$/ },
+	{ methods: ['POST'], pattern: /^rfqs\/match-preview$/ },
+	{ methods: ['GET', 'PATCH'], pattern: /^rfqs\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^rfqs\/[0-9a-f-]{36}\/(publish|rotate-link|extend|close|cancel|invites|questions|quotes)$/ },
+	{ methods: ['GET'], pattern: /^rfqs\/[0-9a-f-]{36}\/(quotes|compare|questions|my-questions)$/ },
+	{ methods: ['POST'], pattern: /^rfqs\/[0-9a-f-]{36}\/questions\/[0-9a-f-]{36}\/answer$/ },
+	{ methods: ['POST'], pattern: /^rfqs\/[0-9a-f-]{36}\/attachments$/, upload: true },
+	{ methods: ['DELETE'], pattern: /^rfqs\/[0-9a-f-]{36}\/attachments\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET'], pattern: /^rfqs\/[0-9a-f-]{36}\/attachments\/[0-9a-f-]{36}\/link$/ },
+	{ methods: ['PATCH'], pattern: /^quotes\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^quotes\/[0-9a-f-]{36}\/withdraw$/ },
+	{ methods: ['POST'], pattern: /^quotes\/[0-9a-f-]{36}\/file$/, upload: true },
+	{ methods: ['POST'], pattern: /^rfqs\/[0-9a-f-]{36}\/request-details$/ },
+	// Module 3: chats, offers, deals, samples, notifications.
+	{ methods: ['GET', 'POST'], pattern: /^threads$/ },
+	{ methods: ['GET'], pattern: /^threads\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET', 'POST'], pattern: /^threads\/[0-9a-f-]{36}\/(messages|offers)$/ },
+	{ methods: ['DELETE'], pattern: /^threads\/[0-9a-f-]{36}\/messages\/\d{1,18}$/ },
+	{ methods: ['POST'], pattern: /^threads\/[0-9a-f-]{36}\/(read|typing)$/ },
+	{ methods: ['PUT', 'DELETE'], pattern: /^threads\/[0-9a-f-]{36}\/mute$/ },
+	{ methods: ['POST'], pattern: /^threads\/[0-9a-f-]{36}\/files$/, upload: true },
+	{ methods: ['GET'], pattern: /^threads\/[0-9a-f-]{36}\/files\/[0-9a-f-]{36}\/link$/ },
+	{ methods: ['PUT', 'DELETE'], pattern: /^companies\/[0-9a-f-]{36}\/block$/ },
+	{ methods: ['POST'], pattern: /^offers\/[0-9a-f-]{36}\/(accept|withdraw)$/ },
+	{ methods: ['GET'], pattern: /^(deals\/[0-9a-f-]{36}|negotiations)$/ },
+	{ methods: ['GET', 'POST'], pattern: /^samples$/ },
+	{ methods: ['GET'], pattern: /^samples\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^samples\/[0-9a-f-]{36}\/(accept|decline|ship|delivered|cancel)$/ },
+	{ methods: ['GET'], pattern: /^(notifications|me\/unread)$/ },
+	{ methods: ['POST'], pattern: /^notifications\/read$/ },
+	{ methods: ['POST'], pattern: /^me\/avatar$/, upload: true },
+	// Seller area: store, products, certificates, verification.
+	{ methods: ['GET', 'POST', 'PATCH'], pattern: /^store$/ },
+	{ methods: ['POST'], pattern: /^store\/(publish|unpublish)$/ },
+	{ methods: ['POST'], pattern: /^store\/(logo|cover)$/, upload: true },
+	{ methods: ['GET'], pattern: /^store\/stats$/ },
+	{ methods: ['GET', 'POST'], pattern: /^store\/products$/ },
+	{ methods: ['GET', 'PATCH', 'DELETE'], pattern: /^store\/products\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^store\/products\/[0-9a-f-]{36}\/(publish|unpublish)$/ },
+	{ methods: ['PUT'], pattern: /^store\/products\/[0-9a-f-]{36}\/(specs|tiers|images\/order)$/ },
+	{ methods: ['POST'], pattern: /^store\/products\/[0-9a-f-]{36}\/(images|documents)$/, upload: true },
+	{ methods: ['DELETE'], pattern: /^store\/products\/[0-9a-f-]{36}\/(images|documents)\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET'], pattern: /^store\/certificates$/ },
+	{ methods: ['POST'], pattern: /^store\/certificates$/, upload: true },
+	{ methods: ['DELETE'], pattern: /^store\/certificates\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET'], pattern: /^store\/verification$/ },
+	{ methods: ['POST'], pattern: /^store\/verification\/applications$/ },
+	{ methods: ['POST'], pattern: /^store\/verification\/applications\/[0-9a-f-]{36}\/(submit|withdraw)$/ },
+	{ methods: ['POST'], pattern: /^store\/verification\/applications\/[0-9a-f-]{36}\/documents$/, upload: true },
+	{ methods: ['DELETE'], pattern: /^store\/verification\/applications\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}$/ }
 ];
 const MAX_BODY = 1_000_000;
+const MAX_UPLOAD = 21_000_000;
 const TIMEOUT_MS = 15_000;
 
 function fail(status: number, code: string, message: string, requestId: string) {
@@ -45,14 +102,26 @@ const handler: RequestHandler = async (event) => {
 		if (request.headers.get('origin') !== event.url.origin) {
 			return fail(403, 'FORBIDDEN', 'This request is not allowed.', locals.requestId);
 		}
-		if (!(request.headers.get('content-type') ?? '').startsWith('application/json')) {
+		const wanted = rule.upload ? 'multipart/form-data' : 'application/json';
+		const sent = request.headers.get('content-type') ?? '';
+		// DELETE and body-less POSTs carry no content type, which is fine.
+		const hasBody = Number(request.headers.get('content-length') ?? '0') > 0;
+		if (hasBody && !sent.startsWith(wanted)) {
 			return fail(403, 'FORBIDDEN', 'This request is not allowed.', locals.requestId);
 		}
 	}
-	const body = method === 'GET' ? undefined : await request.text();
-	if (body && new TextEncoder().encode(body).length > MAX_BODY) {
-		return fail(413, 'PAYLOAD_TOO_LARGE', 'That request is too large.', locals.requestId);
+	let body: string | ArrayBuffer | undefined;
+	if (method !== 'GET') {
+		body = rule.upload ? await request.arrayBuffer() : await request.text();
+		const size = typeof body === 'string' ? new TextEncoder().encode(body).length : body.byteLength;
+		if (size > (rule.upload ? MAX_UPLOAD : MAX_BODY)) {
+			return fail(413, 'PAYLOAD_TOO_LARGE', 'That request is too large.', locals.requestId);
+		}
+		if (size === 0) body = undefined;
 	}
+	const idem = request.headers.get('idempotency-key');
+	const idemKey = idem && /^[0-9a-f-]{36}$/i.test(idem) ? idem : null;
+	const bodyType = rule.upload ? (request.headers.get('content-type') ?? '') : 'application/json';
 
 	let { access, refresh } = readTokens(cookies);
 	let ip: string | null = null;
@@ -75,9 +144,10 @@ const handler: RequestHandler = async (event) => {
 			signal: AbortSignal.timeout(TIMEOUT_MS),
 			headers: {
 				accept: 'application/json',
-				...(body ? { 'content-type': 'application/json' } : {}),
+				...(body ? { 'content-type': bodyType } : {}),
 				...(token ? { authorization: `Bearer ${token}` } : {}),
 				'x-request-id': locals.requestId,
+				...(idemKey ? { 'idempotency-key': idemKey } : {}),
 				...(ip ? { 'x-forwarded-for': ip } : {})
 			}
 		});

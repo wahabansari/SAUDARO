@@ -304,3 +304,21 @@ async def submit(application_id: str, request: Request, member: OwnerOrAdmin, se
         metadata={"application_id": application.id, "target_level": application.target_level},
     )  # fmt: skip
     return await _view(session, member.company_id)
+
+
+@router.post("/applications/{application_id}/withdraw", response_model=VerificationOut)
+async def withdraw(application_id: str, request: Request, member: OwnerOrAdmin, session: DbSession) -> VerificationOut:
+    """The company takes an application back before a decision. Papers stay on file for 180 days, then the cleanup job removes them."""
+    application = await _own_application(session, member.company_id, application_id)
+    if application.status not in ("draft", "submitted", "needs_changes"):
+        raise AppError("CONFLICT", "This application can no longer be withdrawn.", 409)
+    await session.execute(
+        update(VerificationApplication)
+        .where(VerificationApplication.id == application.id)
+        .values(status="withdrawn", updated_at=func.now())
+    )
+    await write_audit(
+        session, request, audit.VERIFICATION_WITHDRAWN, actor=member.user_id, company_id=member.company_id,
+        metadata={"application_id": application.id},
+    )  # fmt: skip
+    return await _view(session, member.company_id)

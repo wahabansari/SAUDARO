@@ -8,7 +8,7 @@
 	import VerifiedBadge from '$lib/ui/market/VerifiedBadge.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import { countryName, initials, percent } from '$lib/market/format';
-	import { compare, gate, nextRelease } from '$lib/market/state.svelte';
+	import { compare, gate } from '$lib/market/state.svelte';
 	import type { StoreDetail } from '$lib/market/types';
 
 	let { data } = $props();
@@ -48,7 +48,7 @@
 		['Export markets', (s: StoreDetail) => (s.export_markets.length ? String(s.export_markets.length) : NA)],
 		['Products listed', (s: StoreDetail) => String(s.product_count)]
 	] as Array<[string, (s: StoreDetail) => string]>);
-	const ask = () => (data.signedIn ? nextRelease.show('Chat') : gate.show('to message a seller'));
+	const ask = () => (data.signedIn ? void goto('/rfqs/new') : gate.show('to message a seller'));
 </script>
 
 <Meta title="Compare suppliers" description="Compare suppliers side by side: verification, certificates, response and delivery record." noindex />
