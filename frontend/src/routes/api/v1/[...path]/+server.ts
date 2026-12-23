@@ -3,7 +3,7 @@ import { env } from '$env/dynamic/private';
 import { readTokens, refreshSession, secondsLeft } from '$lib/server/session';
 
 /** Only these backend paths are reachable from the browser. */
-const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?: boolean }> = [
+const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?: boolean; long?: boolean }> = [
 	{ methods: ['GET', 'PATCH'], pattern: /^me$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^me\/notification-preferences$/ },
 	{ methods: ['GET', 'PUT'], pattern: /^company$/ },
@@ -60,6 +60,34 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?
 	{ methods: ['GET'], pattern: /^(notifications|me\/unread)$/ },
 	{ methods: ['POST'], pattern: /^notifications\/read$/ },
 	{ methods: ['POST'], pattern: /^me\/avatar$/, upload: true },
+	// Module 4: orders, payments, documents, disputes, reviews.
+	{ methods: ['GET'], pattern: /^orders$/ },
+	{ methods: ['GET'], pattern: /^orders\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET'], pattern: /^orders\/[0-9a-f-]{36}\/(activity|payments|refunds|documents|review)$/ },
+	{ methods: ['GET'], pattern: /^orders\/[0-9a-f-]{36}\/documents\.zip$/, long: true },
+	{ methods: ['GET'], pattern: /^me\/tasks$/ },
+	{ methods: ['POST'], pattern: /^uploads$/, upload: true },
+	{ methods: ['PATCH'], pattern: /^orders\/[0-9a-f-]{36}\/production$/ },
+	{ methods: ['PUT'], pattern: /^orders\/[0-9a-f-]{36}\/(shipment|review)$/ },
+	{ methods: ['POST'], pattern: /^orders\/[0-9a-f-]{36}\/(inspection|shipping-instructions|ship|delivered|goods-received|cancel|disputes|review\/publish)$/ },
+	{ methods: ['POST'], pattern: /^orders\/[0-9a-f-]{36}\/payment-instructions(\/(ack|reveal))?$/ },
+	{ methods: ['POST'], pattern: /^orders\/[0-9a-f-]{36}\/documents\/[a-z_]{3,40}\/files$/ },
+	{ methods: ['GET', 'PUT'], pattern: /^payment-settings$/ },
+	{ methods: ['POST'], pattern: /^me\/reauth$/ },
+	{ methods: ['POST'], pattern: /^payment-steps\/[0-9a-f-]{36}\/(proofs|lc-paid)$/ },
+	{ methods: ['DELETE'], pattern: /^payment-proofs\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^payment-proofs\/[0-9a-f-]{36}\/decision$/ },
+	{ methods: ['GET'], pattern: /^(payment-proofs|order-document-files)\/[0-9a-f-]{36}\/link$/ },
+	{ methods: ['POST'], pattern: /^refunds\/[0-9a-f-]{36}\/(sent|confirm|dispute)$/ },
+	{ methods: ['POST'], pattern: /^order-documents\/[0-9a-f-]{36}\/accept$/ },
+	{ methods: ['POST'], pattern: /^order-document-issues\/[0-9a-f-]{36}\/acknowledge$/ },
+	{ methods: ['GET'], pattern: /^disputes$/ },
+	{ methods: ['GET', 'PATCH'], pattern: /^disputes\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^disputes\/[0-9a-f-]{36}\/(send|evidence|reply|request-review|proposal\/decision|agree|withdraw)$/ },
+	{ methods: ['DELETE'], pattern: /^disputes\/[0-9a-f-]{36}\/evidence\/[0-9a-f-]{36}$/ },
+	{ methods: ['GET'], pattern: /^disputes\/[0-9a-f-]{36}\/evidence\/[0-9a-f-]{36}\/link$/ },
+	{ methods: ['PATCH'], pattern: /^reviews\/[0-9a-f-]{36}$/ },
+	{ methods: ['POST'], pattern: /^reviews\/[0-9a-f-]{36}\/(reply|report)$/ },
 	// Seller area: store, products, certificates, verification.
 	{ methods: ['GET', 'POST', 'PATCH'], pattern: /^store$/ },
 	{ methods: ['POST'], pattern: /^store\/(publish|unpublish)$/ },
@@ -83,6 +111,7 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?
 const MAX_BODY = 1_000_000;
 const MAX_UPLOAD = 21_000_000;
 const TIMEOUT_MS = 15_000;
+const LONG_TIMEOUT_MS = 300_000; // a ZIP streams for as long as the download takes
 
 function fail(status: number, code: string, message: string, requestId: string) {
 	return new Response(JSON.stringify({ error: { code, message, request_id: requestId } }), {
@@ -141,7 +170,7 @@ const handler: RequestHandler = async (event) => {
 			method,
 			body,
 			redirect: 'error',
-			signal: AbortSignal.timeout(TIMEOUT_MS),
+			signal: AbortSignal.timeout(rule.long ? LONG_TIMEOUT_MS : TIMEOUT_MS),
 			headers: {
 				accept: 'application/json',
 				...(body ? { 'content-type': bodyType } : {}),
@@ -168,6 +197,8 @@ const handler: RequestHandler = async (event) => {
 	const headers = new Headers({ 'cache-control': 'no-store' });
 	const type = upstream.headers.get('content-type');
 	if (type) headers.set('content-type', type);
+	const disposition = upstream.headers.get('content-disposition');
+	if (disposition) headers.set('content-disposition', disposition);
 	return new Response(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers });
 };
 

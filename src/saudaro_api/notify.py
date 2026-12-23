@@ -85,11 +85,11 @@ def _order(d: dict[str, Any]) -> str:
 
 
 def _pay(d: dict[str, Any]) -> str:
-    return _order(d) + "?tab=payments"
+    return _order(d) + "/payments" if d.get("order_id") else "/orders"
 
 
 def _dispute(d: dict[str, Any]) -> str:
-    return _order(d) + "?tab=dispute"
+    return f"/disputes/{d['dispute_id']}" if d.get("dispute_id") else "/disputes"
 
 
 def _num(d: dict[str, Any]) -> str:

@@ -71,7 +71,8 @@
 			</div>
 			<a href="/board" class:on={path.startsWith('/board')}>RFQ board</a>
 			{#if signedIn}<a href="/rfqs" class:on={path.startsWith('/rfqs') || path.startsWith('/seller')}>My RFQs{#if live.unread.rfqs_awaiting}<span class="dot-n" aria-label="{live.unread.rfqs_awaiting} RFQs with quotations to review">{live.unread.rfqs_awaiting}</span>{/if}</a>
-			<a href="/negotiations" class:on={path.startsWith('/negotiations') || path.startsWith('/samples')}>Negotiations</a>{/if}
+			<a href="/negotiations" class:on={path.startsWith('/negotiations') || path.startsWith('/samples')}>Negotiations</a>
+			<a href="/orders" class:on={path.startsWith('/orders') || path.startsWith('/disputes')}>Orders</a>{/if}
 			<a href="/stores" class:on={path.startsWith('/stores') || path.startsWith('/s/')}>Stores</a>
 			<a href="/trust/verification" class:on={path.startsWith('/trust')}>Verification</a>
 			<a href="/compare" class:on={path.startsWith('/compare')}>Compare</a>

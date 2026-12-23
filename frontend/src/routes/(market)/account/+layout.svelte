@@ -5,9 +5,10 @@
 	import Button from '$lib/ui/Button.svelte';
 
 	let { data, children } = $props();
-	const tabs = [
-		['profile', 'Profile'], ['company', 'Company'], ['notifications', 'Notifications'], ['security', 'Security'], ['team', 'Team']
-	];
+	const tabs = $derived([
+		['profile', 'Profile'], ['company', 'Company'], ['notifications', 'Notifications'], ['security', 'Security'], ['team', 'Team'],
+		...(data.me.company && data.me.company.kind !== 'importer' && ['owner', 'admin'].includes(data.me.role ?? '') ? [['payments', 'Payments']] : [])
+	]);
 	const here = $derived(page.url.pathname.split('/')[2] ?? 'profile');
 	let strip: HTMLElement | undefined = $state();
 	$effect(() => {

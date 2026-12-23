@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '$lib/styles/market.css';
 	import '$lib/styles/rfq.css';
+	import '$lib/styles/orders.css';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import Header from '$lib/ui/market/Header.svelte';

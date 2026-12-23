@@ -5,7 +5,7 @@ import type { UnreadT } from './types';
 
 export type LiveEvent = { name: string; data: Record<string, unknown> };
 type Handler = (e: LiveEvent) => void;
-const EVENTS = ['message.new', 'thread.read', 'offer.updated', 'sample.updated', 'presence', 'typing', 'notification.new'];
+const EVENTS = ['message.new', 'thread.read', 'offer.updated', 'sample.updated', 'presence', 'typing', 'notification.new', 'order.updated', 'payment.updated', 'document.updated', 'dispute.updated'];
 const BACKOFF = [1000, 2000, 5000, 10_000, 30_000];
 
 class Live {
@@ -87,7 +87,7 @@ class Live {
 					/* an empty event still counts */
 				}
 				this.emit({ name, data });
-				if (name === 'message.new' || name === 'offer.updated' || name === 'notification.new' || name === 'thread.read') this.soon();
+				if (name === 'message.new' || name === 'offer.updated' || name === 'notification.new' || name === 'thread.read' || name === 'order.updated' || name === 'dispute.updated') this.soon();
 			});
 		}
 		// The server ends a stream before the sign-in would expire. Open a fresh one right away.

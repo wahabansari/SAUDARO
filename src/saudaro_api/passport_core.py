@@ -69,6 +69,7 @@ def view(row: OrderReview | None, order: Order, side: str, ok: bool, reason: str
             "communication": row.communication, "shipping_time": row.shipping_time,
             "would_order_again": row.would_order_again, "title": row.title, "body": row.body,
             "photos": list(row.photos), "show_name": row.show_name, "published_at": row.published_at,
+            "public_id": row.public_review_id,
         }  # fmt: skip
         out["can_edit"] = (
             row.status == "published" and row.published_at is not None
