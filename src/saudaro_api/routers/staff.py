@@ -12,7 +12,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from sqlalchemy import and_, func, insert, or_, select, text, update
 from sqlalchemy.exc import IntegrityError
 
-from saudaro_api import audit, media, passport_core
+from saudaro_api import audit, growth_core, media, passport_core
 from saudaro_api.access import StaffOnly
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, Svc
@@ -294,6 +294,8 @@ async def _finalise(
         session, request, audit.VERIFICATION_LEVEL_CHANGED, actor=staff.user_id, company_id=company.id,
         metadata={"from": previous, "to": app_row.target_level},
     )  # fmt: skip
+    if app_row.target_level >= 2:
+        await growth_core.on_verified(session, svc, company.id)
     return {"status": "approved", "level": app_row.target_level, "verified_until": until}
 
 
@@ -416,6 +418,7 @@ async def suspend_store(
     await session.execute(
         update(StoreProfile).where(StoreProfile.company_id == row.company_id).values(status="suspended")
     )
+    await growth_core.on_suspended(session, row.company_id)
     await write_audit(
         session,
         request,

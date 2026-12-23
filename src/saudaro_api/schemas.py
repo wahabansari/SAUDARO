@@ -47,6 +47,11 @@ class SignupIn(Strict):
     city: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] | None = None
     website: Website | None = None
     registration_no: NumberText | None = None
+    # A referral code from an invitation link. An unknown code is ignored; it never blocks sign-up.
+    ref: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=4, max_length=16, pattern=r"^[A-Za-z0-9]+$")]
+        | None
+    ) = None
 
     @field_validator("accepted_terms")
     @classmethod

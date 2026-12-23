@@ -307,6 +307,9 @@ async def cleanup_orphan_files(database: Database, storage: Storage, now: dateti
         known |= set((await session.execute(select(ThreadAttachment.file_path))).scalars())
         known |= {p for p in (await session.execute(select(Quotation.file_path))).scalars() if p}
         known |= await _order_jobs().order_file_keys(session)
+        from saudaro_api.jobs import m5_jobs
+
+        known |= await m5_jobs.m5_file_keys(session)
     stale = [
         o.path
         for o in await storage.list_objects(DEAL_BUCKET)
@@ -369,6 +372,12 @@ def _order_jobs() -> Any:
     return order_jobs
 
 
+def _m5_jobs() -> Any:
+    from saudaro_api.jobs import m5_jobs
+
+    return m5_jobs
+
+
 def _mailer(settings: Settings, client: httpx.AsyncClient) -> Mailer:
     if settings.email_provider == "resend" and settings.email_api_key:
         return ResendMailer(client, settings.email_api_key.get_secret_value(), settings.email_from)
@@ -397,12 +406,15 @@ async def main(name: str, settings: Settings | None = None) -> None:
                 case "cleanup_orphan_files":
                     result = await cleanup_orphan_files(database, SupabaseStorage(client, settings))
                 case "outbox_dispatch":
-                    from saudaro_api.jobs import order_jobs
+                    from saudaro_api.jobs import m5_jobs, order_jobs
 
                     order_jobs.install_handlers(settings)
+                    m5_jobs.install_handlers(settings, _mailer(settings, client))
                     result = await outbox_dispatch(database)
                 case name if name in _order_jobs().JOBS:
                     result = await _order_jobs().JOBS[name](database)
+                case name if name in _m5_jobs().JOBS:
+                    result = await _m5_jobs().JOBS[name](database)
                 case _:
                     raise SystemExit(f"unknown job: {name}")
             log.info("chat_job_done", job=name, changed=result)

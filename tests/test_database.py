@@ -40,7 +40,33 @@ MODULE4_TABLES = {
     "order_documents", "order_document_files", "order_document_issues", "disputes", "dispute_evidence",
     "dispute_events", "dispute_proposals", "order_reviews", "review_replies", "user_reauth",
 }  # fmt: skip
-TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES
+MODULE5_TABLES = {
+    "brand_assets",
+    "company_invoice_settings",
+    "email_suppressions",
+    "history_claims",
+    "history_files",
+    "import_jobs",
+    "import_rows",
+    "invoice_events",
+    "invoice_items",
+    "invoice_recipients",
+    "invoice_reminders",
+    "invoice_sequences",
+    "invoices",
+    "plan_events",
+    "plan_grants",
+    "plan_requests",
+    "plans",
+    "referral_codes",
+    "referral_invitations",
+    "referral_rewards",
+    "store_share_settings",
+    "store_visit_daily",
+    "usage_counters",
+    "visit_seen",
+}
+TABLES = TABLES | MODULE2_TABLES | MODULE3_TABLES | MODULE4_TABLES | MODULE5_TABLES
 NEW_COMPANY = "INSERT INTO app.companies (legal_name, kind, country) VALUES (:n, 'both', 'PK') RETURNING id"
 
 

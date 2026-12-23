@@ -40,7 +40,7 @@ ALL_TABLES = (
     "app.audit_log, app.rate_limits, app.fx_rates, app.categories, app.reports, app.saved_stores, "
     "app.saved_products, app.compare_sets, app.expiry_reminders, app.store_daily_stats, "
     "app.email_outbox, app.idempotency_keys, app.outbox, app.reminders_sent, app.notifications, "
-    "app.number_counters, app.user_reauth"
+    "app.number_counters, app.user_reauth, app.visit_seen, app.email_suppressions"
 )
 
 

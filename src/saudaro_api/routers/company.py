@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import func, insert, select, update
 
-from saudaro_api import audit, ratelimit
+from saudaro_api import audit, entitlements, ratelimit
 from saudaro_api.accounts import hit_or_refuse, write_audit
 from saudaro_api.deps import AnyMember, DbSession, OwnerOnly, OwnerOrAdmin, Svc
 from saudaro_api.email import invitation_email, send_quietly
@@ -276,6 +276,7 @@ async def invite(
     ).first()
     if already:
         raise AppError("CONFLICT", "This person is already on your team.", 409)
+    await entitlements.check_seats(session, member.company_id)
     await session.execute(
         update(Invitation)
         .where(

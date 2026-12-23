@@ -8,6 +8,17 @@ from tests.apihelpers import PASSWORD, Api
 UNKNOWN = "00000000-0000-0000-0000-000000000000"
 
 
+@pytest.fixture(autouse=True)
+def _roomy_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are about invitations, not plans: the starter plan's single seat would stop them.
+    The seat limit itself is tested in test_m5_growth.py."""
+
+    async def no_limit(*_args: Any, **_kwargs: Any) -> None:
+        return None
+
+    monkeypatch.setattr("saudaro_api.entitlements.check_seats", no_limit)
+
+
 def _invite(api: Api, owner: dict[str, Any], email: str, role: str = "sales") -> Response:
     response: Response = api.client.post(
         "/v1/company/invitations", json={"email": email, "role": role}, headers=Api.bearer(owner)

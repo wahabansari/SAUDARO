@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import insert, update
 
-from saudaro_api import audit, ratelimit
+from saudaro_api import audit, growth_core, ratelimit
 from saudaro_api.accounts import (
     check_new_password,
     email_fingerprint,
@@ -98,6 +98,11 @@ async def signup(body: SignupIn, request: Request, svc: Svc, session: DbSession)
                 )
             )
         await session.execute(insert(CompanyMember).values(company_id=company_id, user_id=user_id, role="owner"))
+        try:
+            async with session.begin_nested():
+                await growth_core.attach_referral(session, svc, company_id, body.email, body.ref)
+        except Exception:  # a referral problem must never undo a sign-up
+            log.warning("referral_not_attached")
         await write_audit(session, request, audit.SIGNUP, actor=user_id, company_id=company_id)
         await session.commit()
     except Exception:

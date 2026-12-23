@@ -558,6 +558,11 @@ async def _apply_paid(session: AsyncSession, order: Order, step: PaymentStep, me
         )
     await session.flush()
     await evaluate_unlocks(session, order)
+    steps = await steps_of(session, order.id)
+    if steps and all(s.status in ("confirmed", "cancelled") for s in steps):
+        from saudaro_api import invoice_flow
+
+        await invoice_flow.order_paid(session, order.id)
 
 
 async def _after_gate(session: AsyncSession, order: Order, member: Member) -> None:

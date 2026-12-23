@@ -69,7 +69,17 @@ class Api:
         return {"Authorization": f"Bearer {session['access_token']}"}
 
     def member(self, owner_session: dict[str, Any], email: str, role: str) -> dict[str, Any]:
-        """Invite `email` into the owner's company and accept; returns that person's session."""
+        """Invite `email` into the owner's company and accept; returns that person's session.
+        The starter plan holds one seat, so the company is first given the business plan (the seat limit has its own tests)."""
+        from tests.m2 import sql
+
+        company = self.client.get("/v1/company", headers=self.bearer(owner_session)).json()["id"]
+        sql(
+            "INSERT INTO app.plan_grants (company_id, plan_code, source, starts_at, ends_at, note) "
+            "SELECT $1::uuid, 'business', 'staff', now() - interval '1 day', now() + interval '1 year', 'test' "
+            "WHERE NOT EXISTS (SELECT 1 FROM app.plan_grants WHERE company_id = $1::uuid)",
+            company,
+        )
         sent = self.client.post(
             "/v1/company/invitations", json={"email": email, "role": role}, headers=self.bearer(owner_session)
         )

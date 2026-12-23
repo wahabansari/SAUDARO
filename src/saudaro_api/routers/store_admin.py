@@ -11,7 +11,7 @@ from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from saudaro_api import audit, media, ratelimit
+from saudaro_api import audit, entitlements, media, ratelimit
 from saudaro_api.access import StoreAdmin, StoreAny, StoreEditor, throttle_subject
 from saudaro_api.accounts import write_audit
 from saudaro_api.deps import DbSession, Svc
@@ -645,6 +645,7 @@ async def publish_product(
     if missing:
         raise AppError("PRODUCT_NOT_READY", "Finish the product first.", 422, extra={"missing": missing})
     if product.status != "published":
+        await entitlements.check_listings(session, member.company_id)
         await _record_history(session, product, {"status": "published"}, member.user_id)
         await session.execute(
             update(Product)

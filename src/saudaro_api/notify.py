@@ -160,8 +160,46 @@ KINDS.update(
         "review.reply": Kind("orders", False, lambda d: f"{_num(d)}: the store replied to your review", _order),
     }
 )
+
+
+def _invoice(d: dict[str, Any]) -> str:
+    return f"/invoices/{d['invoice_id']}" if d.get("invoice_id") else "/invoices"
+
+
+def _inv(d: dict[str, Any]) -> str:
+    return str(d.get("invoice_number") or "an invoice")
+
+
+# Module 5: invoices, plans, referral. Titles carry numbers and names only.
+KINDS.update(
+    {
+        "invoice.sent": Kind("invoices", True, lambda d: f"{_who(d)} sent you invoice {_inv(d)}", _invoice),
+        "invoice.resent": Kind("invoices", False, lambda d: f"{_who(d)} sent invoice {_inv(d)} again", _invoice),
+        "invoice.viewed": Kind("invoices", False, lambda d: f"{_who(d)} opened invoice {_inv(d)}", _invoice),
+        "invoice.accepted": Kind("invoices", True, lambda d: f"{_who(d)} accepted proforma {_inv(d)}", _invoice),
+        "invoice.paid": Kind("invoices", True, lambda d: f"Invoice {_inv(d)} is paid", _invoice),
+        "invoice.overdue": Kind("invoices", True, lambda d: f"Invoice {_inv(d)} is overdue", _invoice),
+        "invoice.expired": Kind("invoices", False, lambda d: f"Proforma {_inv(d)} expired", _invoice),
+        "invoice.reminder": Kind("invoices", True, lambda d: f"Invoice {_inv(d)} is due soon", _invoice),
+        "invoice.void": Kind("invoices", True, lambda d: f"Invoice {_inv(d)} was cancelled", _invoice),
+        "plan.activated": Kind("plans", True, lambda d: "Your plan was updated", lambda d: "/account/plan"),
+        "plan.expiring": Kind("plans", True, lambda d: "Your plan ends soon", lambda d: "/account/plan"),
+        "plan.ended": Kind("plans", True, lambda d: "Your plan ended", lambda d: "/account/plan"),
+        "plan.request_update": Kind("plans", True, lambda d: "Update on your plan request", lambda d: "/account/plan"),
+        "referral.joined": Kind("referral", False, lambda d: "A company you invited signed up", lambda d: "/referral"),
+        "referral.verified": Kind(
+            "referral", True, lambda d: "A company you invited is verified", lambda d: "/referral"
+        ),
+        "referral.reward": Kind("referral", True, lambda d: "You earned a referral reward", lambda d: "/referral"),
+        "claim.update": Kind(
+            "referral", True, lambda d: "Update on your past-trade claim", lambda d: "/account/history"
+        ),
+    }
+)
+
 DATA_KEYS = {
     "rfq_id", "thread_id", "offer_id", "quotation_id", "sample_id", "deal_id", "order_id", "dispute_id", "number", "step",
+    "invoice_id", "invoice_number",
 }  # fmt: skip
 PREF_KEYS = tuple(dict.fromkeys(k.pref_key for k in KINDS.values()))
 # Email for these waits for the unread check (10 minutes) instead of going out at once.

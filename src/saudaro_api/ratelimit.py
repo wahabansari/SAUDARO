@@ -61,6 +61,15 @@ PAYMENT_DECISIONS = Limit("payment_decisions", 60, 3600)  # per company: confirm
 DISPUTE_SEND = Limit("dispute_send", 5, 86400)  # per company
 REAUTH_TRIES = Limit("reauth", 5, 900, lock_on_reach=True)  # per user: 5 wrong passwords lock 15 minutes
 ZIP_DOWNLOAD = Limit("zip_download", 5, 3600)  # per user
+# Module 5
+INVOICE_SEND = Limit("invoice_send", 20, 3600)  # per company
+INVOICE_CALCULATE = Limit("invoice_calc", 60, 60)  # per user
+INVOICE_DRAFTS = Limit("invoice_drafts", 120, 60)  # per user
+EXPORTS = Limit("exports", 5, 3600)  # per company
+IMPORT_JOBS = Limit("import_jobs", 5, 3600)  # per company
+INVITE_EMAILS = Limit("invite_emails", 20, 86400)  # per company
+VISIT_BEACON = Limit("visit_beacon", 120, 60)  # per store
+VERIFY_LOOKUP = Limit("verify_lookup", 60, 60)  # per guest address
 
 
 def rate_limited(retry_after: int) -> AppError:

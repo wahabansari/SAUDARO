@@ -68,6 +68,7 @@ class Company(_AppTable):
     # Written only by app.set_company_level(); the API role has no UPDATE right on these two columns.
     verification_level: Mapped[int] = mapped_column(Integer, server_default="0")
     verified_until: Mapped[date | None] = mapped_column(Date)
+    referred_by_code: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
 

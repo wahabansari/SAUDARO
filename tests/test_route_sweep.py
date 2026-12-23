@@ -9,6 +9,17 @@ from tests.apihelpers import PASSWORD, Api
 
 UUID = "11111111-1111-1111-1111-111111111111"
 
+
+@pytest.fixture(autouse=True)
+def _roomy_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Some probes invite a second person; the starter plan's one seat is tested in test_m5_growth.py."""
+
+    async def no_limit(*_args: Any, **_kwargs: Any) -> None:
+        return None
+
+    monkeypatch.setattr("saudaro_api.entitlements.check_seats", no_limit)
+
+
 PUBLIC = {
     ("POST", "/v1/auth/signup"),
     ("POST", "/v1/auth/verify-email"),
@@ -257,7 +268,87 @@ STAFF = STAFF | {
     ("GET", "/v1/staff/outbox/dead"),
     ("POST", "/v1/staff/outbox/{outbox_id}/retry"),
 }
-SIGNED_IN = RFQ | CHAT | ORDERS | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+
+# Module 5: invoices, plans, imports, referral, sharing, exports. Public pages need no sign-in; the rest are members
+# of a company (the server checks roles and plan features inside), and the staff ones are staff only.
+PUBLIC_M5 = {
+    ("GET", "/v1/public/email-optout/{token}"),
+    ("POST", "/v1/public/email-optout/{token}"),
+    ("GET", "/v1/public/history-claims/confirm/{token}"),
+    ("POST", "/v1/public/history-claims/confirm/{token}"),
+    ("GET", "/v1/public/invoice-verify/{token}"),
+    ("GET", "/v1/public/plans"),
+    ("GET", "/v1/public/referral/{code}"),
+    ("GET", "/v1/public/stores/{slug}/share-card"),
+    ("POST", "/v1/public/stores/{slug}/view"),
+}
+INVOICING = {
+    ("DELETE", "/v1/brand-assets/{kind}"),
+    ("PUT", "/v1/brand-assets/{kind}"),
+    ("GET", "/v1/exports/invoices.csv"),
+    ("GET", "/v1/exports/orders.csv"),
+    ("GET", "/v1/history-claims"),
+    ("POST", "/v1/history-claims"),
+    ("DELETE", "/v1/history-claims/{claim_id}"),
+    ("GET", "/v1/history-claims/{claim_id}"),
+    ("POST", "/v1/history-claims/{claim_id}/files"),
+    ("GET", "/v1/invoice-settings"),
+    ("PUT", "/v1/invoice-settings"),
+    ("GET", "/v1/invoices"),
+    ("POST", "/v1/invoices"),
+    ("POST", "/v1/invoices/calculate"),
+    ("GET", "/v1/invoices/eligible-orders"),
+    ("GET", "/v1/invoices/received"),
+    ("GET", "/v1/invoices/summary"),
+    ("DELETE", "/v1/invoices/{invoice_id}"),
+    ("GET", "/v1/invoices/{invoice_id}"),
+    ("PATCH", "/v1/invoices/{invoice_id}"),
+    ("POST", "/v1/invoices/{invoice_id}/accept"),
+    ("POST", "/v1/invoices/{invoice_id}/credit-note"),
+    ("POST", "/v1/invoices/{invoice_id}/duplicate"),
+    ("GET", "/v1/invoices/{invoice_id}/events"),
+    ("POST", "/v1/invoices/{invoice_id}/mark-paid"),
+    ("POST", "/v1/invoices/{invoice_id}/pdf-link"),
+    ("GET", "/v1/invoices/{invoice_id}/preview.pdf"),
+    ("POST", "/v1/invoices/{invoice_id}/resend"),
+    ("POST", "/v1/invoices/{invoice_id}/send"),
+    ("POST", "/v1/invoices/{invoice_id}/void"),
+    ("GET", "/v1/me/plan"),
+    ("POST", "/v1/plan-requests"),
+    ("DELETE", "/v1/plan-requests/{request_id}"),
+    ("GET", "/v1/product-imports"),
+    ("POST", "/v1/product-imports"),
+    ("GET", "/v1/product-imports/template.csv"),
+    ("GET", "/v1/product-imports/template.xlsx"),
+    ("DELETE", "/v1/product-imports/{job_id}"),
+    ("GET", "/v1/product-imports/{job_id}"),
+    ("GET", "/v1/product-imports/{job_id}/errors.csv"),
+    ("POST", "/v1/product-imports/{job_id}/publish"),
+    ("GET", "/v1/product-imports/{job_id}/rows"),
+    ("PATCH", "/v1/product-imports/{job_id}/rows/{row_no}"),
+    ("POST", "/v1/product-imports/{job_id}/rows/{row_no}/skip"),
+    ("GET", "/v1/referral"),
+    ("GET", "/v1/referral/invitations"),
+    ("POST", "/v1/referral/invitations"),
+    ("DELETE", "/v1/referral/invitations/{invitation_id}"),
+    ("POST", "/v1/referral/invitations/{invitation_id}/resend"),
+    ("GET", "/v1/referral/share-text"),
+    ("GET", "/v1/staff/history-claims"),
+    ("PATCH", "/v1/staff/history-claims/{claim_id}"),
+    ("POST", "/v1/staff/plan-grants"),
+    ("DELETE", "/v1/staff/plan-grants/{grant_id}"),
+    ("GET", "/v1/staff/plan-requests"),
+    ("PATCH", "/v1/staff/plan-requests/{request_id}"),
+    ("GET", "/v1/stores/me/share"),
+    ("PUT", "/v1/stores/me/share"),
+    ("GET", "/v1/stores/me/share/qr.png"),
+    ("GET", "/v1/stores/me/share/qr.svg"),
+    ("GET", "/v1/stores/me/share/stats"),
+}
+PUBLIC = PUBLIC | PUBLIC_M5
+SIGNED_IN = (
+    INVOICING | RFQ | CHAT | ORDERS | ANY_MEMBER | OWNER_OR_ADMIN | OWNER_ONLY | ENGAGE | STORE | VERIFICATION | STAFF
+)
 
 
 def _all_routes(api: Api) -> set[tuple[str, str]]:

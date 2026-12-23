@@ -1,5 +1,6 @@
 """Settings come only from environment variables; the app refuses to start if a required one is missing."""
 
+import hashlib
 from functools import lru_cache
 from typing import Literal, Self
 
@@ -23,6 +24,9 @@ class Settings(BaseSettings):
     database_url: SecretStr
     # Versioned AES-256 keys for tax/registration numbers: "1:<base64 of 32 bytes>,2:<...>". Newest version encrypts.
     field_enc_keys: SecretStr
+    # Secret for hashes that must be comparable but never reversible (invited e-mail addresses, daily visit hashes).
+    # Unset = derived from the field encryption keys, so a missing variable never means "no secret".
+    hash_key: SecretStr | None = None
     # Where emails go: "console" logs them (development and tests), "resend" calls the Resend API.
     email_provider: Literal["console", "resend"] = "console"
     email_api_key: SecretStr | None = None
@@ -47,6 +51,11 @@ class Settings(BaseSettings):
         if self.environment == "production" and (self.email_provider != "resend" or self.email_api_key is None):
             raise ValueError("production needs EMAIL_PROVIDER=resend and EMAIL_API_KEY")
         return self
+
+    @property
+    def hash_secret(self) -> bytes:
+        raw = (self.hash_key or self.field_enc_keys).get_secret_value()
+        return hashlib.sha256(f"saudaro-hash-key:{raw}".encode()).digest()
 
     @property
     def is_production(self) -> bool:

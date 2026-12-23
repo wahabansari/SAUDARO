@@ -11,7 +11,7 @@ from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from saudaro_api import media, ratelimit
+from saudaro_api import entitlements, media, ratelimit
 from saudaro_api.access import DetailViewer, ListViewer, throttle_subject
 from saudaro_api.chat_core import load_thread, refuse_if_blocked
 from saudaro_api.deps import DbSession, Member, Svc, require_role
@@ -444,6 +444,7 @@ async def send_quote(
         raise AppError("QUOTE_EXISTS", "Your store already quoted. Revise that quotation instead.", 409)
     await refuse_if_blocked(session, member.company_id, rfq.buyer_company_id)
     await _check_quote(rfq, body.price, body.currency, body.qty_available, body.valid_until, body.confirm)
+    await entitlements.consume(session, member.company_id, "quotes")  # the plan's monthly quotations
     product_id = None
     if body.product_slug:
         product_id = (

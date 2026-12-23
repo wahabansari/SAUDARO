@@ -99,6 +99,8 @@ class Product(_AppTable):
     origin_country: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    import_job_id: Mapped[str | None] = mapped_column(UUID)
+    paused_by_plan: Mapped[bool] = mapped_column(Boolean, server_default="false")
     view_count: Mapped[int] = mapped_column(Integer, server_default="0")
     created_at: Mapped[datetime] = _ts()
     updated_at: Mapped[datetime] = _ts()

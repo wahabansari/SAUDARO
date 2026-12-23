@@ -8,6 +8,11 @@ COPY src ./src
 RUN uv sync --frozen --no-dev
 
 FROM python:3.12-slim
+# WeasyPrint draws invoice PDFs with Pango; the fonts cover Latin, Arabic, Devanagari and Urdu (Noto).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b fontconfig \
+       fonts-noto-core fonts-noto-ui-core \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=build --chown=app:app /app /app

@@ -394,9 +394,16 @@ async def complete(session: AsyncSession, order: Order, by: str, user_id: str | 
     await ob.tell(session, order, None, "order.completed")
     await ob.touch(session, order)
     await ob.emit(session, order)
+    from saudaro_api import growth_core
+
+    for company_id in (order.buyer_company_id, order.seller_company_id):
+        await growth_core.on_first_deal(session, company_id)
     from saudaro_api import passport_core
 
     await passport_core.on_order_closed(session, order)
+    from saudaro_api import invoice_flow
+
+    await invoice_flow.order_cancelled(session, order.id)
 
 
 async def goods_received(session: AsyncSession, order: Order, member: Member) -> None:

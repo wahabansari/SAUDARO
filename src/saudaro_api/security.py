@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import hmac
 import os
 from typing import Protocol
 
@@ -92,3 +93,8 @@ def last4(value: str) -> str:
 
 def mask(last_four: str | None) -> str | None:
     return None if not last_four else "••••" + last_four
+
+
+def keyed_hash(secret: bytes, *parts: str) -> str:
+    """HMAC-SHA256 of the parts: the same input gives the same answer, but nobody can work back from it."""
+    return hmac.new(secret, "\x1f".join(parts).encode(), hashlib.sha256).hexdigest()

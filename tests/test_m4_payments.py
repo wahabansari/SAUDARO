@@ -160,9 +160,7 @@ def test_only_store_owners_and_admins_decide(world: World) -> None:  # noqa: F81
     proof = o.pay(o.steps()[0]).json()
     sales = world.m.api.member(world.a, "sales2@example.com", "sales")
     assert (
-        o.post(
-            f"/v1/payment-proofs/{proof['id']}/decision", sales, {"decision": "received"}, idem=True
-        ).status_code
+        o.post(f"/v1/payment-proofs/{proof['id']}/decision", sales, {"decision": "received"}, idem=True).status_code
         == 403
     )
     assert o.post(
