@@ -239,7 +239,7 @@ async def save_settings(
     details: BankDetails | None,
 ) -> PaymentSettings:
     row = await settings_of(session, member.company_id, create=True)
-    assert row is not None  # noqa: S101 - create=True
+    assert row is not None  # noqa: S101  # nosec B101 - create=True
     await ensure_reauth(session, member.user_id, row)
     row.methods = methods
     row.usual_terms = usual_terms

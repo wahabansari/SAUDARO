@@ -614,15 +614,24 @@ Nothing else is needed: no payment SDK, no PDF library (invoices are Module 5), 
 ```python
 from decimal import Decimal, ROUND_HALF_UP
 
+
 def build_plan(total: Decimal, currency: str, steps: list[tuple[int, str, str]]):
-    exp = Decimal(1).scaleb(-decimals(currency))          # 0.01, or 1 for JPY
+    exp = Decimal(1).scaleb(-decimals(currency))  # 0.01, or 1 for JPY
     plan, used = [], Decimal(0)
     for i, (percent, trigger, label) in enumerate(steps):
         last = i == len(steps) - 1
         amount = total - used if last else (total * percent / 100).quantize(exp, ROUND_HALF_UP)
         used += amount
-        plan.append({'position': i + 1, 'percent': percent, 'trigger': trigger,
-                     'label': label, 'amount': amount, 'currency': currency})
+        plan.append(
+            {
+                "position": i + 1,
+                "percent": percent,
+                "trigger": trigger,
+                "label": label,
+                "amount": amount,
+                "currency": currency,
+            }
+        )
     assert used == total and sum(s[0] for s in steps) == 100
     return plan
 ```
@@ -632,30 +641,32 @@ def build_plan(total: Decimal, currency: str, steps: list[tuple[int, str, str]])
 ```python
 async def decide_proof(db, user, proof_id, decision, received_amount, note, key):
     async with db.begin():
-        proof = await repo.lock_proof(db, proof_id)               # SELECT ... FOR UPDATE
+        proof = await repo.lock_proof(db, proof_id)  # SELECT ... FOR UPDATE
         step = await repo.lock_step(db, proof.milestone_id)
         order = await repo.get_order(db, step.order_id)
-        require_company(user, order.seller_company_id, roles={'owner', 'admin'})
-        if step.status == 'on_hold':      raise Conflict('STEP_ON_HOLD')
-        if proof.status != 'pending':     raise Conflict('ORDER_BAD_STATE')
+        require_company(user, order.seller_company_id, roles={"owner", "admin"})
+        if step.status == "on_hold":
+            raise Conflict("STEP_ON_HOLD")
+        if proof.status != "pending":
+            raise Conflict("ORDER_BAD_STATE")
 
-        if decision == 'received':
+        if decision == "received":
             paid = step.amount - step.confirmed_amount
-        elif decision == 'different_amount':
-            paid = quantize(received_amount, step.currency)       # must be above 0
-        else:                                                      # not_received
+        elif decision == "different_amount":
+            paid = quantize(received_amount, step.currency)  # must be above 0
+        else:  # not_received
             require_note(note)
-            await repo.set_proof(db, proof, 'not_received', note)
-            await repo.set_step(db, step, 'due')
-            return await events.emit(db, 'payment.updated', order)
+            await repo.set_proof(db, proof, "not_received", note)
+            await repo.set_step(db, step, "due")
+            return await events.emit(db, "payment.updated", order)
 
         total_paid = step.confirmed_amount + paid
-        status = 'confirmed' if total_paid >= step.amount else 'partial'
+        status = "confirmed" if total_paid >= step.amount else "partial"
         await repo.set_proof(db, proof, decision, note, received=paid)
         await repo.set_step(db, step, status, confirmed_amount=total_paid, by=user.id)
-        await orders.on_payment_confirmed(db, order, step)         # opens next step, gate milestone, tasks
-        await audit.write(db, user, 'payment.confirmed', order.id, {'step': step.id, 'amount': str(paid)})
-        await events.emit(db, 'payment.updated', order)
+        await orders.on_payment_confirmed(db, order, step)  # opens next step, gate milestone, tasks
+        await audit.write(db, user, "payment.confirmed", order.id, {"step": step.id, "amount": str(paid)})
+        await events.emit(db, "payment.updated", order)
 ```
 
 The route wraps this in the idempotency helper, so a repeat call with the same key returns the first answer and never confirms twice. Every other state change in the module follows the same shape: lock the row, check the person and the state, write the change, write the audit line, emit the event, all in one transaction.

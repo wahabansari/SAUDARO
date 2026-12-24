@@ -13,7 +13,14 @@ down_revision = "0009"
 branch_labels = None
 depends_on = None
 
-NEW_TABLES = ["mfa_factors", "mfa_recovery_codes", "security_events", "mfa_attempts", "company_settings", "auth_sessions"]
+NEW_TABLES = [
+    "mfa_factors",
+    "mfa_recovery_codes",
+    "security_events",
+    "mfa_attempts",
+    "company_settings",
+    "auth_sessions",
+]
 TS = "timestamptz NOT NULL DEFAULT now()"
 
 STATEMENTS = [

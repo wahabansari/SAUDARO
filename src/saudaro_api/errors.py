@@ -54,8 +54,8 @@ _FIELD_HINTS = {
     "website": "Enter a full address starting with http:// or https://.",
     "registration_no": "Enter 2 to 64 characters.",
     "tax_no": "Enter 2 to 64 characters.",
-    "token": "This link is not valid.",
-    "token_hash": "This link is not valid.",
+    "token": "This link is not valid.",  # nosec B105 - user-facing message, not a secret
+    "token_hash": "This link is not valid.",  # nosec B105 - user-facing message, not a secret
     "language": "Use a language code like en or en-GB.",
 }
 

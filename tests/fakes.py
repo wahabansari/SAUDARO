@@ -6,6 +6,7 @@ import os
 import time
 import uuid
 from dataclasses import dataclass, field
+from typing import Any
 
 from saudaro_api import totp
 from saudaro_api.auth.provider import (
@@ -53,7 +54,7 @@ class FakeAuth:
     down: bool = False
     login_calls: int = 0
     factors: dict[str, FakeFactor] = field(default_factory=dict)  # by factor id
-    token_info: dict[str, dict] = field(default_factory=dict)  # access token base -> its claims
+    token_info: dict[str, dict[str, Any]] = field(default_factory=dict)  # access token base -> its claims
 
     def _issue(self, user: FakeUser, *, session_id: str | None = None, method: str = "password") -> AuthSession:
         n = next(_counter)
@@ -71,7 +72,7 @@ class FakeAuth:
         }
         return AuthSession(access, refresh, 900, user.id, user.email, self.token_info[access]["session_id"])
 
-    def claims_of(self, access_token: str) -> dict:
+    def claims_of(self, access_token: str) -> dict[str, Any]:
         return self.token_info.get(access_token.split(".")[0], {})
 
     def _by_id(self, user_id: str) -> FakeUser:

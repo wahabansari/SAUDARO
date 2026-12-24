@@ -562,13 +562,16 @@ All are free and open source. Pin exact versions in `requirements.lock` and let 
 ```python
 from weasyprint import HTML, default_url_fetcher
 
+
 def make_fetcher(assets: dict[str, tuple[bytes, str]]):
     def fetch(url, *a, **kw):
-        if url in assets:                         # only names we passed in, like asset:logo
+        if url in assets:  # only names we passed in, like asset:logo
             data, mime = assets[url]
             return {"string": data, "mime_type": mime}
-        raise ValueError("blocked")               # no network, no files
+        raise ValueError("blocked")  # no network, no files
+
     return fetch
+
 
 pdf = HTML(string=html, base_url=None, url_fetcher=make_fetcher(assets)).write_pdf()
 ```
