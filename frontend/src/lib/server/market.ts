@@ -5,6 +5,7 @@ import { readTokens } from './session';
 
 /** The API could not be reached or failed on its side: show the "try again later" page (503) instead of a crash (500). */
 export function unavailable(e: unknown): void {
+	if (e instanceof ApiError && e.status === 429) error(429, 'Too many requests');
 	if (e instanceof ApiError && (e.status >= 500 || e.code === 'UNAVAILABLE')) error(503, 'Service unavailable');
 }
 

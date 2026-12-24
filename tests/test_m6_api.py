@@ -101,7 +101,7 @@ def test_a_digit_query_searches_code_prefixes_and_a_group_filter_narrows(api: Ap
 
 
 def test_unknown_code_and_bad_query_have_clear_errors(api: Api) -> None:
-    missing = api.client.get(f"{PUB}/hs/999999")
+    missing = api.client.get(f"{PUB}/hs/000000")
     assert missing.status_code == 404 and missing.json()["error"]["code"] == "HS_NOT_FOUND"
     short = api.client.get(f"{PUB}/hs/search", params={"q": "a"})
     assert short.status_code == 422 and short.json()["error"]["code"] == "SEARCH_QUERY_INVALID"
@@ -196,7 +196,7 @@ def test_calculator_golden_example_over_http(api: Api) -> None:
 
 
 def test_calculator_needs_rates_and_refuses_bad_input(api: Api) -> None:
-    unknown = api.client.post(f"{PUB}/tools/landed-cost/calculate", json=calc_body(hs_code="999999"))
+    unknown = api.client.post(f"{PUB}/tools/landed-cost/calculate", json=calc_body(hs_code="000000"))
     assert unknown.status_code == 404 and unknown.json()["error"]["code"] == "HS_NOT_FOUND"
     no_rate = api.client.post(f"{PUB}/tools/landed-cost/calculate", json=calc_body(destination_country="ZZ"))
     assert no_rate.status_code == 422 and no_rate.json()["error"]["code"] == "RATES_REQUIRED"

@@ -3,6 +3,7 @@ import { readTokens, refreshSession, secondsLeft, clearSession } from '$lib/serv
 
 const HEADERS: Record<string, string> = {
 	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'DENY',
 	'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 	'cross-origin-opener-policy': 'same-origin',
 	'strict-transport-security': 'max-age=31536000; includeSubDomains',
