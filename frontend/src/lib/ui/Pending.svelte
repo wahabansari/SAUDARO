@@ -15,9 +15,6 @@
 
 <div class="pend" class:slow aria-busy="true">
 	<div class="under"><Skeleton {kind} {count} /></div>
-	{#if slow}
-		<div class="over"><StateMessage {icon} title="Still loading {what}" text="This is taking longer than usual. It will appear here as soon as it is ready." /></div>
-	{/if}
 </div>
 
 <style>

@@ -68,8 +68,10 @@
 <Meta title="Request a sample" description="Ask the store for a sample of this product." noindex />
 
 <div class="rq-page"><div class="wrap" style="max-width:720px">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/p/{p.store.slug}/{p.slug}">{p.title}</a><span aria-hidden="true">›</span><b>Request a sample</b></nav>
 	<div class="rq-head"><div><h1>Request a sample</h1><p>{p.title} from {p.store.name}. Your delivery details are sent only to this store, and only after it accepts.</p></div></div>
+	</div>
 	{#if !p.trade.samples_available}<Alert variant="warning">This store has not said it offers samples of this product. You can still try, but it may decline.</Alert>{/if}
 	<form class="col" style="gap:18px" onsubmit={(e) => { e.preventDefault(); void submit(); }} novalidate>
 		{#if banner}<Alert variant="error">{banner}</Alert>{/if}

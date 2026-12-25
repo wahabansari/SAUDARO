@@ -54,7 +54,9 @@ export const actions: Actions = {
 					phone: orNull(a.phone),
 					city: orNull(b.city),
 					website: orNull(withScheme(b.website)),
-					registration_no: orNull(b.registration)
+					registration_no: orNull(b.registration),
+					// Only set when the person ticked "I want to keep this password" after the warning.
+					allow_weak_password: form.get('weakOk') === 'on'
 				},
 				ip: getClientAddress(),
 				requestId: locals.requestId
@@ -64,6 +66,22 @@ export const actions: Actions = {
 		}
 		// Same answer whether or not the email already has an account.
 		return { done: true, email: a.email };
+	},
+
+	/** Asked on the first step: has this password leaked? If the check cannot run, the answer is "not known" and sign-up goes on. */
+	check: async ({ request, getClientAddress, locals }) => {
+		const password = text(await request.formData(), 'password');
+		if (password.length < 12 || password.length > 128) return { breached: false };
+		try {
+			const out = await callApi<{ breached: boolean }>('/v1/auth/password-check', {
+				body: { password },
+				ip: getClientAddress(),
+				requestId: locals.requestId
+			});
+			return { breached: out.breached === true };
+		} catch {
+			return { breached: false };
+		}
 	},
 
 	resend: async ({ request, getClientAddress, locals }) => {

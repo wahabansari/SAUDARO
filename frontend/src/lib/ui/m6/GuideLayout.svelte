@@ -46,6 +46,7 @@
 </script>
 
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[['Guides', '/help#guides']]} {current} />
 	<h1>{title}</h1>
 	<p class="lead">{lead}</p>
@@ -53,6 +54,7 @@
 		{#if reviewed}<span>Last reviewed {reviewed}</span>{/if}
 		<span>A simplified guide, not legal or customs advice</span>
 	</p>
+	</div>
 
 	<div class="m6-guide">
 		<aside>

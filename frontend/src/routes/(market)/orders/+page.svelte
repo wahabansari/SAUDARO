@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ListSkeleton from '$lib/ui/ListSkeleton.svelte';
+	import { navigating } from '$app/state';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -10,6 +12,7 @@
 	import Package from 'phosphor-svelte/lib/Package';
 
 	let { data } = $props();
+	const loading = $derived(Boolean(navigating.to?.url.pathname === '/orders'));
 	const counts = $derived(data.page.counts);
 	const TABS: Array<[string, string, number | undefined]> = $derived([
 		['all', 'All', counts.all], ['action', 'Needs my action', undefined], ['active', 'In progress', counts.active],
@@ -35,10 +38,12 @@
 <Meta title="Orders" description="Your orders, payments and documents." noindex />
 
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>Orders</b></nav>
 	<div class="od-head">
 		<div><h1>Orders</h1><p>Agreed deals, from payment to delivery. Saudaro records each step. Funds move through your bank.</p></div>
 		<a class="btn btn-o" href="/disputes">Problem reports</a>
+	</div>
 	</div>
 	<div class="od-tabs" role="navigation" aria-label="Order filters">
 		{#each TABS as [key, label, n] (key)}<a href={href(key)} class:on={data.tab === key} aria-current={data.tab === key ? 'page' : undefined}>{label}{#if n !== undefined}<span class="n">{n}</span>{/if}</a>{/each}
@@ -49,7 +54,9 @@
 		{/each}
 	</div>
 
-	{#if !data.page.items.length}
+	{#if loading}
+		<ListSkeleton kind="rows" count={5} />
+	{:else if !data.page.items.length}
 		<div class="card rq-empty">
 			<Package size={36} weight="duotone" aria-hidden="true" />
 			<h2>{data.tab === 'all' && !data.role ? 'No orders yet' : 'Nothing here'}</h2>

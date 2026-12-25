@@ -152,7 +152,7 @@
 						{#if p.price.negotiable}<span class="tag b"><Handshake size={13} weight="duotone" aria-hidden="true" />Negotiable</span>{/if}
 					</div>
 				</Art>
-				{#if images.length}<button type="button" class="zoom ibtn" aria-label="Zoom photo" onclick={() => (zoom = true)}><MagnifyingGlassPlus size={18} aria-hidden="true" /></button>{/if}
+				{#if images.length}<button type="button" class="zoom ibtn" aria-label="Zoom photo" onclick={() => (zoom = true)}><MagnifyingGlassPlus size={18} aria-hidden="true" weight="duotone" /></button>{/if}
 			</div>
 		</div>
 
@@ -175,7 +175,7 @@
 				{#if p.tiers.length}
 					<div class="tiers" aria-label="Price tiers">
 						{#each p.tiers as t (t.min_qty)}
-							<div class="tier" class:on={tier === t}><div class="muted xs">{qty(t.min_qty)}{t.max_qty ? ` – ${qty(t.max_qty)}` : '+'} {unit ?? ''}</div><div class="b6"><Money price={{ currency: p.price.currency, min: t.unit_price, max: t.unit_price, on_request: false }} /></div><div class="muted xs">per {unit ?? 'unit'}</div></div>
+							<button type="button" class="tier" class:on={tier === t} aria-pressed={tier === t} onclick={() => (quantity = String(t.min_qty))}><div class="muted xs">{qty(t.min_qty)}{t.max_qty ? ` – ${qty(t.max_qty)}` : '+'} {unit ?? ''}</div><div class="b6"><Money price={{ currency: p.price.currency, min: t.unit_price, max: t.unit_price, on_request: false }} /></div><div class="muted xs">per {unit ?? 'unit'}</div></button>
 						{/each}
 						{#if p.tiers_locked}
 							<button type="button" class="tier lock" onclick={() => gate.show('to see all prices')}><LockKey size={16} weight="duotone" aria-hidden="true" /><span class="sm b6">Sign in to see all prices</span></button>
@@ -244,7 +244,7 @@
 						<span class="t-b ic"><FileText size={22} weight="duotone" aria-hidden="true" /></span>
 						<span class="grow"><b>{kindLabel(d.kind)}</b><div class="muted sm">{d.valid_to ? (expired(d) ? 'Expired ' : 'Valid to ') + month(d.valid_to) : 'No expiry'}{d.checked_by_staff ? ' · Checked' : ''}</div></span>
 						{#if expired(d)}<span class="tag">Expired</span>
-						{:else}<button type="button" class="tag {d.locked ? '' : 'b'}" disabled={busy === d.id} onclick={() => openDoc(d)}>{#if d.locked}<LockKey size={13} aria-hidden="true" />Verified importers{:else}<DownloadSimple size={13} aria-hidden="true" />{busy === d.id ? 'Opening…' : 'Download'}{/if}</button>{/if}
+						{:else}<button type="button" class="tag {d.locked ? '' : 'b'}" disabled={busy === d.id} onclick={() => openDoc(d)}>{#if d.locked}<LockKey size={13} aria-hidden="true" weight="duotone" />Verified importers{:else}<DownloadSimple size={13} aria-hidden="true" weight="duotone" />{busy === d.id ? 'Opening…' : 'Download'}{/if}</button>{/if}
 					</div>
 				{/each}
 			</div>
@@ -341,7 +341,7 @@
 
 {#if zoom && images.length}
 	<div class="zb" transition:fade={{ duration: 180 }} role="dialog" aria-modal="true" aria-label="Photo viewer" onclick={() => (zoom = false)}>
-		<button class="ibtn zx" type="button" aria-label="Close" onclick={() => (zoom = false)}><X size={18} aria-hidden="true" /></button>
+		<button class="ibtn zx" type="button" aria-label="Close" onclick={() => (zoom = false)}><X size={18} aria-hidden="true" weight="duotone" /></button>
 		<img src={images[active].large} alt={p.title} onclick={(e) => e.stopPropagation()} />
 	</div>
 {/if}
@@ -394,15 +394,22 @@
 		gap: 10px;
 	}
 	.tier {
+		text-align: left;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
 		border: 1px solid var(--line2);
 		border-radius: 12px;
 		padding: 10px 12px;
 		background: #fff;
 		transition: background-color 150ms, border-color 150ms;
 	}
+	.tier:hover {
+		border-color: var(--brand);
+	}
 	.tier.on {
 		background: var(--tint);
-		border-color: var(--tint-l);
+		border-color: var(--brand);
 	}
 	.tier.lock {
 		display: flex;

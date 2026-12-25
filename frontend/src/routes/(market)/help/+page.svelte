@@ -13,11 +13,13 @@
 
 <Meta title="Help centre" description="Guides and answers for buying, selling, payments, shipping, verification and disputes on Saudaro." noindex={!!query} />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[]} current="Help centre" />
 	<div class="m6-hero">
 		<h1>How can we help?</h1>
 		<p class="lead">Search the help centre or pick a topic.</p>
 		<div style="margin-top:16px;max-width:640px"><HelpSearch initial={data.q} /></div>
+	</div>
 	</div>
 
 	{#if data.q}

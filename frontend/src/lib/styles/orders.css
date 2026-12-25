@@ -21,7 +21,6 @@
 .od-card.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
 .od-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .od-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.od-num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
 .od-big{font-size:22px;font-weight:600}
 .od-note{font-size:13px;color:var(--muted)}
 .od-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}

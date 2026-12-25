@@ -97,6 +97,13 @@ async def wipe(conn: asyncpg.Connection) -> None:
         f"%@{SEED_DOMAIN}",
     )
     company_ids = [r["company_id"] for r in ids]
+    rows = await conn.fetch(
+        "SELECT id FROM app.threads WHERE seller_company_id = ANY($1) OR buyer_company_id = ANY($1)", company_ids
+    )
+    threads = [r["id"] for r in rows]  # sample chats (scripts/seed_chats.py) must go before their companies
+    for table in ("messages", "thread_events", "thread_members", "deals", "offers", "thread_attachments", "sample_requests"):
+        await conn.execute(f"DELETE FROM app.{table} WHERE thread_id = ANY($1)", threads)  # noqa: S608 - fixed names
+    await conn.execute("DELETE FROM app.threads WHERE id = ANY($1)", threads)
     await conn.execute("DELETE FROM app.rfqs WHERE buyer_company_id = ANY($1)", company_ids)
     await conn.execute("DELETE FROM app.companies WHERE id = ANY($1)", company_ids)
     await conn.execute("DELETE FROM app.profiles WHERE email LIKE $1", f"%@{SEED_DOMAIN}")

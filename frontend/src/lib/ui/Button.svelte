@@ -45,7 +45,7 @@
 		}}
 	>
 		<span class="label">{@render children()}</span>
-		{#if loading}<span class="spin" aria-hidden="true"><Spinner size={20} /></span>{/if}
+		{#if loading}<span class="spin" aria-hidden="true"><Spinner size={20} weight="duotone" /></span>{/if}
 	</button>
 {/if}
 
@@ -68,14 +68,11 @@
 			background-color var(--t-fast) var(--ease-std),
 			border-color var(--t-fast) var(--ease-std),
 			color var(--t-fast) var(--ease-std),
-			transform 80ms var(--ease-std);
+			box-shadow var(--t-fast) var(--ease-std);
 		min-width: 44px;
 	}
 	.btn:hover {
 		text-decoration: none;
-	}
-	.btn:active:not(:disabled) {
-		transform: scale(0.98);
 	}
 	.lg {
 		height: 48px;
@@ -109,6 +106,9 @@
 		padding: 0 8px;
 	}
 	@media (hover: hover) {
+		.btn:hover:not(:disabled) {
+			box-shadow: var(--focus-shadow);
+		}
 		.primary:hover:not(:disabled) {
 			background: var(--brand-h);
 		}

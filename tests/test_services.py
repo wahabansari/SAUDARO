@@ -20,7 +20,7 @@ from saudaro_api.auth.provider import (
     SupabaseAuth,
 )
 from saudaro_api.db.session import Database
-from saudaro_api.email import Email, ResendMailer, invitation_email
+from saudaro_api.email import ConsoleMailer, Email, MailtrapMailer, build_mailer, invitation_email
 from saudaro_api.jobs.fx_refresh import FxError, fetch_rates, refresh
 from saudaro_api.security import FieldCrypto, HibpBreachChecker, last4, mask
 from tests.conftest import APP_URL, make_settings
@@ -181,17 +181,33 @@ async def test_number_helpers() -> None:
     assert mask("5678") == "••••5678" and mask(None) is None and mask("") is None
 
 
-async def test_resend_mailer_posts_to_resend_with_the_key() -> None:
-    seen: dict[str, object] = {}
-
+def _mailtrap_mailer(inbox: str | None, seen: dict[str, object]) -> MailtrapMailer:
     def handler(request: httpx.Request) -> httpx.Response:
         seen.update(url=str(request.url), auth=request.headers["authorization"], body=json.loads(request.content))
-        return httpx.Response(200, json={"id": "e1"})
+        return httpx.Response(200, json={"success": True})
 
-    mailer = ResendMailer(httpx.AsyncClient(transport=httpx.MockTransport(handler)), "re_key", "SAUDARO <a@b.com>")
-    await mailer.send(Email("to@x.com", "Subject", "text", "<p>html</p>"))
-    assert seen["url"] == "https://api.resend.com/emails" and seen["auth"] == "Bearer re_key"
-    assert seen["body"]["to"] == ["to@x.com"]  # type: ignore[index]
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    return MailtrapMailer(client, "mt_token", "SAUDARO <a@b.com>", inbox)
+
+
+async def test_mailtrap_sandbox_posts_to_the_inbox_with_the_token() -> None:
+    seen: dict[str, object] = {}
+    await _mailtrap_mailer("1234", seen).send(Email("to@x.com", "Subject", "text", "<p>html</p>"))
+    assert seen["url"] == "https://sandbox.api.mailtrap.io/api/send/1234" and seen["auth"] == "Bearer mt_token"
+    body: dict[str, object] = seen["body"]  # type: ignore[assignment]
+    assert body["to"] == [{"email": "to@x.com"}] and body["from"] == {"email": "a@b.com", "name": "SAUDARO"}
+
+
+async def test_mailtrap_without_an_inbox_uses_the_real_sending_api() -> None:
+    seen: dict[str, object] = {}
+    await _mailtrap_mailer(None, seen).send(Email("to@x.com", "Subject", "text", "<p>html</p>"))
+    assert seen["url"] == "https://send.api.mailtrap.io/api/send"
+
+
+async def test_build_mailer_needs_a_token_for_mailtrap() -> None:
+    client = httpx.AsyncClient()
+    assert isinstance(build_mailer(make_settings(email_provider="mailtrap"), client), ConsoleMailer)
+    assert isinstance(build_mailer(make_settings(email_provider="mailtrap", email_api_key="t"), client), MailtrapMailer)
 
 
 async def test_invitation_email_escapes_html() -> None:

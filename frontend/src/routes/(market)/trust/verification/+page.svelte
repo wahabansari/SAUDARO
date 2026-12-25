@@ -26,13 +26,13 @@
 
 <Meta title="Trust and verification" description="What each Saudaro verification badge means, what we check and what a badge does not promise." />
 
-<section class="band">
-	<div class="mesh"><i></i><i></i><i></i></div>
-	<div class="wrap">
+<div class="wrap">
+	<div class="ph">
 		<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><b>Verification</b></nav>
-		<div class="col g16"><h1>Trust and verification</h1><p class="muted" style="font-size:17px;max-width:720px">What the badges mean, what we check and what a badge does not promise.</p></div>
+		<h1>Trust and verification</h1>
+		<p class="lead">What the badges mean, what we check and what a badge does not promise.</p>
 	</div>
-</section>
+</div>
 
 <div class="wrap lay">
 	<nav class="toc" aria-label="On this page"><b>On this page</b>{#each TOC as [id, l], i (id)}<a href="#{id}" class:on={on === id} onclick={(e) => { e.preventDefault(); go(id); }}><i>{i + 1}</i>{l}</a>{/each}</nav>
@@ -42,7 +42,7 @@
 				{#each info.levels.filter((l) => l.level > 0) as l (l.level)}
 					<div class="card pad24 col g12"><span class="tag {tone[l.level]}" style="align-self:flex-start">Level {l.level}</span><h3>{l.name}</h3><p class="muted sm">{l.meaning}</p>
 						{#each CHECKS[l.level] ?? [] as c (c)}<span class="row g8 sm"><Check size={16} weight="bold" color="#18865a" aria-hidden="true" />{c}</span>{/each}
-						{#if l.renewal}<span class="row g8 sm muted"><Clock size={16} aria-hidden="true" />{l.renewal}</span>{/if}</div>
+						{#if l.renewal}<span class="row g8 sm muted"><Clock size={16} aria-hidden="true" weight="duotone" />{l.renewal}</span>{/if}</div>
 				{/each}
 			</div>
 		</section>
@@ -73,8 +73,8 @@
 <style>
 	.lay {
 		display: grid;
-		grid-template-columns: 220px minmax(0, 1fr);
-		gap: 48px;
+		grid-template-columns: 250px minmax(0, 1fr);
+		gap: 56px;
 		padding-top: 40px;
 		padding-bottom: 40px;
 		align-items: start;
@@ -132,6 +132,15 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 16px;
 	}
+	.lay :global(.sm) { font-size: 15.5px; line-height: 1.6; }
+	.lay :global(h3) { font-size: 19px; line-height: 1.3; }
+	.lay :global(.card.pad24) { padding: 28px; }
+	.lay :global(.tag) { font-size: 13px; height: 26px; }
+	.lay :global(.tbl) { font-size: 15.5px; }
+	.lay :global(.tbl th) { font-size: 13.5px; }
+	.lay :global(.tbl td) { padding: 16px 20px; }
+	.toc a { font-size: 15.5px; padding: 10px 12px; }
+	.toc :global(b) { font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 6px; }
 	.num {
 		width: 32px;
 		height: 32px;

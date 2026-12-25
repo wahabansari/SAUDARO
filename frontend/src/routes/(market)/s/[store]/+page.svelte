@@ -1,7 +1,11 @@
 <script lang="ts">
 	import StateMessage from '$lib/ui/StateMessage.svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
+	import ListSkeleton from '$lib/ui/ListSkeleton.svelte';
+	import Select from '$lib/ui/Select.svelte';
+	import Plus from 'phosphor-svelte/lib/Plus';
+	import X from 'phosphor-svelte/lib/X';
 	import CaretRight from 'phosphor-svelte/lib/CaretRight';
 	import MapPin from 'phosphor-svelte/lib/MapPin';
 	import ShareNetwork from 'phosphor-svelte/lib/ShareNetwork';
@@ -42,6 +46,18 @@
 	const items = $derived([...(data.products?.items ?? []), ...more]);
 	const groups = $derived(data.products?.facets?.category ?? []);
 
+	const nav = $derived(navigating.to && navigating.to.url.pathname === page.url.pathname ? navigating.to : null);
+	const loadingTab = $derived(nav ? nav.url.searchParams.get('tab') ?? 'products' : null);
+	const listLoading = $derived(Boolean(nav));
+	const tags = $derived(data.filters.tags as string[]);
+	let tagText = $state('');
+	function addTag() {
+		const t = tagText.trim().slice(0, 40);
+		if (!t || tags.some((x) => x.toLowerCase() === t.toLowerCase()) || tags.length >= 6) return;
+		tagText = '';
+		go({ tags: [...tags, t].join(',') });
+	}
+	const dropTag = (t: string) => go({ tags: tags.filter((x) => x !== t).join(',') });
 	function go(patch: Record<string, string>) {
 		const p = new URLSearchParams(page.url.searchParams);
 		for (const [k, v] of Object.entries(patch)) v ? p.set(k, v) : p.delete(k);
@@ -57,7 +73,8 @@
 		loading = true;
 		try {
 			const q = new URLSearchParams({ limit: '12', cursor });
-			if (data.filters.q) q.set('q', data.filters.q);
+			const words = [data.filters.q, ...tags].filter(Boolean).join(' ');
+			if (words) q.set('q', words);
 			if (data.filters.group) q.set('group', data.filters.group);
 			if (data.filters.sort) q.set('sort', data.filters.sort);
 			const res = await fetch(`/api/v1/stores/${s.slug}/products?${q}`);
@@ -110,38 +127,36 @@
 <Meta title={`${s.name}${s.city ? `, ${s.city}` : ''}`} description={s.about ?? `${s.name} is an exporter on Saudaro. See its products, certificates and verification level.`} image={s.cover} />
 
 <div class="wrap">
-	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><a href="/stores">Stores</a><CaretRight size={13} aria-hidden="true" /><b>{s.name}</b></nav>
-
-	<div class="cover">
-		{#if s.cover}<img src={s.cover} alt="" />{:else}<div class="mesh"><i></i><i></i><i></i></div>{/if}
-		<div class="row g8 covbtn"><button class="btn btn-o btn-sm" style="background:#fff" type="button" onclick={share}><ShareNetwork size={16} weight="duotone" aria-hidden="true" />Share</button></div>
-	</div>
-	<div class="idrow">
-		<span class="avatar big">{#if s.logo}<img src={s.logo} alt="" />{:else}{initials(s.name)}{/if}</span>
-		<div class="grow col g8" style="min-width:260px">
-			<div class="row g10 wrapf"><h1 style="font-size:28px;font-weight:600">{s.name}</h1><VerifiedBadge level={s.level} large />
-				{#if stats.response_rate && Number(stats.response_rate) >= 0.9}<span class="tag b">Top responder</span>{/if}</div>
-			<div class="row g16 sm muted wrapf">
-				<span class="row g6"><MapPin size={15} weight="duotone" aria-hidden="true" />{s.city ? `${s.city}, ` : ''}{countryName(s.country)}</span>
-				{#if stats.rating_count}<span class="row g6" style="color:var(--ink)"><Stars avg={stats.rating_avg} count={stats.rating_count} /></span>{/if}
-				{#if s.years_on_saudaro > 0}<span>On Saudaro {s.years_on_saudaro} {s.years_on_saudaro === 1 ? 'year' : 'years'}</span>{/if}
+	<div class="ph sp-ph">
+		{#if s.cover}<img class="sp-cov" src={s.cover} alt="" />{/if}
+		<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><a href="/stores">Stores</a><CaretRight size={13} aria-hidden="true" /><b>{s.name}</b></nav>
+		<div class="idrow">
+			<span class="avatar big">{#if s.logo}<img src={s.logo} alt="" />{:else}{initials(s.name)}{/if}</span>
+			<div class="grow col g8" style="min-width:260px">
+				<div class="row g10 wrapf"><h1 style="font-size:28px;font-weight:600">{s.name}</h1><VerifiedBadge level={s.level} large />
+					{#if stats.response_rate && Number(stats.response_rate) >= 0.9}<span class="tag b">Top responder</span>{/if}</div>
+				<div class="row g16 sm muted wrapf">
+					<span class="row g6"><MapPin size={15} weight="duotone" aria-hidden="true" />{s.city ? `${s.city}, ` : ''}{countryName(s.country)}</span>
+					{#if stats.rating_count}<span class="row g6" style="color:var(--ink)"><Stars avg={stats.rating_avg} count={stats.rating_count} /></span>{/if}
+					{#if s.years_on_saudaro > 0}<span>On Saudaro {s.years_on_saudaro} {s.years_on_saudaro === 1 ? 'year' : 'years'}</span>{/if}
+				</div>
+			</div>
+			<div class="row g10 wrapf">
+				<button class="btn btn-o" type="button" onclick={share}><ShareNetwork size={18} weight="duotone" aria-hidden="true" />Share</button>
+				<span class="savebtn"><Heart kind="stores" id={s.slug} label={s.name} /></span>
+				<button class="btn btn-o" type="button" onclick={() => ask('Chat', 'to chat with this store')}><ChatCircle size={18} weight="duotone" aria-hidden="true" />Chat</button>
+				<button class="btn btn-p" type="button" onclick={() => ask('Sending an RFQ', 'to send an RFQ')}><FileText size={18} weight="duotone" aria-hidden="true" />Send RFQ</button>
 			</div>
 		</div>
-		<div class="row g10 wrapf">
-			<span class="savebtn"><Heart kind="stores" id={s.slug} label={s.name} /></span>
-			<button class="btn btn-o" type="button" onclick={() => ask('Chat', 'to chat with this store')}><ChatCircle size={18} weight="duotone" aria-hidden="true" />Chat</button>
-			<button class="btn btn-p" type="button" onclick={() => ask('Sending an RFQ', 'to send an RFQ')}><FileText size={18} weight="duotone" aria-hidden="true" />Send RFQ</button>
-		</div>
+		{#if tiles.length}
+			<div class="sp-tiles">
+				{#each tiles as [Icon, tone, label, value, note] (label)}
+					<div><span class="avatar {tone}" style="width:40px;height:40px"><Icon size={19} weight="duotone" aria-hidden="true" /></span><span><div class="muted xs">{label}</div><b style="font-size:18px;font-weight:600">{value}</b> <span class="muted xs">· {note}</span></span></div>
+				{/each}
+			</div>
+		{/if}
+		<a class="row g10 sm pass" href="/s/{s.slug}/passport"><SealCheck size={18} weight="duotone" aria-hidden="true" />View the deal passport: delivery record, disputes and reviews from completed deals<Arrow /></a>
 	</div>
-
-	{#if tiles.length}
-		<div class="card trust">
-			{#each tiles as [Icon, tone, label, value, note] (label)}
-				<div><span class="avatar {tone}" style="width:44px;height:44px"><Icon size={20} weight="duotone" aria-hidden="true" /></span><span><div class="muted xs">{label}</div><b style="font-size:20px;font-weight:600">{value}</b> <span class="muted xs">· {note}</span></span></div>
-			{/each}
-		</div>
-	{/if}
-	<a class="row g10 sm pass" href="/s/{s.slug}/passport"><SealCheck size={18} weight="duotone" aria-hidden="true" />View the deal passport: delivery record, disputes and reviews from completed deals<Arrow /></a>
 
 	<div class="stab" role="tablist">
 		<div class="in">
@@ -153,18 +168,19 @@
 
 	<div class="body">
 		<div class="col g24" style="min-width:0">
-			{#if data.tab === 'products'}
+			{#if listLoading && loadingTab !== data.tab}
+				<ListSkeleton kind="cards" count={4} />
+			{:else if data.tab === 'products'}
 				<section>
-					<div class="row sp wrapf" style="margin-bottom:16px;gap:12px"><h2 style="font-size:22px">Products <span class="muted" style="font-weight:500;font-size:16px">{s.product_count}</span></h2>
-						<div class="row g10"><div class="inp" style="width:220px;height:38px"><MagnifyingGlass size={16} aria-hidden="true" /><input type="search" placeholder="Search in this store" aria-label="Search in this store" bind:value={text} oninput={typed} maxlength="80" /></div>
-							<span class="inp sel" style="width:170px;height:38px"><select aria-label="Sort" value={data.filters.sort} onchange={(e) => go({ sort: e.currentTarget.value })}><option value="">Newest</option><option value="price_asc">Price, low to high</option><option value="price_desc">Price, high to low</option><option value="moq_asc">Minimum order</option></select></span></div></div>
-					{#if groups.length > 1}
-						<div class="row g8 wrapf" style="margin-bottom:16px">
-							<button type="button" class="tag lg {data.filters.group === '' ? 'd' : ''}" onclick={() => go({ group: '' })}>All ({s.product_count})</button>
-							{#each groups as g (g.slug)}<button type="button" class="tag lg {data.filters.group === g.slug ? 'd' : ''}" onclick={() => go({ group: g.slug })}>{g.name} ({g.count})</button>{/each}
+					<div class="row sp wrapf sp-tools"><h2 style="font-size:22px">Products <span class="muted" style="font-weight:500;font-size:16px">{s.product_count}</span></h2>
+						<div class="row g10 wrapf">
+							<div class="inp sp-add"><MagnifyingGlass size={16} aria-hidden="true" weight="duotone" /><input type="search" placeholder="Search in this store" aria-label="Search in this store" bind:value={text} oninput={typed} maxlength="80" /></div>
+							<div style="width:190px"><Select fill label="Sort" value={data.filters.sort} options={[['', 'Newest'], ['price_asc', 'Price, low to high'], ['price_desc', 'Price, high to low'], ['moq_asc', 'Lowest minimum order']]} onchange={(v) => go({ sort: v })} /></div>
 						</div>
-					{/if}
-					{#if items.length}
+					</div>
+					{#if listLoading}
+						<ListSkeleton kind="cards" count={4} />
+					{:else if items.length}
 						<div class="grid3">{#each items as p (p.id)}<ProductCard {p} signedIn={data.signedIn} />{/each}</div>
 						{#if cursor}<div style="display:flex;justify-content:center;padding-top:24px"><button class="btn btn-o" type="button" disabled={loading} onclick={loadMore}>{loading ? 'Loading…' : 'Load more'}</button></div>{/if}
 					{:else}<StateMessage icon={Package} title={data.filters.q || data.filters.group ? 'No products match' : 'No products published yet'} text={data.filters.q || data.filters.group ? 'Try another word or clear the filter.' : 'This store has not published a listing yet. You can still send it an RFQ.'} />{/if}
@@ -184,7 +200,7 @@
 				<section class="col g16"><h2 style="font-size:22px">Certificates</h2>
 					{#if s.certificates.length}
 						<div class="col g12">{#each s.certificates as c (c.code + c.valid_to)}
-							<div class="card row g12 pad" class:exp={expired(c.valid_to)}><span class="t-v ic"><Certificate size={22} weight="duotone" aria-hidden="true" /></span><span class="grow"><b>{c.name}</b><div class="muted sm">{expired(c.valid_to) ? 'Expired' : 'Valid to'} {month(c.valid_to)}</div></span>{#if expired(c.valid_to)}<span class="tag">Expired</span>{:else if c.checked}<span class="tag n"><SealCheck size={13} aria-hidden="true" />Checked</span>{/if}</div>
+							<div class="card row g12 pad" class:exp={expired(c.valid_to)}><span class="t-v ic"><Certificate size={22} weight="duotone" aria-hidden="true" /></span><span class="grow"><b>{c.name}</b><div class="muted sm">{expired(c.valid_to) ? 'Expired' : 'Valid to'} {month(c.valid_to)}</div></span>{#if expired(c.valid_to)}<span class="tag">Expired</span>{:else if c.checked}<span class="tag n"><SealCheck size={13} aria-hidden="true" weight="duotone" />Checked</span>{/if}</div>
 						{/each}</div>
 					{:else}<StateMessage icon={Certificate} title="No certificates listed yet" text="This store has not added a certificate. Ask for documents in a message before you order." />{/if}
 				</section>
@@ -205,6 +221,19 @@
 		</div>
 
 		<aside class="col g16">
+			{#if data.tab === 'products'}
+			<div class="card pad24 col g12">
+				<h3>Filter by tags</h3>
+				{#if groups.length > 1}<Select fill label="Category" placeholder="Choose a category" value="" options={groups.filter((g) => g.slug !== data.filters.group).map((g): [string, string] => [g.slug, `${g.name} (${g.count})`])} onchange={(v) => v && go({ group: v })} />{/if}
+				<div class="inp"><input type="text" placeholder="Add your own tag" aria-label="Add a custom tag" bind:value={tagText} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }} maxlength="40" /><button type="button" class="sp-plus" aria-label="Add tag" disabled={!tagText.trim()} onclick={addTag}><Plus size={14} weight="bold" aria-hidden="true" /></button></div>
+				{#if data.filters.group || tags.length}
+					<div class="row g8 wrapf">
+						{#if data.filters.group}<span class="tag lg b sp-chip">{groups.find((g) => g.slug === data.filters.group)?.name ?? data.filters.group}<button type="button" aria-label="Remove category" onclick={() => go({ group: '' })}><X size={12} weight="bold" aria-hidden="true" /></button></span>{/if}
+						{#each tags as t (t)}<span class="tag lg b sp-chip">{t}<button type="button" aria-label="Remove {t}" onclick={() => dropTag(t)}><X size={12} weight="bold" aria-hidden="true" /></button></span>{/each}
+					</div>
+				{:else}<p class="muted sm">Pick a category or add a word like “organic”. Chosen tags appear here.</p>{/if}
+			</div>
+			{/if}
 			<div class="card pad24 col g12">
 				<h3>Verification</h3>
 				<div class="row g8 wrapf"><VerifiedBadge level={s.level} large /></div>
@@ -221,27 +250,8 @@
 </div>
 
 <style>
-	.cover {
-		position: relative;
-		height: 200px;
-		border-radius: 16px;
-		overflow: hidden;
-		background: linear-gradient(135deg, var(--tint-l), var(--s2));
-	}
-	.cover img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.covbtn {
-		position: absolute;
-		right: 14px;
-		top: 14px;
-		z-index: 2;
-	}
 	.idrow {
-		margin-top: -40px;
-		padding: 0 24px 18px;
+		padding: 4px 0 18px;
 		display: flex;
 		gap: 24px;
 		align-items: flex-end;
@@ -250,8 +260,8 @@
 		flex-wrap: wrap;
 	}
 	.big {
-		width: 96px;
-		height: 96px;
+		width: 88px;
+		height: 88px;
 		border-radius: 20px;
 		font-size: 28px;
 		background: #fff;
@@ -269,6 +279,17 @@
 		width: 40px !important;
 		height: 40px !important;
 	}
+	.sp-ph { position: relative; overflow: hidden; }
+	.sp-ph > :global(*) { position: relative; z-index: 1; }
+	.sp-cov { position: absolute !important; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.14; z-index: 0 !important; }
+	.sp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 6px; }
+	.sp-tiles > div { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+	.sp-tools { margin-bottom: 16px; gap: 12px; align-items: center; }
+	.sp-add { width: 300px; height: 38px; }
+	.sp-plus { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 0; background: var(--tint); color: var(--brand); flex: none; }
+	.sp-plus:disabled { opacity: 0.4; }
+	.sp-chip { display: inline-flex; align-items: center; gap: 6px; }
+	.sp-chip button { display: grid; place-items: center; border: 0; background: transparent; padding: 0; color: inherit; }
 	.pass {
 		color: var(--brand);
 		font-weight: 600;

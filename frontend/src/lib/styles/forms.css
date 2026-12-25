@@ -36,7 +36,7 @@ html .pl-card.pop {
 	width: 18px;
 	height: 18px;
 	margin: 0;
-	border: 1.5px solid var(--line2, #d7e0ee);
+	border: 1.5px solid var(--line2, #c2cad6);
 	background: #fff center / 12px no-repeat;
 	cursor: pointer;
 	vertical-align: -4px;
@@ -74,7 +74,7 @@ html .pl-card.pop {
 input[type='file']::file-selector-button {
 	margin-right: 12px;
 	padding: 8px 14px;
-	border: 1px solid var(--line2, #d7e0ee);
+	border: 1px solid var(--line2, #c2cad6);
 	border-radius: 999px;
 	background: #fff;
 	color: var(--ink);
@@ -181,3 +181,25 @@ input[type='search']::-webkit-search-decoration {
 		scrollbar-color: #d5dbe6 transparent;
 	}
 }
+
+/* Custom .chk boxes: draw the tick ourselves (the span has no icon inside) */
+.chk input:checked + .bx {
+	background: var(--brand) center / 12px no-repeat
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	border-color: var(--brand);
+}
+.chk.rd input:checked + .bx {
+	background: #fff radial-gradient(circle, var(--brand) 0 40%, transparent 44%);
+	border: 1.5px solid var(--brand);
+}
+.chk:hover .bx { border-color: var(--brand); }
+.chk .bx { transition: background-color .15s, border-color .15s; }
+
+/* Text-style action: looks like a link, underlined */
+.ulink{background:none;border:0;padding:4px 2px;font:inherit;font-weight:600;color:var(--brand);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}
+.ulink:hover{color:var(--brand-d,#1f4fa8);text-decoration-thickness:2px}
+.ulink:focus-visible{outline:none;box-shadow:var(--focus-shadow);border-radius:4px}
+
+/* Everything you can click shows the hand */
+a[href],button:not(:disabled),[role=button]:not([aria-disabled=true]),[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],summary,label[for],select:not(:disabled),input[type=checkbox]:not(:disabled),input[type=radio]:not(:disabled),input[type=range],input[type=file]:not(:disabled),input[type=date],input[type=submit]:not(:disabled){cursor:pointer}
+button:disabled,[aria-disabled=true]{cursor:not-allowed}

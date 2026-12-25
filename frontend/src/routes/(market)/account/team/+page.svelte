@@ -4,6 +4,7 @@
 	import Dialog from '$lib/ui/rfq/Dialog.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import { ApiFail, call, describe, type FieldErrors } from '$lib/rfq/client';
 	import { fmtDate } from '$lib/rfq/format';
 	import { ROLE_TEXT, type MemberT } from '$lib/account/types';
@@ -102,12 +103,12 @@
 </script>
 
 <section class="card ac-card">
-	<div class="row g8" style="justify-content:space-between"><h2>Team</h2>{#if canManage}<Button onclick={openInvite}>Invite teammate</Button>{/if}</div>
+	<div class="row g8" style="justify-content:space-between"><h2>Members</h2>{#if canManage}<button type="button" class="ulink" onclick={openInvite}>Invite teammate</button>{/if}</div>
 	{#if !canManage}<Alert variant="info">Only owners and admins can invite or remove people.</Alert>{/if}
 	{#if isOwner && data.security}
 		<div class="ac-sw">
 			<div class="grow"><b>Require two-step for team</b><small>Everyone in the company must use an authenticator app. New rules start with a 7-day grace period.</small></div>
-			<button type="button" role="switch" aria-checked={data.security.require_team_mfa} aria-label="Require two-step for team" class="btn sm {data.security.require_team_mfa ? 'btn-p' : 'btn-o'}" disabled={switching} onclick={flipTeamMfa}>{data.security.require_team_mfa ? 'On' : 'Off'}</button>
+			<Switch checked={data.security.require_team_mfa} label="Require two-step for team" disabled={switching} onchange={flipTeamMfa} />
 		</div>
 	{/if}
 	<div style="overflow-x:auto">

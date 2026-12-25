@@ -11,8 +11,10 @@
 <Meta title="RFQs for my store" description="Requests for quotation that match your store." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>RFQs for my store</b></nav>
 	<div class="rq-head"><div><h1>RFQs for my store</h1><p>Requests that match your products, certificates and country, or that invite you.</p></div><a class="btn btn-o" href="/board">Browse the board</a></div>
+	</div>
 
 	{#if data.noStore}
 		<div class="card rq-empty"><Storefront size={36} weight="duotone" aria-hidden="true" /><h2>Create your store to see matching RFQs</h2><p>Only published stores are matched to buying requests.</p><a class="btn btn-p" href="/sell/store">Set up your store</a></div>

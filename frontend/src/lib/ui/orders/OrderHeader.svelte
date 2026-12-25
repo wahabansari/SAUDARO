@@ -22,8 +22,8 @@
 		<p>{order.product_title}, {fmtQty(order.quantity, order.unit)} · {buyer ? 'Sold by' : 'Bought by'} {order.counterparty.store_name}{order.counterparty.city ? `, ${order.counterparty.city}` : ''} · Placed {longDate(order.created_at)}</p>
 	</div>
 	<div class="od-actions">
-		{#if order.thread_id}<a class="btn btn-o" href="/chats/{order.thread_id}"><ChatCircle size={16} aria-hidden="true" /> {buyer ? 'Message seller' : 'Message buyer'}</a>{/if}
-		{#if canReport}<a class="btn btn-o" href="{base}/dispute/new"><Warning size={16} aria-hidden="true" /> Report a problem</a>{/if}
+		{#if order.thread_id}<a class="btn btn-o" href="/chats/{order.thread_id}"><ChatCircle size={16} aria-hidden="true" weight="duotone" /> {buyer ? 'Message seller' : 'Message buyer'}</a>{/if}
+		{#if canReport}<a class="btn btn-o" href="{base}/dispute/new"><Warning size={16} aria-hidden="true" weight="duotone" /> Report a problem</a>{/if}
 		{@render kids?.()}
 	</div>
 </div>

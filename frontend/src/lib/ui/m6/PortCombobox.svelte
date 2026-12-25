@@ -1,8 +1,9 @@
 <script lang="ts">
+	import InfoTip from '$lib/ui/InfoTip.svelte';
 	import type { Port } from '$lib/m6/types';
 
-	interface Props { label: string; value: Port | null; error?: string | null; optional?: boolean; onpick?: (p: Port | null) => void }
-	let { label, value = $bindable(), error = null, optional = false, onpick }: Props = $props();
+	interface Props { label: string; value: Port | null; error?: string | null; optional?: boolean; tip?: string; onpick?: (p: Port | null) => void }
+	let { label, value = $bindable(), error = null, optional = false, tip, onpick }: Props = $props();
 	const id = $props.id();
 	let text = $state('');
 	let items = $state<Port[]>([]);
@@ -44,7 +45,7 @@
 </script>
 
 <div class="m6-f m6-combo">
-	<label for={id}>{label}{#if optional} <span class="note">(optional)</span>{/if}</label>
+	<div class="m6-lr"><label for={id}>{label}{#if optional}&nbsp;<span class="note">(optional)</span>{/if}</label>{#if tip}<InfoTip text={tip} {label} />{/if}</div>
 	<input {id} class="m6-in" class:bad={error} role="combobox" aria-expanded={open} aria-controls="{id}-l" aria-autocomplete="list" aria-activedescendant={open && items[hi] ? `${id}-o${hi}` : undefined} autocomplete="off" placeholder="Type a port or code" value={text}
 		oninput={type} onfocus={() => { open = true; if (!items.length) void load(text.trim()); }} onblur={() => setTimeout(() => (open = false), 120)} onkeydown={key} aria-invalid={!!error} />
 	{#if open}

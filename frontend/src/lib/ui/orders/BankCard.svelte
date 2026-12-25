@@ -65,7 +65,7 @@
 			<dd class:od-mono={k === 'account' || k === 'swift'}>{details[k]}</dd>
 			{#if canCopy}
 				<button type="button" class="od-copy" aria-label="Copy {label}" onclick={(e) => void copy(k, e)}>
-					{#if done === k}<Check size={18} weight="bold" aria-hidden="true" />{:else}<Copy size={18} aria-hidden="true" />{/if}
+					{#if done === k}<Check size={18} weight="bold" aria-hidden="true" />{:else}<Copy size={18} aria-hidden="true" weight="duotone" />{/if}
 				</button>
 			{/if}
 		</div>

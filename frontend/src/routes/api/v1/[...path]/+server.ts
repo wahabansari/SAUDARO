@@ -156,6 +156,7 @@ const ALLOW: Array<{ methods: string[]; pattern: RegExp; open?: boolean; upload?
 const MAX_BODY = 1_000_000;
 const MAX_UPLOAD = 21_000_000;
 const TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 120_000; // storage can take a while for big photos
 const LONG_TIMEOUT_MS = 300_000; // a ZIP streams for as long as the download takes
 
 function fail(status: number, code: string, message: string, requestId: string) {
@@ -215,7 +216,7 @@ const handler: RequestHandler = async (event) => {
 			method,
 			body,
 			redirect: 'error',
-			signal: AbortSignal.timeout(rule.long ? LONG_TIMEOUT_MS : TIMEOUT_MS),
+			signal: AbortSignal.timeout(rule.long ? LONG_TIMEOUT_MS : rule.upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS),
 			headers: {
 				accept: 'application/json',
 				...(body ? { 'content-type': bodyType } : {}),

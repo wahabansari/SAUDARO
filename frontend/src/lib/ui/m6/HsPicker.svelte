@@ -38,7 +38,7 @@
 <Dialog bind:open title="Find an HS code">
 	<div class="body">
 		<label class="fld" for="hsp-q"><span class="lbl">Describe the product</span>
-			<span class="inp"><MagnifyingGlass size={18} aria-hidden="true" /><input id="hsp-q" bind:this={box} type="search" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="For example basmati rice" bind:value={q} oninput={type} onkeydown={key} autocomplete="off" /></span>
+			<span class="inp"><MagnifyingGlass size={18} aria-hidden="true" weight="duotone" /><input id="hsp-q" bind:this={box} type="search" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="For example basmati rice" bind:value={q} oninput={type} onkeydown={key} autocomplete="off" /></span>
 			{#if hint}<span class="hint" role="status">Type at least 2 letters</span>{/if}
 		</label>
 		{#if hits}
@@ -95,7 +95,6 @@
 		background: #f3f5f9;
 	}
 	.hs-code {
-		font-variant-numeric: tabular-nums;
 		font-weight: 600;
 		color: var(--brand);
 		background: #e9f0fc;

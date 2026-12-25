@@ -1,4 +1,5 @@
 import { requestStepUp } from '$lib/security/stepup.svelte';
+import { endUpload, progressUpload, startUpload } from './uploads.svelte';
 
 /** Browser side calls to the API through the site's own proxy. Components use these, never fetch directly. */
 export interface FieldErrors { [field: string]: string }
@@ -47,9 +48,6 @@ export async function call<T>(method: string, path: string, body?: unknown, extr
 		if (e instanceof ApiFail && e.status === 403 && e.code === 'mfa_required' && typeof window !== 'undefined') {
 			if (await requestStepUp()) return await send<T>(method, path, body, extra);
 		}
-		if (e instanceof ApiFail && e.status === 403 && e.code === 'mfa_setup_required' && typeof location !== 'undefined' && location.pathname !== '/account/security') {
-			location.assign('/account/security?setup=1');
-		}
 		throw e;
 	}
 }
@@ -68,17 +66,60 @@ async function send<T>(method: string, path: string, body?: unknown, extra: Reco
 	return finish<T>(res);
 }
 
-export async function upload<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
+export interface UploadOptions {
+	/** Called with 0–100 while the bytes go up. */
+	onProgress?: (percent: number) => void;
+	/** Abort to cancel the upload. */
+	signal?: AbortSignal;
+}
+
+export async function upload<T>(path: string, file: File, fields: Record<string, string> = {}, opts: UploadOptions = {}): Promise<T> {
 	const form = new FormData();
 	for (const [k, v] of Object.entries(fields)) form.set(k, v);
 	form.set('file', file);
+	const id = startUpload(file.name);
 	let res: Response;
 	try {
-		res = await fetch(`/api/v1/${path}`, { method: 'POST', body: form });
-	} catch {
-		throw new ApiFail(0, 'OFFLINE', 'You seem to be offline. Please check your connection and try again.');
+		res = await sendWithProgress(`/api/v1/${path}`, form, {
+			signal: opts.signal,
+			onProgress: (n) => {
+				progressUpload(id, n);
+				opts.onProgress?.(n);
+			}
+		});
+	} catch (e) {
+		if (e instanceof ApiFail) throw e;
+		throw new ApiFail(0, 'OFFLINE', 'The upload did not finish. Check your connection and try again.');
+	} finally {
+		endUpload(id);
 	}
 	return finish<T>(res);
+}
+
+/** XMLHttpRequest is the only browser API that reports upload progress. */
+function sendWithProgress(url: string, body: FormData, { onProgress, signal }: UploadOptions): Promise<Response> {
+	return new Promise((resolve, reject) => {
+		const xhr = new XMLHttpRequest();
+		xhr.open('POST', url);
+		xhr.timeout = 180_000;
+		xhr.ontimeout = () => reject(new Error('timeout'));
+		xhr.upload.onprogress = (e) => {
+			if (e.lengthComputable) onProgress?.(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+		};
+		xhr.onload = () => {
+			const headers = new Headers();
+			for (const line of xhr.getAllResponseHeaders().trim().split(/\r?\n/)) {
+				const i = line.indexOf(':');
+				if (i > 0) headers.append(line.slice(0, i).trim(), line.slice(i + 1).trim());
+			}
+			resolve(new Response(xhr.status === 204 ? null : xhr.responseText, { status: xhr.status, headers }));
+		};
+		xhr.onerror = () => reject(new Error('network'));
+		xhr.onabort = () => reject(new ApiFail(0, 'ABORTED', 'Upload cancelled.'));
+		signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+		if (signal?.aborted) return xhr.abort();
+		xhr.send(body);
+	});
 }
 
 async function finish<T>(res: Response): Promise<T> {

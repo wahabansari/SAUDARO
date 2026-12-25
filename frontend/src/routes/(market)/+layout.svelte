@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '$lib/styles/market.css';
 	import '$lib/styles/rfq.css';
+	import '$lib/styles/chat.css';
 	import '$lib/styles/orders.css';
 	import '$lib/styles/m5.css';
 	import '$lib/styles/m6.css';
@@ -38,7 +39,7 @@
 </script>
 
 <div class="shell">
-	<Header signedIn={data.signedIn} categories={data.categories} />
+	<Header signedIn={data.signedIn} categories={data.categories} who={data.who} />
 	<main id="main">{@render children()}</main>
 	<Footer />
 </div>

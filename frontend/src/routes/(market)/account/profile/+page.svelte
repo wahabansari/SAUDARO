@@ -18,6 +18,8 @@
 	let banner = $state<string | null>(null);
 	let preview = $state<string | null>(null);
 	let avatarBusy = $state(false);
+	let progress = $state(0);
+	let cancel: AbortController | null = null;
 	$effect(() => {
 		name = p.full_name;
 		title = p.job_title ?? '';
@@ -54,13 +56,16 @@
 		if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type) || f.size > 2_000_000) return void toasts.push('Choose a PNG, JPG or WebP image up to 2 MB.');
 		preview = URL.createObjectURL(f);
 		avatarBusy = true;
+		progress = 0;
+		cancel = new AbortController();
 		try {
-			await upload('me/avatar', f);
+			await upload('me/avatar', f, {}, { onProgress: (n) => (progress = n), signal: cancel.signal });
 			toasts.push('Photo updated');
 			await invalidateAll();
 		} catch (err) {
-			toasts.push(describe(err));
+			if (!(err instanceof ApiFail && err.code === 'ABORTED')) toasts.push(describe(err));
 		} finally {
+			cancel = null;
 			avatarBusy = false;
 			preview = null;
 		}
@@ -68,10 +73,17 @@
 </script>
 
 <section class="card ac-card">
-	<h2>Profile</h2>
+	<h2>Personal details</h2>
 	<div class="row g12" style="align-items:center">
-		<span class="ac-av">{#if preview ?? p.avatar_url}<img src={preview ?? p.avatar_url} alt="Your photo" />{:else}{p.full_name.slice(0, 1).toUpperCase()}{/if}</span>
-		<label class="btn btn-o" class:disabled={avatarBusy}>{avatarBusy ? 'Uploading' : 'Change photo'}<input type="file" hidden accept="image/png,image/jpeg,image/webp" onchange={pick} disabled={avatarBusy} /></label>
+		<span class="ac-av" class:busy={avatarBusy}>{#if preview ?? p.avatar_url}<img src={preview ?? p.avatar_url} alt="Your photo" />{:else}{p.full_name.slice(0, 1).toUpperCase()}{/if}</span>
+		{#if avatarBusy}
+			<div class="up" role="progressbar" aria-label="Uploading photo" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}>
+				<div class="up-top"><b>{progress < 100 ? 'Uploading' : 'Processing'}</b><span>{progress}%</span><button type="button" class="np-link" onclick={() => cancel?.abort()}>Cancel</button></div>
+				<div class="up-bar"><span style="width:{progress}%" class:done={progress >= 100}></span></div>
+			</div>
+		{:else}
+			<label class="btn btn-o">Change photo<input type="file" hidden accept="image/png,image/jpeg,image/webp" onchange={pick} /></label>
+		{/if}
 	</div>
 	<form class="col" style="gap:16px" onsubmit={(e) => { e.preventDefault(); void save(); }} novalidate>
 		{#if banner}<Alert variant="error">{banner}</Alert>{/if}

@@ -21,8 +21,10 @@
 <Meta title="Problem reports" description="Problems reported on your orders." noindex />
 
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/orders">Orders</a><span aria-hidden="true">›</span><b>Problem reports</b></nav>
 	<div class="od-head"><div><h1>Problem reports</h1><p>Problems reported on your orders, and where each one stands.</p></div></div>
+	</div>
 	<div class="od-tabs" role="navigation" aria-label="Filter">
 		<a href="/disputes" class:on={data.tab === 'open'} aria-current={data.tab === 'open' ? 'page' : undefined}>Open <span class="n">{data.counts.open}</span></a>
 		<a href="/disputes?tab=resolved" class:on={data.tab === 'resolved'} aria-current={data.tab === 'resolved' ? 'page' : undefined}>Resolved <span class="n">{data.counts.resolved}</span></a>

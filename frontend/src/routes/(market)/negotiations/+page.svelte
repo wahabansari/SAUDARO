@@ -14,10 +14,12 @@
 <Meta title="Negotiations" description="Offers waiting for your answer, and the best price you have been given." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>Negotiations</b></nav>
 	<div class="rq-head">
 		<div><h1>Negotiations</h1><p>Offers going back and forth, and deals you agreed.</p></div>
 		<a class="btn btn-o" href="/samples">Sample requests</a>
+	</div>
 	</div>
 	<div class="nb-grid">
 		<div class="card"><small class="muted">Active</small><b>{n.active}</b></div>

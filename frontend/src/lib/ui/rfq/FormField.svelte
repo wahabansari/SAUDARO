@@ -19,12 +19,12 @@
 </script>
 
 <div class="fld" data-field>
-	<label class="lbl" for={id}>
-		<span>{label}{#if optional}<em>&nbsp;(optional)</em>{/if}</span>
+	<div class="lbl-row">
+		<label class="lbl" for={id}><span>{label}{#if optional}<em>&nbsp;(optional)</em>{/if}</span></label>
 		{#if help}
-			<button type="button" class="ti" aria-label="What does this mean?" aria-expanded={open} onclick={() => (open = !open)}><Info size={16} weight="duotone" aria-hidden="true" /></button>
+			<button type="button" class="ti" aria-label="What does {label} mean?" aria-expanded={open} onclick={() => (open = !open)}><Info size={16} weight="fill" aria-hidden="true" /></button>
 		{/if}
-	</label>
+	</div>
 	{@render children({ id, describedby, invalid: !!error })}
 	{#if help && open}<p class="rq-help">{help}</p>{/if}
 	<div class="rq-slot">

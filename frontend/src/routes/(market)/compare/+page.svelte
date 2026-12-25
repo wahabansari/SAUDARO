@@ -68,7 +68,7 @@
 				{#each stores as s (s.slug)}
 					<div class="card pad col g10">
 						<div class="row g12"><span class="avatar">{initials(s.name)}</span><span class="grow"><a href="/s/{s.slug}"><b>{s.name}</b></a><div class="muted xs">{s.city ? `${s.city}, ` : ''}{countryName(s.country)}</div></span>
-							<button class="ibtn" type="button" aria-label="Remove {s.name}" onclick={() => drop(s.slug)}><X size={16} aria-hidden="true" /></button></div>
+							<button class="ibtn" type="button" aria-label="Remove {s.name}" onclick={() => drop(s.slug)}><X size={16} aria-hidden="true" weight="duotone" /></button></div>
 						<div class="row g8 wrapf"><VerifiedBadge level={s.level} />{#each tags(s) as t (t)}<span class="tag b">{t}</span>{/each}</div>
 					</div>
 				{/each}

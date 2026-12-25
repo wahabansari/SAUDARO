@@ -71,7 +71,7 @@
 					<Dialog.Title class="cmp-t">Compare suppliers</Dialog.Title>
 					<p class="muted sm">Figures come from each store’s record on Saudaro. Prices are confirmed in a formal quotation.</p>
 				</div>
-				<Dialog.Close class="ibtn" aria-label="Close"><X size={16} aria-hidden="true" /></Dialog.Close>
+				<Dialog.Close class="ibtn" aria-label="Close"><X size={16} aria-hidden="true" weight="duotone" /></Dialog.Close>
 			</header>
 			<div class="cmp-b">
 				{#if compare.slugs.length === 0}
@@ -85,7 +85,7 @@
 									{@const s = stores.find((x) => x.slug === slug)}
 									<th scope="col">
 										<div class="cmp-s">
-											<button class="cmp-x" type="button" aria-label="Remove {s?.name ?? slug}" onclick={() => compare.remove(slug)}><X size={13} aria-hidden="true" /></button>
+											<button class="cmp-x" type="button" aria-label="Remove {s?.name ?? slug}" onclick={() => compare.remove(slug)}><X size={13} aria-hidden="true" weight="duotone" /></button>
 											{#if s}
 												<span class="avatar">{initials(s.name)}</span>
 												<a href="/s/{s.slug}" onclick={() => (compare.open = false)}>{s.name}</a>

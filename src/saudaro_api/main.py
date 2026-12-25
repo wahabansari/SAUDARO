@@ -10,7 +10,7 @@ from saudaro_api.auth.jwt import TokenVerifier
 from saudaro_api.auth.provider import AuthProvider, SupabaseAuth
 from saudaro_api.config import Settings, get_settings
 from saudaro_api.db.session import Database
-from saudaro_api.email import ConsoleMailer, Mailer, ResendMailer
+from saudaro_api.email import Mailer, build_mailer
 from saudaro_api.errors import install_error_handlers
 from saudaro_api.logging import configure_logging
 from saudaro_api.middleware import BodyLimitMiddleware, RequestContextMiddleware
@@ -69,10 +69,7 @@ def build_services(
     storage: Storage | None = None,
 ) -> Services:
     if mailer is None:
-        if settings.email_provider == "resend" and settings.email_api_key:
-            mailer = ResendMailer(client, settings.email_api_key.get_secret_value(), settings.email_from)
-        else:
-            mailer = ConsoleMailer()
+        mailer = build_mailer(settings, client)
     if breaches is None:
         breaches = (
             HibpBreachChecker(client, settings.breach_check_url) if settings.breach_check_enabled else NoBreachChecker()

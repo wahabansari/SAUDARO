@@ -64,7 +64,7 @@
 
 <section class="band"><div class="wrap">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>RFQ board</b></nav>
-	<h1>Open buying requests</h1>
+		<h1>Open buying requests</h1>
 	<p class="muted" style="margin-top:8px;max-width:640px">Buyers post what they need. Verified stores send a quotation. Buyer contact details stay hidden until you quote.</p>
 </div></section>
 
@@ -76,7 +76,7 @@
 	</div>
 
 	<div class="rq-filters">
-		<button type="button" class="btn btn-o rq-only-sm" onclick={() => (sheet = !sheet)} aria-expanded={sheet}><Funnel size={16} aria-hidden="true" /> Filters{active ? ` (${active})` : ''}</button>
+		<button type="button" class="btn btn-o rq-only-sm" onclick={() => (sheet = !sheet)} aria-expanded={sheet}><Funnel size={16} aria-hidden="true" weight="duotone" /> Filters{active ? ` (${active})` : ''}</button>
 		<div class="rq-filter-set" class:open={sheet}>
 			<label class="inp sel"><span class="sr-only">Category</span>
 				<select value={f.category} onchange={(e) => go({ category: e.currentTarget.value })}>

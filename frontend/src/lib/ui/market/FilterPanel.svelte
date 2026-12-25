@@ -62,7 +62,7 @@
 		{/snippet}
 	{#snippet priceBody()}
 		<div class="col g10">
-			<Select label="Currency" value={value.currency || 'USD'} options={CURRENCIES} onchange={(v) => set({ currency: v })} size="sm" />
+			<Select label="Currency" value={value.currency || 'USD'} options={CURRENCIES} onchange={(v) => set({ currency: v })} fill />
 			<div class="pr">
 				<label class="inp"><span class="sr-only">Lowest price</span><input type="text" inputmode="decimal" placeholder="Min" value={value.price_min} oninput={(e) => later({ price_min: cleanNumber(field(e)) })} onkeydown={(e) => e.key === 'Enter' && set({ price_min: cleanNumber(field(e)) })} /></label>
 				<span class="muted" aria-hidden="true">to</span>
@@ -73,7 +73,7 @@
 	{#snippet moqBody()}
 		<div class="pr">
 			<label class="inp"><span class="sr-only">Largest minimum order</span><input type="text" inputmode="decimal" placeholder="Up to" value={value.moq_max} oninput={(e) => later({ moq_max: cleanNumber(field(e)), moq_unit: value.moq_unit || 'ton' })} /></label>
-			<Select label="Unit" value={value.moq_unit || 'ton'} options={UNITS} onchange={(v) => set({ moq_unit: v })} size="sm" width="104px" />
+			<Select label="Unit" value={value.moq_unit || 'ton'} options={UNITS} onchange={(v) => set({ moq_unit: v })} width="112px" />
 		</div>
 	{/snippet}
 	{#snippet incBody()}
@@ -96,7 +96,7 @@
 	{#snippet leadBody()}
 		<div class="col g10">
 			{#each [['', 'Any'], ['15', 'Up to 15 days'], ['30', 'Up to 30 days'], ['45', 'Up to 45 days']] as [v, label] (v)}
-				<label class="chk rd"><input type="radio" name="lead-{facets ? 'p' : 'd'}" checked={value.lead_days_max === v} onchange={() => set({ lead_days_max: v })} /><span class="bx"><Check size={12} aria-hidden="true" /></span>{label}</label>
+				<label class="chk rd"><input type="radio" name="lead-{facets ? 'p' : 'd'}" checked={value.lead_days_max === v} onchange={() => set({ lead_days_max: v })} /><span class="bx"><Check size={12} aria-hidden="true" weight="duotone" /></span>{label}</label>
 			{/each}
 		</div>
 	{/snippet}

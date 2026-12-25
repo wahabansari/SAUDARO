@@ -28,7 +28,7 @@
 			<div class="rq-dlg-in">
 				<header>
 					<Bits.Title class="md-t">{title}</Bits.Title>
-					<Bits.Close class="mx" aria-label="Close" disabled={busy}><X size={18} aria-hidden="true" /></Bits.Close>
+					<Bits.Close class="mx" aria-label="Close" disabled={busy}><X size={18} aria-hidden="true" weight="duotone" /></Bits.Close>
 				</header>
 				{@render children()}
 			</div>

@@ -51,7 +51,7 @@
 	<Popover.Root bind:open>
 		<Popover.Trigger {disabled} class="dp-t {inField ? 'bare' : ''}" aria-label="{label}{text ? `, ${text}` : ''}">
 			<span class:dp-ph={!text}>{text || 'Select a date'}</span>
-			<CalendarBlank size={16} aria-hidden="true" />
+			<CalendarBlank size={16} aria-hidden="true" weight="duotone" />
 		</Popover.Trigger>
 		<Popover.Portal>
 			<Popover.Content class="dp-pop" sideOffset={6} align="start" collisionPadding={12}>
@@ -97,7 +97,7 @@
 		width: 100%;
 		height: 42px;
 		padding: 0 14px;
-		border: 1px solid var(--line2, #d7e0ee);
+		border: 1px solid var(--line2, #c2cad6);
 		border-radius: 10px;
 		background: #fff;
 		color: var(--ink);

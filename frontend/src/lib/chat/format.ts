@@ -17,3 +17,13 @@ export const dayLabel = (iso: string): string => {
 	return d.toDateString() === y.toDateString() ? 'Yesterday' : short.format(d);
 };
 export const kb = (n: number): string => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
+
+/** Stable avatar colour (t-0 to t-5) from a name. */
+export function tone(name: string): string {
+	let h = 0;
+	for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 6;
+	return `t-${h}`;
+}
+
+export const initials = (name: string): string =>
+	name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';

@@ -69,9 +69,11 @@
 
 <Meta title="Trade glossary" description="Plain definitions of import and export words: Incoterms, HS code, letter of credit, bill of lading, proforma invoice and more." />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[['Guides', '/help#guides']]} current="Trade glossary" />
 	<h1>Trade glossary</h1>
 	<p class="lead">Short, plain definitions of the words you will meet in import and export.</p>
+	</div>
 	<form class="m6-search" role="search" style="margin-top:16px" onsubmit={(e) => { e.preventDefault(); clearTimeout(timer); applied = q; }}>
 		<div class="box">
 			<label class="vh" for="gl-q">Search the glossary</label>

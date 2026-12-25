@@ -33,9 +33,8 @@ export const actions: Actions = {
 			}
 			setSession(cookies, session, parsed.data.keep);
 			if (session.mfa === 'setup') {
-				// This role must have two-step on. They may look around, but the API refuses sensitive actions until it is set up.
+				// This role must have two-step on. They land where they were going; the API refuses sensitive actions until it is set up.
 				setGate(cookies, true);
-				redirect(303, '/account/security?setup=1');
 			}
 		} catch (e) {
 			if (isRedirect(e)) throw e;

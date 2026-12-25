@@ -143,22 +143,25 @@
 />
 
 <div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb">
 		<a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><a href="/catalog">Catalog</a>
 		{#each crumbs as c, i (c.label)}<CaretRight size={13} aria-hidden="true" />{#if c.href && i < crumbs.length - 1}<a href={c.href}>{c.label}</a>{:else}<b>{c.label}</b>{/if}{/each}
 	</nav>
 	<div class="row sp head2">
 		<div>
-			<h1 style="font-size:32px;font-weight:600">{title}</h1>
+						<h1 style="font-size:32px;font-weight:600">{title}</h1>
 			<p class="muted" style="margin-top:4px">{#if total !== null}Showing 1 to {items.length} of {total.toLocaleString('en-US')} listing{total === 1 ? '' : 's'}{:else}Showing 1 to {items.length}, more available{/if}</p>
 		</div>
 		<div class="row g12 wrapf">
 			<button type="button" class="btn btn-o btn-sm filt" onclick={openDrawer}><Funnel size={16} weight="duotone" aria-hidden="true" />Filters{#if activeCount(f)} ({activeCount(f)}){/if}</button>
 			<span class="row g8 sm muted">Sort by
-				<Select label="Sort" size="sm" pill align="end" width="190px" value={f.sort || (f.q ? 'relevant' : 'newest')} options={SORTS.filter(([k]) => k !== 'relevant' || f.q)} onchange={(v) => apply({ ...f, sort: v })} />
+				<Select label="Sort" align="end" width="190px" value={f.sort || (f.q ? 'relevant' : 'newest')} options={SORTS.filter(([k]) => k !== 'relevant' || f.q)} onchange={(v) => apply({ ...f, sort: v })} />
 			</span>
-			<a class="btn btn-o btn-sm hide-md" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={16} weight="duotone" aria-hidden="true" />Post an RFQ</a>
+			<a class="btn btn-o hide-md ant-r" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}><FileText size={16} weight="duotone" aria-hidden="true" />Post an RFQ</a>
 		</div>
+	</div>
+
 	</div>
 
 	<div class="layout">
@@ -167,7 +170,7 @@
 			{#if chips.length}
 				<div class="row g8 wrapf applied" aria-label="Applied filters">
 					{#each chips as c (c.key)}
-						<span class="tag lg chip" animate:flip={{ duration: 150 }}>{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" /></button></span>
+						<span class="tag lg chip" animate:flip={{ duration: 150 }}>{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" weight="duotone" /></button></span>
 					{/each}
 					{#if chips.length > 1}<button type="button" class="lnkb sm b6" onclick={clear}>Clear all</button>{/if}
 				</div>
@@ -177,7 +180,7 @@
 				<div class="card empty col g12">
 					<MagnifyingGlass size={32} weight="duotone" aria-hidden="true" />
 					<h2 style="font-size:20px">No products match these filters</h2>
-					{#if chips.length}<div class="row g8 wrapf" style="justify-content:center">{#each chips as c (c.key)}<span class="tag lg chip">{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" /></button></span>{/each}</div>{/if}
+					{#if chips.length}<div class="row g8 wrapf" style="justify-content:center">{#each chips as c (c.key)}<span class="tag lg chip">{c.label}<button type="button" aria-label="Remove {c.label}" onclick={() => apply(c.remove)}><X size={12} aria-hidden="true" weight="duotone" /></button></span>{/each}</div>{/if}
 					<div class="row g12" style="justify-content:center">
 						{#if !noFilters}<button class="btn btn-p" type="button" onclick={clear}>Clear all filters</button>{/if}
 						<a class="btn btn-o" href="/rfqs/new" onclick={(e) => { e.preventDefault(); gate.show('to post an RFQ'); }}>Post an RFQ</a>
@@ -199,7 +202,7 @@
 {#if drawer}
 	<div class="ovb" onclick={() => (drawer = false)} aria-hidden="true"></div>
 	<div class="drawer" role="dialog" aria-modal="true" aria-label="Filters">
-		<div class="row sp dh"><b style="font-size:17px">Filters</b><button class="ibtn" type="button" aria-label="Close filters" onclick={() => (drawer = false)}><X size={16} aria-hidden="true" /></button></div>
+		<div class="row sp dh"><b style="font-size:17px">Filters</b><button class="ibtn" type="button" aria-label="Close filters" onclick={() => (drawer = false)}><X size={16} aria-hidden="true" weight="duotone" /></button></div>
 		<div class="dbody"><FilterPanel value={draft} {facets} {cats} onchange={change} onclear={() => change({ ...EMPTY, q: f.q })} /></div>
 		<div class="df"><button class="btn btn-p btn-lg w100" type="button" onclick={() => { drawer = false; apply(draft); }}>{draftCount === null ? 'Show products' : `Show ${draftCount.toLocaleString('en-US')}${draftMore ? '+' : ''} product${draftCount === 1 && !draftMore ? '' : 's'}`}</button></div>
 	</div>

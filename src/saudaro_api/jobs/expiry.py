@@ -15,7 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from saudaro_api import audit
 from saudaro_api.config import Settings, get_settings
 from saudaro_api.db.session import Database
-from saudaro_api.email import ConsoleMailer, Email, Mailer, ResendMailer, send_quietly
+from saudaro_api.email import Email, Mailer, send_quietly
+from saudaro_api.email import build_mailer as make_mailer
 from saudaro_api.logging import configure_logging, get_logger
 from saudaro_api.models import Company, CompanyMember, Profile
 from saudaro_api.models_m2 import (
@@ -128,9 +129,7 @@ async def run(database: Database, mailer: Mailer, today: date | None = None) -> 
 
 
 def build_mailer(settings: Settings) -> Mailer:
-    if settings.email_provider == "resend" and settings.email_api_key is not None:
-        return ResendMailer(httpx.AsyncClient(), settings.email_api_key.get_secret_value(), settings.email_from)
-    return ConsoleMailer()
+    return make_mailer(settings, httpx.AsyncClient())
 
 
 async def main() -> None:

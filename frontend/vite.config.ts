@@ -1,8 +1,9 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [tailwindcss(), sveltekit()],
 	// Each Phosphor icon is its own deep import. Letting Vite pre-bundle them one by one makes the dev server
 	// re-optimise and reload the page every time a route imports a new icon, which looked like the loader repeating.
 	optimizeDeps: {

@@ -48,32 +48,29 @@
 
 <Meta title="Plans and pricing" description="Starter is free. Pro and Business add more listings, quotes, invoices and branding. Paid plans are bought by bank transfer." />
 
-<section class="band pr-band">
-	<div class="mesh"><i></i><i></i><i></i></div>
-	<div class="wrap">
+<div class="wrap">
+	<div class="ph">
 		<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><b>Pricing</b></nav>
-		<div class="col g16">
-			<h1>Simple plans for every exporter</h1>
-			<p class="muted" style="max-width:640px">Start free and move up when you need more listings, quotations or branding. Paid plans are paid by bank transfer, and we turn them on when the money arrives.</p>
-			<div class="row g16 wrapf pr-pts">
-				<span class="row g8"><Bank size={18} weight="duotone" aria-hidden="true" />Bank transfer, no card</span>
-				<span class="row g8"><Check size={18} weight="bold" aria-hidden="true" />Free plan never expires</span>
-				<span class="row g8"><ShieldCheck size={18} weight="duotone" aria-hidden="true" />Change plan any time</span>
-			</div>
+		<h1>Simple plans for every exporter</h1>
+		<p class="lead">Start free and move up when you need more listings, quotations or branding. Paid plans are paid by bank transfer, and we turn them on when the money arrives.</p>
+		<div class="row g16 wrapf pr-pts">
+			<span class="row g8"><Bank size={18} weight="duotone" aria-hidden="true" />Bank transfer, no card</span>
+			<span class="row g8"><Check size={18} weight="bold" aria-hidden="true" />Free plan never expires</span>
+			<span class="row g8"><ShieldCheck size={18} weight="duotone" aria-hidden="true" />Change plan any time</span>
 		</div>
 	</div>
-</section>
+</div>
 
-<section class="sec" style="padding-top:40px">
+<section class="sec" style="padding-top:8px">
 	<div class="wrap col g24">
 		<Async promise={data.plans} kind="cards" count={3} what="plans" emptyIcon={CloudSlash} emptyTitle="Plans are not available now" emptyText="Please try again in a minute.">
 			{#snippet children(plans)}
 				<PlanCards {plans} cta={{ href: '/account/plan', label: 'Choose plan' }} />
 
-				<div class="card pr-cmp">
+				<div class="card pr-cmp" id="compare">
 					<div class="row sp wrapf pr-cmp-h">
 						<div><h2>Compare what is included</h2><p class="muted sm">Search a limit or feature to see how the plans differ.</p></div>
-						<label class="inp pr-q"><MagnifyingGlass size={16} aria-hidden="true" /><input type="search" placeholder="Search features" aria-label="Search features" bind:value={q} /></label>
+						<label class="inp pr-q"><MagnifyingGlass size={16} aria-hidden="true" weight="duotone" /><input type="search" placeholder="Search features" aria-label="Search features" bind:value={q} /></label>
 					</div>
 					{#snippet table(list: ReturnType<typeof rows>)}
 						{#if list.length === 0}
@@ -84,7 +81,7 @@
 									<thead><tr><th scope="col">Feature</th>{#each plans as p (p.code)}<th scope="col">{p.name}</th>{/each}</tr></thead>
 									<tbody>
 										{#each list as r (r.label)}
-											<tr><th scope="row">{r.label}</th>{#each r.cells as c, i (i)}<td>{#if c.text}{c.text}{:else if c.on}<Check size={16} weight="bold" aria-label="Included" />{:else}<Minus size={16} class="off" aria-label="Not included" />{/if}</td>{/each}</tr>
+											<tr><th scope="row">{r.label}</th>{#each r.cells as c, i (i)}<td>{#if c.text}{c.text}{:else if c.on}<Check size={16} weight="bold" aria-label="Included" />{:else}<Minus size={16} class="off" aria-label="Not included" weight="duotone" />{/if}</td>{/each}</tr>
 										{/each}
 									</tbody>
 								</table>

@@ -49,10 +49,12 @@
 <Meta title="Sample request" description="Status and delivery of a sample request." noindex />
 
 <div class="rq-page"><div class="wrap" style="max-width:760px">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/samples">Samples</a><span aria-hidden="true">›</span><b>{s.product_title ?? 'Sample'}</b></nav>
 	<div class="rq-head">
 		<div><h1>{s.product_title ?? 'Sample request'}</h1><p>{s.i_am === 'buyer' ? 'Requested from' : 'Requested by'} {s.other.name} on {fmtDate(s.created_at)}</p></div>
 		<span class="chip {SAMPLE_STATUS[s.status]?.tone}">{SAMPLE_STATUS[s.status]?.label ?? s.status}</span>
+	</div>
 	</div>
 
 	<div class="card pad24 col" style="gap:14px">

@@ -62,7 +62,6 @@
 		letter-spacing: 0.5em;
 		text-align: center;
 		background: #fff;
-		font-variant-numeric: tabular-nums;
 	}
 	input:focus-visible {
 		outline: 2px solid var(--brand);

@@ -16,6 +16,8 @@ export const load: PageServerLoad = async (ctx) => {
 		return { state: 'ok' as const, share, stats, days };
 	} catch (e) {
 		if (e instanceof ApiError && (e.code === 'STORE_NOT_LIVE' || e.code === 'NO_STORE')) return { state: e.code === 'NO_STORE' ? ('none' as const) : ('draft' as const), share: null, stats: null, days };
+		// A buying-only company has no store: say so instead of showing an error page.
+		if (e instanceof ApiError && e.code === 'FORBIDDEN') return { state: 'buyer' as const, share: null, stats: null, days };
 		throw e;
 	}
 };

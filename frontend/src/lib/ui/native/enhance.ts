@@ -19,6 +19,7 @@ function enhance(el: Element) {
 	host.style.display = 'contents';
 	el.after(host);
 	el.classList.add('np-hidden');
+	el.setAttribute('data-np-hidden', '');
 	el.setAttribute('tabindex', '-1');
 	el.setAttribute('aria-hidden', 'true');
 	const instance = isDate
@@ -58,6 +59,7 @@ export function installNativeEnhancer(): () => void {
 			void unmount(t.instance);
 			t.host.remove();
 			el.classList.remove('np-hidden');
+			el.removeAttribute('data-np-hidden');
 		}
 		tracked.clear();
 	};

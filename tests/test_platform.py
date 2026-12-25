@@ -35,7 +35,7 @@ def test_oversized_body_is_refused(client: TestClient) -> None:
 
 
 def test_docs_are_off_in_production() -> None:
-    prod = make_settings(environment="production", email_provider="resend", email_api_key="k")
+    prod = make_settings(environment="production", email_provider="mailtrap", email_api_key="k")
     client = TestClient(create_app(prod))
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404

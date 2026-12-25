@@ -61,10 +61,10 @@
 	<div class="wrap">
 		<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><CaretRight size={13} aria-hidden="true" /><b>Stores</b></nav>
 		<div class="col g16">
-			<h1>{verifiedOnly ? 'Verified exporters and manufacturers' : 'Exporters and manufacturers'}</h1>
+						<h1>{verifiedOnly ? 'Verified exporters and manufacturers' : 'Exporters and manufacturers'}</h1>
 			<p class="muted" style="font-size:17px;max-width:720px">Open a store to see its certificates, shipping record and live listings. Each badge shows how far the store has been checked.</p>
 			<div class="row g12 wrapf" style="margin-top:4px">
-				<div class="inp" style="max-width:420px;flex:1"><MagnifyingGlass size={18} aria-hidden="true" /><input type="search" placeholder="Search stores or products" aria-label="Search stores" bind:value={text} oninput={typed} maxlength="80" /></div>
+				<div class="inp" style="max-width:420px;flex:1"><MagnifyingGlass size={18} aria-hidden="true" weight="duotone" /><input type="search" placeholder="Search stores or products" aria-label="Search stores" bind:value={text} oninput={typed} maxlength="80" /></div>
 				<label class="row g8 sm"><input type="checkbox" checked={verifiedOnly} onchange={(e) => go({ level: e.currentTarget.checked ? '2' : '' })} />Verified (Level 2+) only</label>
 			</div>
 			<div class="chiprow" role="group" aria-label="Category">

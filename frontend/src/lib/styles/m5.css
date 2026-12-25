@@ -4,7 +4,7 @@
 .iv-tile:hover{border-color:var(--brand);text-decoration:none}
 .iv-tile.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--ring)}
 .iv-tile small{color:var(--muted);font-size:12.5px}
-.iv-tile b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.iv-tile b{font-size:22px;font-weight:600}
 .iv-tile em{font-style:normal;font-size:12.5px;color:var(--muted)}
 .iv-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .iv-row{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1fr auto;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;color:inherit;text-decoration:none;transition:border-color var(--t-fast),background var(--t-fast)}
@@ -32,11 +32,11 @@
 .iv-items th{font-size:12.5px;color:var(--muted);text-align:left;padding:0 6px 6px;font-weight:600}
 .iv-items td{padding:4px 6px;vertical-align:top}
 .iv-items .inp{height:40px}
-.iv-items td.amt{text-align:right;padding-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.iv-items td.amt{text-align:right;padding-top:14px;white-space:nowrap}
 .iv-items tr.new{animation:od-in .18s var(--ease-out)}
 .iv-tot{display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:var(--s1);border-radius:var(--r-lg);transition:opacity var(--t-base)}
 .iv-tot.busy{opacity:.6}
-.iv-tot div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.iv-tot div{display:flex;justify-content:space-between;gap:12px}
 .iv-tot .t{font-weight:700;font-size:18px;border-top:1px solid var(--line2);padding-top:8px;margin-top:2px}
 .iv-tot small{color:var(--muted)}
 .iv-prev{position:sticky;top:96px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -65,7 +65,7 @@
 .iv-paper table{width:100%;border-collapse:collapse;margin:8px 0 14px}
 .iv-paper th{background:#f3f4f6;font-size:11.5px;text-align:left;padding:6px 8px}
 .iv-paper td{padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}
-.iv-paper .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.iv-paper .n{text-align:right;white-space:nowrap}
 .iv-paper .sum{margin-left:auto;width:300px}
 .iv-paper .sum div{display:flex;justify-content:space-between;padding:3px 0}
 .iv-paper .sum .t{font-weight:700;font-size:16px;border-top:2px solid #111;margin-top:4px;padding-top:6px}

@@ -24,14 +24,22 @@
 
 <Meta title="Share your store" description="Links, QR code and a quote button for your store." noindex />
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/sell">Seller area</a><span aria-hidden="true">›</span><b>Share</b></nav>
 	<div class="od-head"><div><h1>Share your store</h1><p>Send buyers straight to your store. We count visits from each link.</p></div></div>
+	</div>
 
 	{#if data.state !== 'ok' || !s}
 		<div class="card rq-empty">
-			<h2>{data.state === 'none' ? 'Open your store first' : 'Your store is not live yet'}</h2>
-			<p>{data.state === 'none' ? 'Create your store, then come back to share it.' : 'Publish your store and your links will appear here.'}</p>
-			<a class="btn btn-p" href="/sell/store">Go to store settings</a>
+			{#if data.state === 'buyer'}
+				<h2>Your company does not have a store</h2>
+				<p>Store links are for exporters and manufacturers. As a buyer you can invite other companies instead.</p>
+				<a class="btn btn-p" href="/seller/invite">Invite companies</a>
+			{:else}
+				<h2>{data.state === 'none' ? 'Open your store first' : 'Your store is not live yet'}</h2>
+				<p>{data.state === 'none' ? 'Create your store, then come back to share it.' : 'Publish your store and your links will appear here.'}</p>
+				<a class="btn btn-p" href="/sell/store">Go to store settings</a>
+			{/if}
 		</div>
 	{:else}
 		<div class="sh-grid">

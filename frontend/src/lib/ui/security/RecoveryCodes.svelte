@@ -36,9 +36,9 @@
 		{#each codes as c (c)}<li><code>{c}</code></li>{/each}
 	</ul>
 	<div class="row g8 wrapf">
-		<Button variant="outline" size="sm" onclick={copy}><Copy size={16} aria-hidden="true" /> Copy</Button>
-		<Button variant="outline" size="sm" onclick={download}><DownloadSimple size={16} aria-hidden="true" /> Download .txt</Button>
-		<Button variant="outline" size="sm" onclick={print}><Printer size={16} aria-hidden="true" /> Print</Button>
+		<Button variant="outline" size="sm" onclick={copy}><Copy size={16} aria-hidden="true" weight="duotone" /> Copy</Button>
+		<Button variant="outline" size="sm" onclick={download}><DownloadSimple size={16} aria-hidden="true" weight="duotone" /> Download .txt</Button>
+		<Button variant="outline" size="sm" onclick={print}><Printer size={16} aria-hidden="true" weight="duotone" /> Print</Button>
 	</div>
 	<label class="saved-chk"><input type="checkbox" bind:checked={saved} /> I have saved these codes</label>
 </div>

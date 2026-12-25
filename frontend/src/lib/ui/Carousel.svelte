@@ -51,7 +51,7 @@
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		border: 1px solid var(--line, #e8eef7);
+		border: 1px solid var(--line, #dce2ea);
 		background: #fff;
 		color: var(--ink);
 		box-shadow: 0 8px 24px -8px rgba(11, 27, 58, 0.35);

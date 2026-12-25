@@ -72,9 +72,11 @@
 <Meta title="{d.number} · Problem reports" description="A problem report." noindex />
 
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/disputes">Problem reports</a><span aria-hidden="true">›</span><b>{d.number}</b></nav>
 	<div class="od-head">
 		<div><h1>{d.number} <StatusChip kind="dispute" status={d.status} /></h1><p>{DISPUTE_KINDS[d.kind] ?? d.kind} · Order <a href="/orders/{d.order_id}">{d.order_number}</a> · {d.my_side === d.raised_by ? 'You reported it' : 'Reported against you'}</p></div>
+	</div>
 	</div>
 
 	{#if d.status === 'resolved'}

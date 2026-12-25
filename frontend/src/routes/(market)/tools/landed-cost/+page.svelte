@@ -1,4 +1,6 @@
 <script lang="ts">
+	import InfoTip from '$lib/ui/InfoTip.svelte';
+	import Select from '$lib/ui/Select.svelte';
 	import { untrack, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -159,9 +161,11 @@
 
 <Meta title="Landed cost calculator" description="Add freight, insurance, duty and tax to the supplier price and see the real cost of an import, with the date of every rate." noindex={data.hasQuery} />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[['Tools', '/tools/landed-cost']]} current="Landed cost calculator" />
 	<h1>Landed cost calculator</h1>
 	<p class="lead">See what an import really costs once freight, insurance, duty and tax are added to the supplier price.</p>
+	</div>
 	<p class="note">Estimates only. Your numbers stay in this page and are not stored unless you save an estimate.</p>
 
 	{#if !lc || !options}
@@ -172,49 +176,49 @@
 
 		<div class="m6-tool">
 			<form onsubmit={(e) => e.preventDefault()} novalidate>
-				<section class="card m6-sec" aria-labelledby="c1"><h2 id="c1"><span class="m6-num" aria-hidden="true">1</span>Product and price</h2>
-					<div class="m6-f"><label for="lc-name">Product name <span class="note">(optional)</span></label><input id="lc-name" class="m6-in" bind:value={lc.s.productName} oninput={() => lc.edit()} maxlength="120" dir="auto" />{#if lc.errors.productName}<span class="err">{lc.errors.productName}</span>{/if}</div>
-					<div class="m6-f"><label for="lc-hs">HS code <span class="note">(optional)</span></label>
-						<div style="display:flex;gap:8px"><input id="lc-hs" class="m6-in" class:bad={lc.errors.hsCode} inputmode="numeric" value={lc.s.hsCode ? showHs(lc.s.hsCode) : ''} oninput={hsInput} maxlength="7" placeholder="1006.30" aria-invalid={!!lc.errors.hsCode} /><Button variant="outline" onclick={() => (pick = true)}>Find HS code</Button></div>
+				<section class="card m6-sec" aria-labelledby="c1"><h2 id="c1">Product and price</h2>
+					<div class="m6-f"><div class="m6-lr"><label for="lc-name">Product name <span class="note">(optional)</span></label><InfoTip label="Product name" text="A name for your own reference. It is saved with the estimate." /></div><input id="lc-name" class="m6-in" bind:value={lc.s.productName} oninput={() => lc.edit()} maxlength="120" dir="auto" />{#if lc.errors.productName}<span class="err">{lc.errors.productName}</span>{/if}</div>
+					<div class="m6-f"><div class="m6-lr"><label for="lc-hs">HS code <span class="note">(optional)</span></label><InfoTip label="HS code" text="The international product code used by customs. It lets us look up the duty rate. Use Find HS code if unsure." /></div>
+						<div class="m6-ig"><input id="lc-hs" class="m6-in" class:bad={lc.errors.hsCode} inputmode="numeric" value={lc.s.hsCode ? showHs(lc.s.hsCode) : ''} oninput={hsInput} maxlength="7" placeholder="1006.30" aria-invalid={!!lc.errors.hsCode} /><Button variant="outline" onclick={() => (pick = true)}>Find HS code</Button></div>
 						{#if lc.errors.hsCode}<span class="err">{lc.errors.hsCode}</span>{/if}
 						{#if hsInfo}<span class="hint"><b>What this code means:</b> {hsInfo.plain_words ?? hsInfo.parts[2]?.title}{#if hsDuty} · Duty {hsDuty.pct}% in {countryName} (checked {dayText(hsDuty.checked_on)}){/if}</span>{/if}
 					</div>
 					<div class="m6-row">
-						<MoneyField label="Quantity" bind:value={lc.s.quantity} error={lc.errors.quantity} onedit={() => lc.edit()} />
-						<div class="m6-f"><label for="lc-unit">Unit</label><select id="lc-unit" class="m6-in" bind:value={lc.s.unit} onchange={() => lc.edit()}>{#each options.units as u (u.code)}<option value={u.code}>{u.label}</option>{/each}</select>{#if unitChanged}<span class="hint">Check your price per {lc.s.unit}</span>{/if}</div>
+						<MoneyField label="Quantity" tip="How much you are buying, in the unit chosen on the right." bind:value={lc.s.quantity} error={lc.errors.quantity} onedit={() => lc.edit()} />
+						<div class="m6-f"><div class="m6-lr"><label for="lc-unit">Unit of measure</label><InfoTip label="Unit of measure" text="The unit your quantity and supplier price are quoted in, for example tonne or kilogram." /></div><select id="lc-unit" class="m6-in" bind:value={lc.s.unit} onchange={() => lc.edit()}>{#each options.units as u (u.code)}<option value={u.code}>{u.label}</option>{/each}</select>{#if unitChanged}<span class="hint">Check your price per {lc.s.unit}</span>{/if}</div>
 					</div>
-					<MoneyField label="Price per {lc.s.unit}" bind:value={lc.s.price} currency={lc.s.priceCurrency} currencies={options.currencies} error={lc.errors.price} onedit={() => lc.edit()} oncurrency={(c) => lc.setCurrency(c)} suffix="/ {lc.s.unit}" />
+					<MoneyField label="Supplier price (per {lc.s.unit})" tip="The price your supplier quotes for one unit, before freight, insurance, duty and tax." bind:value={lc.s.price} currency={lc.s.priceCurrency} currencies={options.currencies} error={lc.errors.price} onedit={() => lc.edit()} oncurrency={(c) => lc.setCurrency(c)} suffix="/ {lc.s.unit}" />
 				</section>
 
-				<section class="card m6-sec" aria-labelledby="c2"><h2 id="c2"><span class="m6-num" aria-hidden="true">2</span>Shipping</h2>
-					<div class="m6-f"><label for="lc-term">Trade term</label><select id="lc-term" class="m6-in" bind:value={lc.s.incoterm} onchange={() => lc.edit()}>{#each options.incoterms as t (t.code)}<option value={t.code}>{t.code} · {t.name}</option>{/each}</select>
+				<section class="card m6-sec" aria-labelledby="c2"><h2 id="c2">Shipping</h2>
+					<div class="m6-f"><div class="m6-lr"><label for="lc-term">Trade term (Incoterm)</label><InfoTip label="Trade term" text="Decides who pays for freight, insurance and duty. For example FOB: the buyer pays freight; CIF: the seller pays freight and insurance." /></div><select id="lc-term" class="m6-in" bind:value={lc.s.incoterm} onchange={() => lc.edit()}>{#each options.incoterms as t (t.code)}<option value={t.code}>{t.code} · {t.name}</option>{/each}</select>
 						{#key lc.s.incoterm}<span class="hint bar-in">{termHelp} <a href="/guides/incoterms#term-{lc.s.incoterm}">Read more</a></span>{/key}</div>
 					<div class="m6-row">
-						<PortCombobox label="Origin port" optional bind:value={lc.s.originPort} onpick={() => lc.edit()} />
-						<PortCombobox label="Destination port" bind:value={lc.s.destinationPort} error={lc.errors.destinationPort} onpick={() => lc.edit()} />
+						<PortCombobox label="Origin port" tip="The port where the goods are loaded on the ship." optional bind:value={lc.s.originPort} onpick={() => lc.edit()} />
+						<PortCombobox label="Destination port" tip="The port where the goods arrive. Duty, tax and local charges are worked out for this country." bind:value={lc.s.destinationPort} error={lc.errors.destinationPort} onpick={() => lc.edit()} />
 					</div>
 					<div class="m6-row">
-						<div class="m6-f"><label for="lc-ct">Container <span class="note">(optional)</span></label><select id="lc-ct" class="m6-in" bind:value={lc.s.containerType} onchange={() => lc.edit()}><option value="">Not set</option>{#each options.containers as c (c.code)}<option value={c.code}>{c.label}</option>{/each}</select></div>
-						<MoneyField label="Number of containers" bind:value={lc.s.containers} error={lc.errors.containers} onedit={() => lc.edit()} hint={lc.result?.containers ? `${lc.result.containers} ${lc.result.containers === 1 ? 'container' : 'containers'} needed` : undefined} action={lc.result?.containers && lc.s.freightMode === 'per_container' ? { label: 'Use this number', run: () => { lc.s.containers = String(lc.result?.containers ?? ''); lc.edit(); } } : null} />
+						<div class="m6-f"><div class="m6-lr"><label for="lc-ct">Container type <span class="note">(optional)</span></label><InfoTip label="Container type" text="Used to estimate how many containers your quantity needs." /></div><select id="lc-ct" class="m6-in" bind:value={lc.s.containerType} onchange={() => lc.edit()}><option value="">Not set</option>{#each options.containers as c (c.code)}<option value={c.code}>{c.label}</option>{/each}</select></div>
+						<MoneyField label="Number of containers" tip="How many containers will carry the goods. Needed when freight is quoted per container." bind:value={lc.s.containers} error={lc.errors.containers} onedit={() => lc.edit()} hint={lc.result?.containers ? `${lc.result.containers} ${lc.result.containers === 1 ? 'container' : 'containers'} needed` : undefined} action={lc.result?.containers && lc.s.freightMode === 'per_container' ? { label: 'Use this number', run: () => { lc.s.containers = String(lc.result?.containers ?? ''); lc.edit(); } } : null} />
 					</div>
 					<div>
-						<MoneyField label="Freight" bind:value={lc.s.freight} currency={lc.s.freightCurrency} currencies={options.currencies} error={lc.errors.freight} disabled={!lc.active.freight} hint={lc.active.freight ? undefined : `Included in the supplier price with ${lc.s.incoterm}`} onedit={() => lc.edit()} oncurrency={(c) => { lc.s.freightCurrency = c; lc.edit(); }} />
+						<MoneyField label="Freight cost" tip="Sea or air freight charged to move the goods from the origin port to the destination port." bind:value={lc.s.freight} currency={lc.s.freightCurrency} currencies={options.currencies} error={lc.errors.freight} disabled={!lc.active.freight} hint={lc.active.freight ? undefined : `Included in the supplier price with ${lc.s.incoterm}`} onedit={() => lc.edit()} oncurrency={(c) => { lc.s.freightCurrency = c; lc.edit(); }} />
 						<fieldset style="border:0;padding:0;margin:6px 0 0;display:flex;gap:14px" disabled={!lc.active.freight}><legend class="vh">Freight is</legend>
 							<label><input type="radio" bind:group={lc.s.freightMode} value="total" onchange={() => lc.edit()} /> Total</label><label><input type="radio" bind:group={lc.s.freightMode} value="per_container" onchange={() => lc.edit()} /> Per container</label></fieldset>
 					</div>
 					<div class="m6-row">
-						<MoneyField label="Insurance" percent bind:value={lc.s.insurancePct} suffix="%" error={lc.errors.insurancePct} disabled={!lc.active.insurance} hint={lc.active.insurance ? (lc.s.insurancePct === '0.3' ? 'Default. Of goods plus freight' : 'Of goods plus freight') : `Included in the supplier price with ${lc.s.incoterm}`} onedit={() => lc.edit()} />
-						<MoneyField label="Local charges" bind:value={lc.s.localCharges} currency={lc.s.localCurrency} currencies={options.currencies} error={lc.errors.localCharges} disabled={!lc.active.local} hint={lc.active.local ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} oncurrency={(c) => { lc.s.localCurrency = c; lc.edit(); }} />
+						<MoneyField label="Insurance (% of value)" tip="Cargo insurance as a percentage of goods value plus freight. 0.3% is a common default." percent bind:value={lc.s.insurancePct} suffix="%" error={lc.errors.insurancePct} disabled={!lc.active.insurance} hint={lc.active.insurance ? (lc.s.insurancePct === '0.3' ? 'Default. Of goods plus freight' : 'Of goods plus freight') : `Included in the supplier price with ${lc.s.incoterm}`} onedit={() => lc.edit()} />
+						<MoneyField label="Local charges (port, handling)" tip="Port fees, terminal handling, customs clearance and delivery charges paid at the destination." bind:value={lc.s.localCharges} currency={lc.s.localCurrency} currencies={options.currencies} error={lc.errors.localCharges} disabled={!lc.active.local} hint={lc.active.local ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} oncurrency={(c) => { lc.s.localCurrency = c; lc.edit(); }} />
 					</div>
 				</section>
 
-				<section class="card m6-sec" aria-labelledby="c3"><h2 id="c3"><span class="m6-num" aria-hidden="true">3</span>Duty and tax</h2>
+				<section class="card m6-sec" aria-labelledby="c3"><h2 id="c3">Duty and tax</h2>
 					<div class="m6-row">
-						<MoneyField label="Duty rate" percent bind:value={lc.s.dutyPct} suffix="%" placeholder={dutyHint ?? 'From the tariff'} error={lc.errors.dutyPct} disabled={!lc.active.duty} hint={lc.active.duty ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} action={lc.s.dutyPct ? { label: 'Reset to tariff', run: () => { lc.s.dutyPct = ''; lc.edit(); } } : null} />
-						<MoneyField label="VAT or tax rate" percent bind:value={lc.s.taxPct} suffix="%" placeholder={taxHint ?? 'From the tariff'} error={lc.errors.taxPct} disabled={!lc.active.tax} hint={lc.active.tax ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} action={lc.s.taxPct ? { label: 'Reset to tariff', run: () => { lc.s.taxPct = ''; lc.edit(); } } : null} />
+						<MoneyField label="Import duty rate" tip="Customs duty charged by the destination country. Leave empty to use the rate from the tariff for your HS code." percent bind:value={lc.s.dutyPct} suffix="%" placeholder={dutyHint ?? 'From the tariff'} error={lc.errors.dutyPct} disabled={!lc.active.duty} hint={lc.active.duty ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} action={lc.s.dutyPct ? { label: 'Reset to tariff', run: () => { lc.s.dutyPct = ''; lc.edit(); } } : null} />
+						<MoneyField label="VAT / sales tax rate" tip="VAT or sales tax charged on import. Leave empty to use the standard rate for the destination country." percent bind:value={lc.s.taxPct} suffix="%" placeholder={taxHint ?? 'From the tariff'} error={lc.errors.taxPct} disabled={!lc.active.tax} hint={lc.active.tax ? undefined : 'Included in the supplier price'} onedit={() => lc.edit()} action={lc.s.taxPct ? { label: 'Reset to tariff', run: () => { lc.s.taxPct = ''; lc.edit(); } } : null} />
 					</div>
 					{#if lc.basis}<p class="note">Customs value is worked out on the {lc.basis} basis.</p>{/if}
-					<div class="m6-f"><label for="lc-show">Show in</label><select id="lc-show" class="m6-in" bind:value={lc.s.showIn} onchange={() => lc.edit()}>{#each options.currencies as c (c)}<option>{c}</option>{/each}</select></div>
+					<div class="m6-f"><div class="m6-lr"><label for="lc-show">Show result in</label><InfoTip label="Show result in" text="The currency used for the final landed cost. Rates are converted using the latest saved exchange rates." /></div><Select id="lc-show" fill label="Show result in" bind:value={lc.s.showIn} onchange={() => lc.edit()} options={options.currencies.map((c): [string, string] => [c, c])} /></div>
 				</section>
 				<Button variant="text" onclick={reset}>Reset the form</Button>
 			</form>

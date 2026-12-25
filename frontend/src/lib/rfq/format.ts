@@ -7,7 +7,19 @@ export const CERTS: Array<[string, string]> = [
 	['halal', 'Halal'], ['haccp', 'HACCP'], ['iso22000', 'ISO 22000'], ['globalgap', 'GlobalG.A.P.'],
 	['organic', 'Organic'], ['brcgs', 'BRCGS'], ['ce', 'CE']
 ];
-export const PAYMENT_TERMS = ['L/C at sight', 'T/T 30% advance, 70% against copy of documents', 'T/T after delivery', 'D/P', 'Open account 30 days'];
+export const PAYMENT_TERMS = [
+	'L/C at sight', 'L/C at 30 days', 'L/C at 60 days', 'T/T 100% advance', 'T/T 50% advance, 50% before shipment',
+	'T/T 30% advance, 70% against copy of documents', 'T/T after delivery', 'D/P (documents against payment)', 'D/A (documents against acceptance)',
+	'Open account 30 days', 'Open account 60 days'
+];
+export const CUSTOM_PAYMENT = '__custom';
+/** A few words per Incoterm, shown beside its name in the dropdown. */
+export const INCOTERM_TAGS: Record<string, string> = {
+	EXW: 'Buyer collects at seller\'s door', FCA: 'Seller hands over to your carrier', CPT: 'Seller pays freight to destination',
+	CIP: 'Freight and insurance paid by seller', DAP: 'Seller delivers to your place', DPU: 'Delivered and unloaded',
+	DDP: 'Seller delivers and pays duties', FAS: 'Seller delivers alongside the ship', FOB: 'Seller loads on your ship',
+	CFR: 'Seller pays sea freight', CIF: 'Seller pays freight and insurance'
+};
 export const COUNTRY_LIST = COUNTRIES;
 
 export const HINTS: Record<string, string> = {

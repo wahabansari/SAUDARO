@@ -22,6 +22,7 @@ def _roomy_plan(monkeypatch: pytest.MonkeyPatch) -> None:
 
 PUBLIC = {
     ("POST", "/v1/auth/signup"),
+    ("POST", "/v1/auth/password-check"),
     ("POST", "/v1/auth/verify-email"),
     ("POST", "/v1/auth/resend-verification"),
     ("POST", "/v1/auth/login"),

@@ -1,11 +1,13 @@
 """Outgoing email: verify and reset links, invitations and security notices. Supabase sends none of them."""
 
 from dataclasses import dataclass, field
+from email.utils import parseaddr
 from typing import Protocol
 
 import httpx
 from jinja2 import Environment
 
+from saudaro_api.config import Settings
 from saudaro_api.logging import get_logger
 
 log = get_logger(__name__)
@@ -56,19 +58,30 @@ class ConsoleMailer:
         log.info("email_console", to_domain=message.to.rpartition("@")[2], subject=message.subject, body=message.text)
 
 
-class ResendMailer:
-    def __init__(self, client: httpx.AsyncClient, api_key: str, sender: str) -> None:
+class MailtrapMailer:
+    """Mailtrap REST API. With `sandbox_inbox_id` the message lands in that Email Sandbox inbox (testing, nobody
+    receives it); without it the message is sent for real, which needs a verified sending domain."""
+
+    def __init__(
+        self, client: httpx.AsyncClient, api_key: str, sender: str, sandbox_inbox_id: str | None = None
+    ) -> None:
         self._client = client
         self._api_key = api_key
         self._sender = sender
+        self._url = (
+            f"https://sandbox.api.mailtrap.io/api/send/{sandbox_inbox_id}"
+            if sandbox_inbox_id
+            else "https://send.api.mailtrap.io/api/send"
+        )
 
     async def send(self, message: Email) -> None:
+        name, address = parseaddr(self._sender)
         response = await self._client.post(
-            "https://api.resend.com/emails",
+            self._url,
             headers={"Authorization": f"Bearer {self._api_key}"},
             json={
-                "from": self._sender,
-                "to": [message.to],
+                "from": {"email": address, **({"name": name} if name else {})},
+                "to": [{"email": message.to}],
                 "subject": message.subject,
                 "text": message.text,
                 "html": message.html,
@@ -77,6 +90,14 @@ class ResendMailer:
             timeout=10.0,
         )
         response.raise_for_status()
+
+
+def build_mailer(settings: Settings, client: httpx.AsyncClient) -> Mailer:
+    """The one place that turns settings into a mailer. No token means the log, never a silent half setup."""
+    token = settings.email_api_key.get_secret_value() if settings.email_api_key else ""
+    if settings.email_provider == "mailtrap" and token:
+        return MailtrapMailer(client, token, settings.email_from, settings.email_sandbox_inbox_id or None)
+    return ConsoleMailer()
 
 
 def invitation_email(*, to: str, inviter: str, company: str, role: str, link: str) -> Email:

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { untrack } from 'svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import Field from '$lib/ui/rfq/FormField.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
@@ -256,7 +257,9 @@
 
 	{#if sent}
 		<div class="card od-card ok" style="align-items:flex-start">
+			<div class="ph">
 			<h1 style="font-size:24px">Invoice sent</h1>
+			</div>
 			<p><b>{sent.number}</b> for <b>{formatMoney(sent.total, sent.currency)}</b> was sent to the client. A PDF copy is kept on the invoice and on the order.</p>
 			<div class="row g8"><a class="btn btn-p" href="/invoices/{sent.id}">View invoice</a><a class="btn btn-o" href="/invoices">All invoices</a></div>
 		</div>
@@ -368,8 +371,8 @@
 							{#each SWATCHES as c (c)}<label style="background:{c}" title={c}><input type="radio" name="acc" value={c} checked={form.accent_color === c} onchange={() => { if (locked('accent')) { planLimit.show('PLAN_FEATURE', 'Accent colours are not part of your plan.', { feature: 'accent' }); } else { form.accent_color = c; touch(); } }} aria-label="Colour {c}" />{#if form.accent_color === c}✓{/if}</label>{/each}
 						</div>
 					</div>
-					<label class="chk"><input type="checkbox" bind:checked={form.show_qr} onchange={touch} /><span class="bx"></span><span>Show a QR code that opens the verification page</span></label>
-					<label class="chk"><input type="checkbox" checked={form.show_signature} onchange={(e) => { if (locked('signature')) { e.currentTarget.checked = false; planLimit.show('PLAN_FEATURE', 'Signatures are not part of your plan.', { feature: 'signature' }); } else { form.show_signature = e.currentTarget.checked; touch(); } }} /><span class="bx"></span><span>Add signature{locked('signature') ? ' (Pro plan needed)' : ''}</span></label>
+					<label class="row g8"><Switch checked={form.show_qr} label="Show a QR code" onchange={(v) => { form.show_qr = v; touch(); }} /><span>Show a QR code that opens the verification page</span></label>
+					<label class="row g8"><Switch checked={form.show_signature} label="Add signature" onchange={(v) => { if (locked('signature')) { planLimit.show('PLAN_FEATURE', 'Signatures are not part of your plan.', { feature: 'signature' }); } else { form.show_signature = v; touch(); } }} /><span>Add signature{locked('signature') ? ' (Pro plan needed)' : ''}</span></label>
 					{#if form.show_signature}<Field label="Signatory name" error={fieldErrors.signatory_name}>{#snippet children({ id })}<div class="inp"><input {id} bind:value={form.signatory_name} oninput={touch} maxlength="120" /></div>{/snippet}</Field>{/if}
 					<p class="od-note">Logo, signature and stamp are set in <a href="/account/plan">your invoice settings</a>.</p>
 				</section>

@@ -143,7 +143,7 @@
 		<div class="card pad24 col g12" style="align-items:center;text-align:center">
 			<h3 style="align-self:flex-start">Share</h3>
 			{#if qr}<img src={qr} alt="QR code that opens this passport" width="160" height="160" />{/if}
-			<div class="row g8" style="width:100%"><span class="inp grow" style="height:38px;overflow:hidden"><span class="xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{url}</span></span><button class="btn btn-o btn-sm" type="button" onclick={copy}><Copy size={14} aria-hidden="true" />Copy</button></div>
+			<div class="row g8" style="width:100%"><span class="inp grow" style="height:38px;overflow:hidden"><span class="xs" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{url}</span></span><button class="btn btn-o btn-sm" type="button" onclick={copy}><Copy size={14} aria-hidden="true" weight="duotone" />Copy</button></div>
 		</div>
 	</aside>
 </div>

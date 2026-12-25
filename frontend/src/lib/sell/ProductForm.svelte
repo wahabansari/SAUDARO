@@ -2,6 +2,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import FormField from '$lib/ui/rfq/FormField.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import { ApiFail, call, describe, upload, type FieldErrors } from '$lib/rfq/client';
 	import { CERTS, COUNTRY_LIST, CURRENCIES, INCOTERMS, UNITS } from '$lib/rfq/format';
@@ -161,7 +162,7 @@
 
 	<fieldset class="card ac-card" disabled={!canEdit}>
 		<h2>Price and order size</h2>
-		<label class="row g8"><input type="checkbox" bind:checked={onRequest} /> Price on request</label>
+		<label class="row g8"><Switch bind:checked={onRequest} label="Price on request" /> Price on request</label>
 		{#if !onRequest}
 			<div class="rq-two">
 				<FormField label="Currency">{#snippet children({ id })}<div class="inp sel"><select {id} bind:value={currency}>{#each CURRENCIES as c (c)}<option>{c}</option>{/each}</select></div>{/snippet}</FormField>
@@ -169,7 +170,7 @@
 				<FormField label="Lowest price per unit" optional error={errors.price_min}>{#snippet children({ id })}<div class="inp"><input {id} inputmode="decimal" bind:value={pmin} /></div>{/snippet}</FormField>
 				<FormField label="Highest price per unit" optional error={errors.price_max}>{#snippet children({ id })}<div class="inp"><input {id} inputmode="decimal" bind:value={pmax} /></div>{/snippet}</FormField>
 			</div>
-			<label class="row g8"><input type="checkbox" bind:checked={negotiable} /> Price is negotiable</label>
+			<label class="row g8"><Switch bind:checked={negotiable} label="Price is negotiable" /> Price is negotiable</label>
 		{/if}
 		<div class="rq-two">
 			<FormField label="Minimum order" optional error={errors.moq_qty}>{#snippet children({ id })}<div class="inp"><input {id} inputmode="decimal" bind:value={moq} /></div>{/snippet}</FormField>
@@ -196,8 +197,8 @@
 			<FormField label="Lead time from (days)" optional error={errors.lead_time_min_days}>{#snippet children({ id })}<div class="inp"><input {id} inputmode="numeric" bind:value={leadMin} /></div>{/snippet}</FormField>
 			<FormField label="Lead time to (days)" optional error={errors.lead_time_max_days}>{#snippet children({ id })}<div class="inp"><input {id} inputmode="numeric" bind:value={leadMax} /></div>{/snippet}</FormField>
 		</div>
-		<label class="row g8"><input type="checkbox" bind:checked={samples} /> Samples available</label>
-		<label class="row g8"><input type="checkbox" bind:checked={lc} /> Accepts letter of credit</label>
+		<label class="row g8"><Switch bind:checked={samples} label="Samples available" /> Samples available</label>
+		<label class="row g8"><Switch bind:checked={lc} label="Accepts letter of credit" /> Accepts letter of credit</label>
 		<fieldset class="fld"><legend>Certifications</legend><div class="chips">{#each CERTS as [v, l] (v)}<button type="button" class="chip" class:on={certs.includes(v)} aria-pressed={certs.includes(v)} onclick={() => (certs = toggle(certs, v))}>{l}</button>{/each}</div></fieldset>
 	</fieldset>
 

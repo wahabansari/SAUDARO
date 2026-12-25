@@ -402,7 +402,7 @@ The notification page in Module 1 shows channels called WhatsApp, SMS and quiet 
 
 **Email rules**
 
-- Sent through Resend or Brevo with a Jinja2 template per kind; every email is short, has one button that opens the page, and never includes message text, prices of other companies, attachments or contact details. It says “New message from Al Noor Rice Mills” and nothing more.
+- Sent through Mailtrap with a Jinja2 template per kind; every email is short, has one button that opens the page, and never includes message text, prices of other companies, attachments or contact details. It says “New message from Al Noor Rice Mills” and nothing more.
 - A “Manage notifications” link and a one click unsubscribe header (`List-Unsubscribe`) are in every email except security mail.
 - The worker (Railway cron, every minute) takes up to 100 queued rows, sends them, marks them `sent`, and retries failures after 1, 5 and 30 minutes before marking `failed`. Sending the same row twice is prevented by a status update under a row lock.
 
@@ -435,7 +435,7 @@ Modules 1 and 2 libraries stay. Module 3 adds only what the new work needs.
 | `filetype` and `pikepdf` (Module 2) | Upload checks for PDF, JPG, PNG | Same steps as Module 2, section 7 |
 | `openpyxl` | Check XLSX attachments safely | Open in read-only mode with `keep_vba=False` to confirm the file is a valid workbook with no macros; nothing is evaluated or converted |
 | `secrets` (standard library) | Private RFQ link tokens | `secrets.token_urlsafe(32)`, only the SHA-256 is stored |
-| `Jinja2` and Resend or Brevo client (Module 1) | Email templates and sending | One template per notification kind, plain text and HTML |
+| `Jinja2` and Mailtrap client (Module 1) | Email templates and sending | One template per notification kind, plain text and HTML |
 | `zoneinfo` (standard library) | Quiet hours and deadlines in the user’s time zone | All times are stored in UTC and converted on display |
 | `pycountry` (Module 2) | Country and port checks | Destination country codes |
 | `tenacity` | Retries for email sending | `@retry(wait=wait_exponential(...), stop=stop_after_attempt(3))` around the provider call, outside any database transaction |

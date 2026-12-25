@@ -34,6 +34,8 @@ from saudaro_api.schemas import (
     LoginIn,
     LogoutIn,
     Message,
+    PasswordCheckIn,
+    PasswordCheckOut,
     RefreshIn,
     ResetPasswordIn,
     SessionOut,
@@ -57,10 +59,18 @@ def _link_invalid() -> AppError:
     return AppError("AUTH_LINK_INVALID", "This link has expired or was already used.", 400)
 
 
+@router.post("/password-check", response_model=PasswordCheckOut)
+async def password_check(body: PasswordCheckIn, request: Request, svc: Svc, session: DbSession) -> PasswordCheckOut:
+    """Lets the sign-up form warn before the last step. Only a 5 character hash prefix leaves the server."""
+    await hit_or_refuse(session, ratelimit.PASSWORD_CHECK_PER_IP, client_ip(request) or "unknown")
+    return PasswordCheckOut(breached=await svc.breaches.is_breached(body.password))
+
+
 @router.post("/signup", status_code=202, response_model=Message)
 async def signup(body: SignupIn, request: Request, svc: Svc, session: DbSession) -> Message:
     await hit_or_refuse(session, ratelimit.SIGNUP_PER_IP, client_ip(request) or "unknown")
-    await check_new_password(svc.breaches, body.password)
+    if not body.allow_weak_password:  # the person saw the warning and kept the password
+        await check_new_password(svc.breaches, body.password)
     try:
         user_id = await svc.auth.create_user(body.email, body.password, confirmed=False)
     except EmailAlreadyExists:
@@ -252,7 +262,7 @@ async def reset_password(body: ResetPasswordIn, request: Request, svc: Svc, sess
 
 @router.post("/change-password", status_code=204, response_class=Response)
 async def change_password(
-    body: ChangePasswordIn, request: Request, svc: Svc, session: DbSession, user: mfa_core.StepUp
+    body: ChangePasswordIn, request: Request, svc: Svc, session: DbSession, user: SignedIn
 ) -> Response:
     if not user.email:
         raise AppError("AUTH_SESSION_ENDED", "Sign in again.", 401)

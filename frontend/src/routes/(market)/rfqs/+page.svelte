@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ListSkeleton from '$lib/ui/ListSkeleton.svelte';
+	import { navigating } from '$app/state';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
@@ -9,6 +11,7 @@
 	import Plus from 'phosphor-svelte/lib/Plus';
 
 	let { data } = $props();
+	const loading = $derived(Boolean(navigating.to?.url.pathname === '/rfqs'));
 	const c = $derived(data.list.counts);
 	const tabs = $derived([
 		{ id: 'all', label: 'All', n: null as number | null },
@@ -43,10 +46,12 @@
 <Meta title="My RFQs" description="Your requests for quotation." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>My RFQs</b></nav>
 	<div class="rq-head">
 		<div><h1>My RFQs</h1><p>Post a request, compare quotations, and pick a store.</p></div>
 		<a class="btn btn-p" href="/rfqs/new"><Plus size={16} weight="bold" aria-hidden="true" /> Post RFQ</a>
+	</div>
 	</div>
 
 	{#if everything}
@@ -66,7 +71,9 @@
 			<label class="inp" style="max-width:320px;flex:1"><span class="sr-only">Search my RFQs</span><input type="search" placeholder="Search by product" bind:value={text} oninput={typed} maxlength="60" /></label>
 		</div>
 
-		{#if data.list.items.length === 0}
+		{#if loading}
+			<ListSkeleton kind="rows" count={5} />
+		{:else if data.list.items.length === 0}
 			<div class="card rq-empty"><h2>No RFQs here</h2><p>{data.q ? 'Nothing matches that search.' : 'Nothing in this tab yet.'}</p></div>
 		{:else}
 			<div class="card rq-table">

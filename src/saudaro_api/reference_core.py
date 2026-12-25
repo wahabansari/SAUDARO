@@ -149,8 +149,26 @@ _TEXT_SEARCH = text(
 async def hs_search(
     session: AsyncSession, raw: str, group: str | None, country: str | None, limit: int
 ) -> dict[str, Any]:
-    q = search_query(raw)
     rows: list[Any]
+    if not raw.strip() and group:
+        # No words typed, only a product group picked: list the codes of that group.
+        stmt = (
+            select(HsCode.code6, HsCode.description, HsCode.plain_words, HsCode.examples, HsCode.group_slug)
+            .where(HsCode.group_slug == group)
+            .order_by(HsCode.code6)
+            .limit(MAX_HITS)
+        )
+        rows = list((await session.execute(stmt)).all())
+        duties = await _duties(session, [r.code6 for r in rows[:limit]], country)
+        items = [
+            {
+                "code": r.code6, "description": r.description, "plain_words": r.plain_words, "examples": list(r.examples or []),
+                "group": r.group_slug, "duty": _duty_out(duties.get((r.code6, country))) if country else None,
+            }
+            for r in rows[:limit]
+        ]  # fmt: skip
+        return {"query": "", "total": len(rows), "items": items}
+    q = search_query(raw)
     digits = re.sub(r"[.\s]", "", q)
     if re.fullmatch(r"[0-9.]+", q) and 2 <= len(digits) <= 6:
         stmt = (

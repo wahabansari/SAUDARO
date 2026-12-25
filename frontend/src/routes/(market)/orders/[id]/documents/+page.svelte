@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Disclosure from '$lib/ui/Disclosure.svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import FileText from 'phosphor-svelte/lib/FileText';
@@ -150,7 +151,7 @@
 							<span class="prov od-note">{PROVIDERS[s.provider] ?? s.provider}</span>
 							<StatusChip kind="doc" status={s.status} />
 							<span class="od-actions">
-								{#if s.file}<Button variant="outline" size="sm" onclick={() => void view(s)}><FileText size={14} aria-hidden="true" /> View</Button>{/if}
+								{#if s.file}<Button variant="outline" size="sm" onclick={() => void view(s)}><FileText size={14} aria-hidden="true" weight="duotone" /> View</Button>{/if}
 								{#if s.needs_acceptance && s.file && write && !(o.my_side === 'buyer' ? s.file.accepted_by_buyer : s.file.accepted_by_seller)}<Button size="sm" onclick={() => void accept(s)} loading={acc.busy}>Accept</Button>{/if}
 								{#if s.can_upload && write && !['completed', 'cancelled'].includes(o.status)}<Button variant={s.file ? 'outline' : 'primary'} size="sm" onclick={() => start(s)}>{s.file ? 'Replace' : 'Upload'}</Button>{/if}
 							</span>
@@ -171,7 +172,7 @@
 		<Alert variant="warning">Uploaded. We found {warnings.length === 1 ? 'a warning' : 'warnings'}: {warnings.map((w) => RULES[w.rule] ?? w.rule).join(', ')}. You can fix it with a new version.</Alert>
 	{:else}
 		<FileDrop purpose="document" label="File" accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx" maxMb={15} bind:token bind:name={fname} error={act.fields.file_token} />
-		<label class="row g8"><input type="checkbox" bind:checked={draft} /> This is a draft</label>
+		<label class="row g8"><Switch bind:checked={draft} label="This is a draft" /> This is a draft</label>
 		<div class="od-two">
 			<Field label="Issue date" optional error={act.fields.issue_date}>{#snippet children({ id })}<div class="inp"><input {id} type="date" max={new Date().toISOString().slice(0, 10)} bind:value={issueDate} /></div>{/snippet}</Field>
 			<Field label="Reference number" optional error={act.fields.reference_no}>{#snippet children({ id })}<div class="inp"><input {id} bind:value={ref} maxlength="60" autocomplete="off" /></div>{/snippet}</Field>

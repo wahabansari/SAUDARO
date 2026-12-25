@@ -64,7 +64,7 @@
 <div class="od-file">
 	<span class="lbl" id="{id}-l">{label}</span>
 	{#if phase === 'done' && name}
-		<div class="od-chipf"><CheckCircle size={18} weight="fill" class="ok" aria-hidden="true" /><span class="name">{name}</span><button type="button" class="linkbtn" onclick={clear} aria-label="Remove {name}"><X size={16} aria-hidden="true" /></button></div>
+		<div class="od-chipf"><CheckCircle size={18} weight="fill" class="ok" aria-hidden="true" /><span class="name">{name}</span><button type="button" class="linkbtn" onclick={clear} aria-label="Remove {name}"><X size={16} aria-hidden="true" weight="duotone" /></button></div>
 	{:else}
 		<div
 			class="od-drop"
@@ -82,7 +82,7 @@
 			{#if phase === 'sending'}
 				<div role="progressbar" aria-label="Uploading" class="od-bar" style="margin:8px 0"><i style="animation:rq-sk 1.2s linear infinite"></i></div>Uploading…
 			{:else}
-				<UploadSimple size={22} aria-hidden="true" /><div>Drop a file or <u>choose one</u></div><small>{allowed.join(' ').replace(/\./g, '').toUpperCase()}, up to {maxMb} MB</small>
+				<UploadSimple size={22} aria-hidden="true" weight="duotone" /><div>Drop a file or <u>choose one</u></div><small>{allowed.join(' ').replace(/\./g, '').toUpperCase()}, up to {maxMb} MB</small>
 			{/if}
 		</div>
 		<input bind:this={input} type="file" {accept} hidden onchange={(e) => void pick(e.currentTarget.files?.[0])} />

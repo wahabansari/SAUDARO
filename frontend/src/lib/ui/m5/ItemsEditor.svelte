@@ -39,9 +39,9 @@
 				<td style="width:100px"><div class="inp"><select aria-label="Unit, item {i + 1}" bind:value={it.unit} onchange={onchange} {disabled}>{#each UNITS as u (u)}<option>{u}</option>{/each}</select></div></td>
 				<td style="width:120px"><div class="inp" class:bad={errors[`items.${i}.unit_price`]}><input aria-label="Unit price, item {i + 1}" bind:value={it.unit_price} oninput={onchange} inputmode="decimal" {disabled} /></div></td>
 				<td class="amt od-num">{amounts[i] ? formatMoney(amounts[i], currency) : ''}</td>
-				<td style="width:44px"><button type="button" class="btn btn-t btn-sm" aria-label="Remove item {i + 1}" disabled={disabled || items.length <= 1} onclick={() => remove(i)}><Trash size={16} aria-hidden="true" /></button></td>
+				<td style="width:44px"><button type="button" class="btn btn-t btn-sm" aria-label="Remove item {i + 1}" disabled={disabled || items.length <= 1} onclick={() => remove(i)}><Trash size={16} aria-hidden="true" weight="duotone" /></button></td>
 			</tr>
 		{/each}
 	</tbody>
 </table>
-<div><button type="button" class="btn btn-o btn-sm" onclick={add} disabled={disabled || items.length >= MAX}><Plus size={14} aria-hidden="true" /> Add item</button>{#if items.length >= MAX}<span class="od-note"> Up to 50 items.</span>{/if}</div>
+<div><button type="button" class="btn btn-o btn-sm" onclick={add} disabled={disabled || items.length >= MAX}><Plus size={14} aria-hidden="true" weight="duotone" /> Add item</button>{#if items.length >= MAX}<span class="od-note"> Up to 50 items.</span>{/if}</div>

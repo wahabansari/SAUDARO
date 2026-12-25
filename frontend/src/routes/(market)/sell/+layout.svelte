@@ -11,7 +11,10 @@
 <Meta title="Seller area" description="Set up your store, products, certificates and verification." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
+		<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>Seller area</b></nav>
 	<div class="rq-head"><div><h1>Seller area</h1><p>{data.me.company?.legal_name ?? ''}</p></div>{#if data.store?.slug && data.store.status === 'published'}<a class="btn btn-o" href="/s/{data.store.slug}">View public store</a>{/if}</div>
+	</div>
 	{#if !data.isSeller}
 		<div class="card rq-empty"><h2>Selling needs an exporter company</h2><p>Your company is registered as an importer. Change its business type to “Exporter” or “Importer and exporter” to open a store.</p><a class="btn btn-p" href="/account/company">Open company settings</a></div>
 	{:else}

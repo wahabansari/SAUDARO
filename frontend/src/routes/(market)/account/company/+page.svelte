@@ -73,7 +73,7 @@
 	<Alert variant="info">You are not part of a company yet.</Alert>
 {:else}
 	<section class="card ac-card">
-		<div class="row g8" style="justify-content:space-between"><h2>Company</h2><span class="chip {c.status === 'active' ? 'ok' : ''}">{c.status}</span></div>
+		<div class="row g8" style="justify-content:space-between"><h2>Company details</h2><span class="chip {c.status === 'active' ? 'ok' : ''}">{c.status}</span></div>
 		{#if !canEdit}<Alert variant="info">Only owners and admins can change company details.</Alert>{/if}
 		<form class="col" style="gap:16px" onsubmit={(e) => { e.preventDefault(); void save(); }} novalidate>
 			{#if banner}<Alert variant="error">{banner}</Alert>{/if}

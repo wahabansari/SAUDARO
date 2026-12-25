@@ -2,6 +2,7 @@
 	import { invalidateAll, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import Meta from '$lib/ui/market/Meta.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
@@ -160,6 +161,7 @@
 <Meta title={r.number ? `RFQ ${r.number}` : 'RFQ'} description="Your request for quotation." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/rfqs">My RFQs</a><span aria-hidden="true">›</span><b>{r.number ?? 'Draft'}</b></nav>
 
 	<div class="rq-head">
@@ -170,7 +172,7 @@
 		</div>
 		{#if open}
 			<div class="row g8" style="flex-wrap:wrap">
-				<a class="btn btn-o" href="/rfqs/{r.id}/edit" aria-disabled={!canAct} class:disabled={!canAct}><PencilSimple size={16} aria-hidden="true" /> Edit RFQ</a>
+				<a class="btn btn-o" href="/rfqs/{r.id}/edit" aria-disabled={!canAct} class:disabled={!canAct}><PencilSimple size={16} aria-hidden="true" weight="duotone" /> Edit RFQ</a>
 				<button type="button" class="btn btn-o" disabled={!canAct} title={canAct ? undefined : 'Your role cannot do this'} onclick={() => { extendTo = ''; show('extend'); }}>Extend deadline</button>
 				{#if r.visibility === 'private_link'}<button type="button" class="btn btn-o" disabled={!canAct} onclick={() => show('link')}>New private link</button>{/if}
 				{#if r.quote_count === 0}<button type="button" class="btn btn-o" disabled={!canAct} onclick={() => show('cancel')}>Cancel RFQ</button>{/if}
@@ -179,6 +181,7 @@
 		{:else if r.status === 'expired' || r.status === 'closed'}
 			<a class="btn btn-o" href="/rfqs/new">Post a similar RFQ</a>
 		{/if}
+	</div>
 	</div>
 
 	{#if reason}<div class="rq-banner info" style="margin-bottom:16px">{reason} Quotations stay readable, but nothing can change.</div>{/if}
@@ -216,9 +219,10 @@
 				{#if r.events.length === 0}
 					<div class="card rq-empty"><h2>No activity yet</h2></div>
 				{:else}
-					<ul class="rq-ev card pad">
-						{#each r.events as e, i (i)}<li><span class="dot" style="margin-top:7px;flex:none"></span><span>{EVENT_TEXT[e.kind] ?? e.kind}<small>{fmtDateTime(e.created_at)}</small></span></li>{/each}
-					</ul>
+					<section class="card rq-act"><h3>Activity</h3>
+						<ol class="rq-tl">
+							{#each r.events as e, i (i)}<li><span class="pt" aria-hidden="true"></span><div><b>{EVENT_TEXT[e.kind] ?? e.kind}</b></div><time>{fmtDateTime(e.created_at)}</time></li>{/each}
+						</ol></section>
 				{/if}
 			{/if}
 		</div>
@@ -274,7 +278,7 @@
 			<FormField label="Your answer" error={fieldErr.answer} count={[answerText.length, 1000]}>
 				{#snippet children({ id, invalid })}<div class="inp ta" class:bad={invalid}><textarea {id} rows="4" bind:value={answerText} maxlength="1100"></textarea></div>{/snippet}
 			</FormField>
-			<label class="chk"><input type="checkbox" bind:checked={answerPublic} /><span class="bx" aria-hidden="true"></span>Show this answer to every store that quotes</label>
+			<label class="row g8"><Switch bind:checked={answerPublic} label="Show this answer to every store that quotes" />Show this answer to every store that quotes</label>
 		{/if}
 	</div>
 	<footer>

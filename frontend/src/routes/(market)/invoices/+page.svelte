@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import Disclosure from '$lib/ui/Disclosure.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -43,10 +44,12 @@
 <Meta title="Invoices" description="Proforma and commercial invoices for your orders." noindex />
 
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><b>Invoices</b></nav>
 	<div class="od-head">
 		<div><h1>Invoices</h1><p>Invoices from your orders. Payments go directly between the two companies; Saudaro does not take them.</p></div>
 		{#if issued}<a class="btn btn-p" href="/invoices/new">Create invoice</a>{/if}
+	</div>
 	</div>
 
 	{#if data.hasOther || !issued}
@@ -77,8 +80,8 @@
 	<div class="od-tabs" role="navigation" aria-label="Invoice filters">
 		{#each TABS as [key, label] (key)}<a href={href({ status: key || null, cursor: null })} class:on={data.status === key} aria-current={data.status === key ? 'page' : undefined}>{label}</a>{/each}
 	</div>
-	<form class="search" role="search" onsubmit={(e) => { e.preventDefault(); search(); }} style="max-width:420px;margin:0 0 16px">
-		<input type="search" bind:value={q} oninput={search} placeholder="Search number or client" aria-label="Search invoices" maxlength="60" />
+	<form role="search" onsubmit={(e) => { e.preventDefault(); search(); }} style="max-width:420px;margin:0 0 16px">
+		<label class="inp"><MagnifyingGlass size={16} aria-hidden="true" weight="duotone" /><input type="search" bind:value={q} oninput={search} placeholder="Search number or client" aria-label="Search invoices" maxlength="60" /></label>
 	</form>
 
 	{#if !data.page.items.length}

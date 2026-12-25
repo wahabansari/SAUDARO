@@ -73,7 +73,7 @@
 			{cooldown > 0 ? `Send again in ${cooldown}s` : form?.sent ? 'Send the link again' : 'Send reset link'}
 		</Button>
 	</form>
-	<p class="alt"><a href="/login"><ArrowLeft size={14} /> Back to sign in</a></p>
+	<p class="alt"><a href="/login"><ArrowLeft size={14} weight="duotone" /> Back to sign in</a></p>
 </AuthLayout>
 
 <style>

@@ -2,7 +2,7 @@
 	import StateMessage from '$lib/ui/StateMessage.svelte';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
+	import { page, navigating } from '$app/state';
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import Callout from '$lib/ui/m6/Callout.svelte';
@@ -17,6 +17,7 @@
 	let q = $state('');
 	$effect.pre(() => { q = data.q; });
 	let hint = $state(false);
+	const loading = $derived(Boolean(navigating.to && navigating.to.url.pathname === page.url.pathname));
 	let busy = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const nameOf = (c: string) => data.countries.find((x) => x.country === c)?.name ?? c;
@@ -58,14 +59,11 @@
 
 <Meta title="HS code finder" description="Search a product in everyday words and find its HS code, with plain explanations and typical import duty with its checked date." noindex={data.hasQuery} />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[['Tools', '/tools/hs-code-finder']]} current="HS code finder" />
 	<h1>HS code finder</h1>
-	<p class="lead">Every product has an HS code. Customs uses it to decide the duty. Search in everyday words.</p>
-	<p class="note">Results are a guide, not customs advice. Confirm with your customs agent.</p>
-
-	{#if data.missing}<div style="margin-top:12px"><Alert variant="warning">We could not find that code. Search for the product below.</Alert></div>{/if}
-
-	<form class="m6-search" role="search" style="margin-top:16px" onsubmit={submit}>
+	<p class="lead">Every product has an HS code. Customs uses it to decide the import duty. Type your product in everyday words and we will find the code.</p>
+	<form class="m6-search hs-bar" role="search" onsubmit={submit}>
 		<div class="box">
 			<label class="vh" for="hs-q">Search a product</label>
 			<input id="hs-q" type="search" inputmode="search" enterkeyhint="search" maxlength="80" placeholder="Search a product, for example basmati rice" bind:value={q} oninput={type} />
@@ -74,12 +72,18 @@
 			<label class="vh" for="hs-c">Destination country</label>
 			<select id="hs-c" class="m6-in" value={data.country} onchange={(e) => go({ country: e.currentTarget.value })}>{#each data.countries as c (c.country)}<option value={c.country}>Duty in {c.name}</option>{/each}</select>
 		</div>
-		<Button type="submit" size="lg">Search</Button>
+		<Button type="submit">Search</Button>
 	</form>
+	<ol class="hs-steps"><li><b>1</b>Type your product</li><li><b>2</b>Pick the closest code</li><li><b>3</b>See duty and use it in a quote or RFQ</li></ol>
+	</div>
+	<p class="note hs-note">Results are a guide, not customs advice. Confirm with your customs agent.</p>
+
+	{#if data.missing}<div style="margin-top:12px"><Alert variant="warning">We could not find that code. Search for the product below.</Alert></div>{/if}
+
 	{#if hint}<p class="note" role="status">Type at least 2 letters</p>{/if}
 
 	{#if data.groups.length}
-		<fieldset style="border:0;padding:0;margin:0"><legend class="note" style="margin-top:12px">Product group</legend>
+		<fieldset class="hs-groups"><legend>Narrow by product group</legend>
 			<div class="m6-chips" role="radiogroup" aria-label="Product group">
 				<label><input type="radio" name="grp" checked={!data.group} onchange={() => go({ group: '', code: '' })} />All</label>
 				{#each data.groups as g (g.slug)}<label><input type="radio" name="grp" checked={data.group === g.slug} onchange={() => go({ group: g.slug, code: '' })} />{g.label}</label>{/each}
@@ -87,28 +91,28 @@
 		</fieldset>
 	{/if}
 
-	<div class="m6-hs" style="margin-top:8px">
+	<div class="m6-hs hs-main">
 		<section aria-labelledby="hs-res">
-			{#if data.q.length < 2}
+			{#if loading}
+				<h2 id="hs-res">Searching…</h2>
+				<div class="hs-grid">{#each [0, 1, 2, 3, 4, 5] as n (n)}<div class="hs-card"><i class="sk-i w40"></i><i class="sk-i"></i><i class="sk-i w70"></i></div>{/each}</div>
+			{:else if data.q.length < 2 && !data.group}
 				<h2 id="hs-res">Search a product in everyday words</h2>
-				<p class="muted" style="margin:8px 0">Try one of these:</p>
+				<p class="muted" style="margin:10px 0 14px">No idea what to type? Try one of these:</p>
 				<div style="display:flex;gap:8px;flex-wrap:wrap">{#each EXAMPLES as w (w)}<Button variant="outline" size="sm" onclick={() => example(w)}>{w}</Button>{/each}</div>
 			{:else if data.searchFailed}
 				<Alert variant="error">We could not search now. <a href="/tools/hs-code-finder?q={encodeURIComponent(data.q)}">Try again</a>.</Alert>
 			{:else if data.search}
 				<h2 id="hs-res">{data.search.total} matching {data.search.total === 1 ? 'code' : 'codes'}</h2>
-				<p class="note" aria-live="polite">Showing results for "{data.q}"</p>
-				<div class="m6-list" style="margin-top:12px">
+				<p class="note" aria-live="polite">{data.q ? `Showing results for "${data.q}"` : 'Showing codes in this product group'}</p>
+				<div class="hs-grid">
 					{#each data.search.items as h (h.code)}
-						<div class="m6-hsrow" class:sel={data.code === h.code}>
-							<div style="min-width:0">
-								<code>{showHs(h.code)}</code>
-								<div><b style="overflow-wrap:anywhere">{h.description}</b></div>
-								{#if h.plain_words}<p class="muted" style="font-size:14px">{h.plain_words}</p>{/if}
-								{#if h.examples.length}<p class="note">{h.examples.slice(0, 3).join(', ')}</p>{/if}
-								<p class="note">{#if h.duty}Duty {h.duty.pct}% in {nameOf(h.duty.country)} (checked {dayText(h.duty.checked_on)}){:else}Ask your customs agent{/if}</p>
-							</div>
-							{#if data.code === h.code}<span class="m6-pill">Selected</span>{:else}<Button variant="outline" size="sm" onclick={() => go({ code: h.code }, true)}>Use this</Button>{/if}
+						<div class="hs-card" class:sel={data.code === h.code}>
+							<div class="top"><code>{showHs(h.code)}</code>{#if h.duty}<span class="duty">Duty {h.duty.pct}%</span>{:else}<span class="duty none">Duty: ask agent</span>{/if}</div>
+							<b class="name">{h.description}</b>
+							{#if h.plain_words}<p class="plain">{h.plain_words}</p>{/if}
+							<p class="meta">{#if h.duty}in {nameOf(h.duty.country)} · checked {dayText(h.duty.checked_on)}{/if}{#if h.examples.length}{h.duty ? ' · ' : ''}e.g. {h.examples.slice(0, 2).join(', ')}{/if}</p>
+							{#if data.code === h.code}<span class="m6-pill">Selected</span>{:else}<Button variant="outline" size="sm" onclick={() => go({ code: h.code }, true)}>Use this code</Button>{/if}
 						</div>
 					{:else}
 						<StateMessage icon={MagnifyingGlass} title="No codes found" text="Try a simpler word like rice or cotton." />

@@ -10,8 +10,8 @@
 	--s0: #ffffff;
 	--s1: #f6f9ff;
 	--s2: #f0f5fe;
-	--line: #e8eef7;
-	--line2: #d7e0ee;
+	--line: #dce2ea;
+	--line2: #c2cad6;
 	--navy: #0b1b3a;
 	--navy2: #13306b;
 	--ok: #14683f;
@@ -36,4 +36,8 @@
 	--t-fast: 150ms;
 	--t-base: 240ms;
 	--font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+	--band: radial-gradient(ellipse 50% 90% at 12% 0%, rgba(156, 200, 255, 0.85), transparent 72%), radial-gradient(ellipse 42% 80% at 88% 30%, rgba(201, 184, 255, 0.75), transparent 72%), radial-gradient(ellipse 38% 70% at 52% 110%, rgba(191, 230, 255, 0.9), transparent 72%), #f0f5ff;
 }

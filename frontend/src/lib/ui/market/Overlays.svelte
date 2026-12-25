@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { stack, kindOf, NOTICE_TITLE } from '$lib/ui/stack';
+	import WarningCircle from 'phosphor-svelte/lib/WarningCircle';
+	import CheckCircle from 'phosphor-svelte/lib/CheckCircle';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
@@ -42,7 +45,7 @@
 					{#each Array(4) as _, i (i)}
 						{#if compare.slugs[i]}
 							<span class="slot on">{compare.names[compare.slugs[i]] ?? compare.slugs[i]}
-								<button type="button" aria-label="Remove" onclick={() => compare.remove(compare.slugs[i])}><X size={12} aria-hidden="true" /></button></span>
+								<button type="button" aria-label="Remove" onclick={() => compare.remove(compare.slugs[i])}><X size={12} aria-hidden="true" weight="duotone" /></button></span>
 						{:else}<span class="slot"></span>{/if}
 					{/each}
 				</span>
@@ -67,9 +70,14 @@
 	</div>
 {/if}
 
-<div class="toasts" role="status" aria-live="polite">
-	{#each toasts.items as t (t.id)}<div class="toast" transition:fly={{ x: 40, duration: 200 }}>{t.text}</div>{/each}
-</div>
+{#each toasts.items as t (t.id)}
+	{@const k = kindOf(t.text)}
+	<div use:stack class="nt {k}" role="status">
+		<span class="nt-ic" aria-hidden="true">{#if k === 'error'}<WarningCircle size={22} weight="fill" />{:else}<CheckCircle size={22} weight="fill" />{/if}</span>
+		<div class="nt-b"><b>{NOTICE_TITLE[k]}</b><div>{t.text}</div></div>
+		<i class="nt-t" style="animation-duration:4000ms"></i>
+	</div>
+{/each}
 
 <style>
 	.tray {
@@ -115,23 +123,6 @@
 		border-top: 1px solid var(--line2);
 		padding: 16px 0;
 		box-shadow: 0 -12px 30px -18px #1a2b3c55;
-	}
-	.toasts {
-		position: fixed;
-		right: 20px;
-		bottom: 20px;
-		z-index: 300;
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-	.toast {
-		background: var(--ink);
-		color: #fff;
-		padding: 12px 16px;
-		border-radius: 12px;
-		font-size: 13.5px;
-		box-shadow: 0 16px 30px -16px #000a;
 	}
 	@media (max-width: 640px) {
 		.tray .row.g12 > b,

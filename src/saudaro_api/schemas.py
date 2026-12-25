@@ -41,6 +41,8 @@ class SignupIn(Strict):
     email: Email
     password: Password
     accepted_terms: bool
+    # The person was told the password is weak or has leaked and chose to keep it. Length still applies.
+    allow_weak_password: bool = False
     # Typed before sign-in is possible, so they are accepted here. All optional.
     job_title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = None
     phone: Phone | None = None
@@ -67,6 +69,14 @@ class VerifyEmailIn(Strict):
 
 class EmailOnlyIn(Strict):
     email: Email
+
+
+class PasswordCheckIn(Strict):
+    password: Password
+
+
+class PasswordCheckOut(BaseModel):
+    breached: bool
 
 
 class LoginIn(Strict):

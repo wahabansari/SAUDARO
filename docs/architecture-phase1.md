@@ -54,7 +54,7 @@ Supabase Auth
 Stores users and password hashes, issues JWTs, sends verify and reset emails
 
 Email sender
-Resend or Brevo
+Mailtrap
 Supabase sends login emails through its SMTP; FastAPI sends invitation and notice emails through the provider API
 
 File storage
@@ -589,7 +589,7 @@ email-validator (used by Pydantic)
 Lower-case emails before saving or comparing
 
 Emails we send
-Resend or Brevo API, with Jinja2 templates
+Mailtrap REST API, with Jinja2 templates
 Autoescape on. Plain templates for invitation, password changed and new member notices
 
 Photo upload

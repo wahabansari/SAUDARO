@@ -89,14 +89,21 @@
 		<div class="body">
 			<ol class="steps" aria-label="Progress"><li class="on">1 Scan</li><li>2 Confirm</li><li>3 Save codes</li></ol>
 			{#if error}<Alert variant="error">{error}</Alert>{/if}
-			<p>Open Google Authenticator, Microsoft Authenticator or Authy and scan this code.</p>
-			<div class="scan">
-				{#if qr}<img src={qr} alt="QR code for your authenticator app" width="180" height="180" />{:else}<div class="ph" aria-busy="true"></div>{/if}
-				<div class="manual">
-					<small>Cannot scan? Type this key into the app.</small>
-					<div class="key"><code>{secret || '…'}</code><button type="button" class="ibtn" aria-label="Copy key" disabled={!secret} onclick={copySecret}><Copy size={16} aria-hidden="true" /></button></div>
+			{#if !qr && !error}
+				<div class="sk" aria-busy="true" aria-label="Preparing your code">
+					<i class="sk-l w80"></i><i class="sk-l w60"></i>
+					<div class="scan"><i class="sk-box"></i><div class="manual"><i class="sk-l w40"></i><i class="sk-l w100 tall"></i></div></div>
 				</div>
-			</div>
+			{:else}
+				<p>Open Google Authenticator, Microsoft Authenticator or Authy and scan this code.</p>
+				<div class="scan">
+					{#if qr}<img src={qr} alt="QR code for your authenticator app" width="180" height="180" />{/if}
+					<div class="manual">
+						<small>Cannot scan? Type this key into the app.</small>
+						<div class="key"><code>{secret || '…'}</code><button type="button" class="ibtn" aria-label="Copy key" disabled={!secret} onclick={copySecret}><Copy size={16} aria-hidden="true" weight="duotone" /></button></div>
+					</div>
+				</div>
+			{/if}
 		</div>
 		<footer><Button variant="outline" onclick={() => (open = false)}>Cancel</Button><Button disabled={!qr} onclick={() => (step = 2)}>Next</Button></footer>
 	{:else if step === 2}
@@ -122,11 +129,14 @@
 	.steps li { padding: 4px 10px; border-radius: 999px; background: var(--s2, #f4f6fb); }
 	.steps li.on { background: var(--tint-l, #e8efff); color: var(--navy2, #13306b); font-weight: 600; }
 	.scan { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-	.scan img, .ph { width: 180px; height: 180px; border: 1px solid var(--line, #e3e7f0); border-radius: 12px; background: #fff; }
-	.ph { animation: pulse 1.2s ease-in-out infinite; }
-	@keyframes pulse { 50% { opacity: 0.5; } }
+	.scan img { width: 180px; height: 180px; border: 1px solid var(--line, #e3e7f0); border-radius: 12px; background: #fff; }
+	.sk { display: flex; flex-direction: column; gap: 12px; }
+	.sk-l, .sk-box { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--s2, #f4f6fb) 25%, #fff 50%, var(--s2, #f4f6fb) 75%); background-size: 200% 100%; animation: shim 1.2s linear infinite; }
+	.sk-l { height: 14px; } .sk-l.tall { height: 40px; } .w100 { width: 100%; } .w80 { width: 80%; } .w60 { width: 60%; } .w40 { width: 40%; }
+	.sk-box { width: 180px; height: 180px; border-radius: 12px; }
+	@keyframes shim { to { background-position: -200% 0; } }
 	.manual { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
 	.key { display: flex; gap: 8px; align-items: center; background: var(--s2, #f4f6fb); border: 1px solid var(--line, #e3e7f0); border-radius: 10px; padding: 8px 10px; }
 	.key code { font: 600 13px ui-monospace, monospace; word-break: break-all; flex: 1; letter-spacing: 0.06em; }
-	@media (prefers-reduced-motion: reduce) { .ph { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .sk-l, .sk-box { animation: none; } }
 </style>

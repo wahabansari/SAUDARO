@@ -4,7 +4,7 @@ cached with Cache-Control and a weak ETag. They only read the reference tables, 
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
 from saudaro_api import ratelimit
 from saudaro_api import reference_core as rc
@@ -101,11 +101,14 @@ async def hs_groups(request: Request, session: DbSession) -> Response:
 
 @router.get("/hs/search", dependencies=[limited(ratelimit.REF_SEARCH)])
 async def hs_search(
-    request: Request, session: DbSession, q: Search, group: Annotated[str | None, Query(pattern=r"^[a-z0-9-]{2,40}$")] = None,
+    request: Request, session: DbSession, group: Annotated[str | None, Query(pattern=r"^[a-z0-9-]{2,40}$")] = None,
     country: Country = None, limit: Annotated[int, Query(ge=1, le=25)] = 10,
+    q: Annotated[str, Query(max_length=200)] = "",
 ) -> Response:  # fmt: skip
+    if not q.strip() and not group:
+        raise HTTPException(422, "Type a word or pick a product group.")
     found = await rc.hs_search(session, q, group, country, limit)
-    if not found["items"]:
+    if q.strip() and not found["items"]:
         await rc.note_miss(session, found["query"])
     return cached_json(request, found, 300)
 

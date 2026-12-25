@@ -141,7 +141,7 @@
 							<button type="button" aria-expanded={isOpen} aria-controls="st-{s.id}" onclick={() => { if (s.status === 'locked') tip = tip === s.id ? null : s.id; else picked = isOpen ? '' : s.id; }}>
 								<span><b>{s.label}</b><small class="od-note" style="display:block">{s.percent}% · {s.status === 'confirmed' ? `Confirmed ${formatMoney(s.confirmed_amount, s.currency)}` : s.status === 'locked' ? UNLOCK[s.trigger] : due.text}{#if s.overdue}<span class="bad"> · Overdue</span>{/if}</small></span>
 								<span class="amt od-num"><b>{formatMoney(s.amount, s.currency)}</b></span>
-								<span class="row g8"><StatusChip kind="step" status={s.status} />{#if s.status === 'locked'}<Lock size={16} aria-hidden="true" />{:else}<CaretDown size={16} aria-hidden="true" />{/if}</span>
+								<span class="row g8"><StatusChip kind="step" status={s.status} />{#if s.status === 'locked'}<Lock size={16} aria-hidden="true" weight="duotone" />{:else}<CaretDown size={16} aria-hidden="true" />{/if}</span>
 							</button>
 							{#if tip === s.id}<p class="od-note" role="status" style="padding:0 16px 12px">{UNLOCK[s.trigger]}</p>{/if}
 							{#if isOpen && s.status !== 'locked'}

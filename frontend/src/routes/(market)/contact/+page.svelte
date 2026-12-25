@@ -18,9 +18,11 @@
 
 <Meta title="Contact support" description="Send a message to Saudaro support about your account, an RFQ, an order, a payment or verification. We reply by email." noindex={page.url.search.length > 0} />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[]} current="Contact support" />
 	<h1>Contact support</h1>
 	<p class="lead">Tell us what happened. Add your order or RFQ number if you have one.</p>
+	</div>
 	<div class="m6-contact">
 		<SupportForm {prefill} replyText={s?.reply_time_text ?? null} signedIn={data.signedIn} />
 		<div style="display:flex;flex-direction:column;gap:12px">

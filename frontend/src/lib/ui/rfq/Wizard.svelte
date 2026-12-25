@@ -6,11 +6,13 @@
 	import Button from '$lib/ui/Button.svelte';
 	import Dialog from './Dialog.svelte';
 	import FormField from './FormField.svelte';
+	import HsCombo from './HsCombo.svelte';
+	import Select from '$lib/ui/Select.svelte';
 	import InviteStores from './InviteStores.svelte';
 	import { toasts } from '$lib/market/state.svelte';
 	import { loadBackup, saveBackup, clearBackup } from '$lib/rfq/backup';
 	import { ApiFail, call, describe, upload } from '$lib/rfq/client';
-	import { CERTS, COUNTRY_LIST, CURRENCIES, HINTS, INCOTERMS, PAYMENT_TERMS, UNITS } from '$lib/rfq/format';
+	import { CERTS, COUNTRY_LIST, CURRENCIES, CUSTOM_PAYMENT, HINTS, INCOTERMS, INCOTERM_TAGS, PAYMENT_TERMS, UNITS } from '$lib/rfq/format';
 	import type { Draft, Rfq } from '$lib/rfq/types';
 	import { ATTACH_MAX, ATTACH_TYPES, FIELD_STEP, STEPS, apiName, changedKeys, draftName, emptyDraft, fromRfq, isoDay, LOCKED_AFTER_QUOTE, toPayload, validateStep } from '$lib/rfq/wizard';
 	import Check from 'phosphor-svelte/lib/Check';
@@ -42,6 +44,16 @@
 	let files = $state<File[]>([]);
 	let uploading = $state(false);
 	let discard = $state(false);
+	let busy = $state<string | null>(null);
+	let pendingFiles = $state<Array<{ name: string; percent: number }>>([]);
+	let customPay = $state(false);
+	const payPick = $derived(PAYMENT_TERMS.includes(d.payment_terms) ? d.payment_terms : customPay || d.payment_terms ? CUSTOM_PAYMENT : '');
+	function setPay(v: string) {
+		customPay = v === CUSTOM_PAYMENT;
+		if (v === CUSTOM_PAYMENT) {
+			if (PAYMENT_TERMS.includes(d.payment_terms)) d.payment_terms = '';
+		} else d.payment_terms = v;
+	}
 
 	const key = $derived(`rfq-wizard:${rfq?.id ?? initial?.id ?? 'new'}`);
 	const step = $derived(Math.min(5, Math.max(1, Number(page.url.searchParams.get('step')) || 1)));
@@ -189,9 +201,14 @@
 		return true;
 	}
 	async function next() {
-		if (!check(step)) return;
-		await save();
-		if (step < 5) await go(step + 1);
+		if (busy || !check(step)) return;
+		busy = `Saving step ${step} of 5…`;
+		try {
+			await save();
+			if (step < 5) await go(step + 1);
+		} finally {
+			busy = null;
+		}
 	}
 	function blur(field: string) {
 		touched[field] = true;
@@ -215,10 +232,14 @@
 			if (!ATTACH_TYPES.includes(f.type)) { notice = `${f.name}: only PDF, JPG, PNG and XLSX files are allowed.`; continue; }
 			if (f.size > ATTACH_MAX) { notice = `${f.name}: files can be 20 MB at most.`; continue; }
 			if (attachments.length >= 8) { notice = 'An RFQ can have 8 files at most.'; break; }
+			const row = { name: f.name, percent: 0 };
+			pendingFiles = [...pendingFiles, row];
 			try {
-				rfq = await upload<Rfq>(`rfqs/${rfq.id}/attachments`, f);
+				rfq = await upload<Rfq>(`rfqs/${rfq.id}/attachments`, f, {}, { onProgress: (n) => (pendingFiles = pendingFiles.map((r) => (r.name === row.name ? { ...r, percent: n } : r))) });
 			} catch (e) {
 				notice = `${f.name}: ${describe(e)}`;
+			} finally {
+				pendingFiles = pendingFiles.filter((r) => r.name !== row.name);
 			}
 		}
 		uploading = false;
@@ -387,7 +408,7 @@
 				</div>
 				<FormField label="HS code" optional error={err('hs_code')} help={HINTS.hs_code}>
 					{#snippet children({ id, describedby, invalid })}
-						<div class="inp" class:bad={invalid}><input {id} inputmode="numeric" bind:value={d.hs_code} oninput={() => (d.hs_code = d.hs_code.replace(/[^\d.]/g, '').replace(/\./g, ''))} maxlength="12" disabled={locked('hs_code')} aria-describedby={describedby} aria-invalid={invalid} placeholder="10063020" /></div>
+						<HsCombo {id} bind:value={d.hs_code} seed={d.product_name} disabled={locked('hs_code')} {invalid} {describedby} />
 					{/snippet}
 				</FormField>
 				<FormField label="Description and specifications" error={err('specs')} count={[d.specs.length, 3000]}>
@@ -401,60 +422,51 @@
 						<input type="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.xlsx" onchange={(e) => { void addFiles(e.currentTarget.files); e.currentTarget.value = ''; }} />
 						{uploading ? 'Uploading...' : 'Choose files: PDF, JPG, PNG or XLSX, up to 8 files of 20 MB'}
 					</label>
-					{#if attachments.length}
+					{#if attachments.length || pendingFiles.length}
 						<ul class="rq-files">
+								{#each pendingFiles as p (p.name)}<li class="up"><FileText size={18} weight="duotone" aria-hidden="true" /><span class="name">{p.name}</span><span class="muted xs">{p.percent >= 100 ? 'Processing…' : `${p.percent}%`}</span><span class="bar"><i style="width:{p.percent}%"></i></span></li>{/each}
 							{#each attachments as a (a.id)}
-								<li><FileText size={18} weight="duotone" aria-hidden="true" /><span class="name">{a.name ?? 'File'}</span><span class="muted xs">{Math.max(1, Math.round(a.size_bytes / 1024))} KB</span><button type="button" class="ibtn" aria-label="Remove {a.name ?? 'file'}" onclick={() => removeFile(a.id)}><Trash size={15} aria-hidden="true" /></button></li>
+								<li><FileText size={18} weight="duotone" aria-hidden="true" /><span class="name">{a.name ?? 'File'}</span><span class="muted xs">{Math.max(1, Math.round(a.size_bytes / 1024))} KB</span><button type="button" class="ibtn" aria-label="Remove {a.name ?? 'file'}" onclick={() => removeFile(a.id)}><Trash size={15} aria-hidden="true" weight="duotone" /></button></li>
 							{/each}
 						</ul>
 					{/if}
 				</div>
-			{:else if step === 2}
-				<div class="rq-two">
-					<FormField label="Quantity" error={err('quantity')}>
-						{#snippet children({ id, describedby, invalid })}
-							<div class="inp" class:bad={invalid}><input {id} inputmode="decimal" bind:value={d.quantity} disabled={locked('quantity')} aria-describedby={describedby} aria-invalid={invalid} autocomplete="off" /><span class="sfx">{d.unit}</span></div>
-						{/snippet}
-					</FormField>
-					<FormField label="Unit" error={err('unit')}>
+				{:else if step === 2}
+					<div class="rq-two">
+						<FormField label="Quantity" error={err('quantity')}>
+							{#snippet children({ id, describedby, invalid })}
+								<div class="inp" class:bad={invalid}><input {id} inputmode="decimal" bind:value={d.quantity} disabled={locked('quantity')} aria-describedby={describedby} aria-invalid={invalid} autocomplete="off" placeholder="e.g. 500" /><span class="addon"><Select bare label="Unit" size="sm" width="104px" align="end" bind:value={d.unit} options={UNITS.map((u) => [u, u])} disabled={locked('unit')} /></span></div>
+							{/snippet}
+						</FormField>
+						<FormField label="Target price per unit" optional error={err('target_price')}>
+							{#snippet children({ id, describedby, invalid })}
+								<div class="inp" class:bad={invalid}><span class="addon lead"><Select bare label="Currency" size="sm" width="84px" bind:value={d.target_currency} options={CURRENCIES.map((c) => [c, c])} disabled={locked('target_currency')} /></span><input {id} inputmode="decimal" bind:value={d.target_price} disabled={locked('target_price')} aria-describedby={describedby} aria-invalid={invalid} autocomplete="off" placeholder="0.00" /><span class="sfx">/ {d.unit}</span></div>
+							{/snippet}
+						</FormField>
+					</div>
+					<fieldset class="fld-gap" style="border:0;padding:0;margin:0"><legend class="lbl">Price visibility</legend>
+						<div class="rq-opts">
+							<label class="chk rd"><input type="radio" name="vis" checked={!d.target_visible} onchange={() => (d.target_visible = false)} disabled={locked('target_visible')} /><span class="bx" aria-hidden="true"></span>Hidden: only you see the target price</label>
+							<label class="chk rd"><input type="radio" name="vis" checked={d.target_visible} onchange={() => (d.target_visible = true)} disabled={locked('target_visible')} /><span class="bx" aria-hidden="true"></span>Visible to stores on the board</label>
+						</div>
+					</fieldset>
+					<div class="rq-two">
+						<FormField label="Deadline for quotes" error={err('quotes_due')|| err('quotes_due_at')} hint="Between tomorrow and 60 days from now.">
+							{#snippet children({ id, describedby, invalid })}
+								<div class="inp" class:bad={invalid}><input {id} type="date" bind:value={d.quotes_due} min={tomorrow} max={isoDay(60)} aria-describedby={describedby} aria-invalid={invalid} /></div>
+							{/snippet}
+						</FormField>
+						<FormField label="Needed by" error={err('delivery_by')} hint="After the quotation deadline, within 1 year.">
+							{#snippet children({ id, describedby, invalid })}
+								<div class="inp" class:bad={invalid}><input {id} type="date" bind:value={d.delivery_by} min={d.quotes_due || tomorrow} max={isoDay(365)} aria-describedby={describedby} aria-invalid={invalid} /></div>
+							{/snippet}
+						</FormField>
+					</div>
+					<FormField label="Samples" optional>
 						{#snippet children({ id })}
-							<div class="inp sel"><select {id} bind:value={d.unit} disabled={locked('unit')}>{#each UNITS as u (u)}<option>{u}</option>{/each}</select></div>
+							<div class="inp sel"><select {id} bind:value={d.sample_pref} disabled={locked('sample_pref')}><option value="none">Not needed</option><option value="free">Free samples preferred</option><option value="paid_ok">Paid samples are fine</option></select></div>
 						{/snippet}
 					</FormField>
-				</div>
-				<div class="rq-two">
-					<FormField label="Target price per unit" optional error={err('target_price')}>
-						{#snippet children({ id, describedby, invalid })}
-							<div class="inp" class:bad={invalid}><input {id} inputmode="decimal" bind:value={d.target_price} disabled={locked('target_price')} aria-describedby={describedby} aria-invalid={invalid} autocomplete="off" /><span class="sfx">/ {d.unit}</span></div>
-						{/snippet}
-					</FormField>
-					<FormField label="Currency" error={err('target_currency')}>
-						{#snippet children({ id })}
-							<div class="inp sel"><select {id} bind:value={d.target_currency} disabled={locked('target_currency')}>{#each CURRENCIES as c (c)}<option>{c}</option>{/each}</select></div>
-						{/snippet}
-					</FormField>
-				</div>
-				<fieldset class="col g8" style="border:0;padding:0;margin:0"><legend class="lbl">Price visibility</legend>
-					<label class="chk rd"><input type="radio" name="vis" checked={!d.target_visible} onchange={() => (d.target_visible = false)} disabled={locked('target_visible')} /><span class="bx" aria-hidden="true"></span>Hidden: only you see the target price</label>
-					<label class="chk rd"><input type="radio" name="vis" checked={d.target_visible} onchange={() => (d.target_visible = true)} disabled={locked('target_visible')} /><span class="bx" aria-hidden="true"></span>Visible to stores on the board</label>
-				</fieldset>
-				<div class="rq-two">
-					<FormField label="Deadline for quotes" error={err('quotes_due')|| err('quotes_due_at')} hint="Between tomorrow and 60 days from now.">
-						{#snippet children({ id, describedby, invalid })}
-							<div class="inp" class:bad={invalid}><input {id} type="date" bind:value={d.quotes_due} min={tomorrow} max={isoDay(60)} aria-describedby={describedby} aria-invalid={invalid} /></div>
-						{/snippet}
-					</FormField>
-					<FormField label="Needed by" error={err('delivery_by')} hint="After the quotation deadline, within 1 year.">
-						{#snippet children({ id, describedby, invalid })}
-							<div class="inp" class:bad={invalid}><input {id} type="date" bind:value={d.delivery_by} min={d.quotes_due || tomorrow} max={isoDay(365)} aria-describedby={describedby} aria-invalid={invalid} /></div>
-						{/snippet}
-					</FormField>
-				</div>
-				<FormField label="Samples" optional>
-					{#snippet children({ id })}
-						<div class="inp sel"><select {id} bind:value={d.sample_pref} disabled={locked('sample_pref')}><option value="none">Not needed</option><option value="free">Free samples preferred</option><option value="paid_ok">Paid samples are fine</option></select></div>
-					{/snippet}
-				</FormField>
 			{:else if step === 3}
 				<div class="rq-two">
 					<FormField label="Destination country" error={err('dest_country')}>
@@ -468,17 +480,25 @@
 						{/snippet}
 					</FormField>
 				</div>
-				<FormField label="Incoterm" error={err('incoterm')} help={d.incoterm ? HINTS[d.incoterm] : 'An Incoterm says who pays for freight, insurance and customs. Choose one to see what it means.'}>
-					{#snippet children({ id, describedby, invalid })}
-						<div class="inp sel" class:bad={invalid}><select {id} bind:value={d.incoterm} disabled={locked('incoterm')} aria-describedby={describedby} aria-invalid={invalid}><option value="">Choose an Incoterm</option>{#each INCOTERMS as t (t)}<option>{t}</option>{/each}</select></div>
-					{/snippet}
-				</FormField>
-				<FormField label="Payment terms" error={err('payment_terms')} help={HINTS.payment}>
-					{#snippet children({ id, describedby, invalid })}
-						<div class="inp" class:bad={invalid}><input {id} list="{id}-l" bind:value={d.payment_terms} maxlength="200" disabled={locked('payment_terms')} aria-describedby={describedby} aria-invalid={invalid} placeholder="L/C at sight" /></div>
-						<datalist id="{id}-l">{#each PAYMENT_TERMS as p (p)}<option value={p}></option>{/each}</datalist>
-					{/snippet}
-				</FormField>
+				<div class="rq-two">
+					<FormField label="Incoterm" error={err('incoterm')} help={d.incoterm ? HINTS[d.incoterm] : 'An Incoterm says who pays for freight, insurance and customs. Choose one to see what it means.'}>
+						{#snippet children({ id, describedby, invalid })}
+							<div class="inp sel" class:bad={invalid}><select {id} bind:value={d.incoterm} disabled={locked('incoterm')} aria-describedby={describedby} aria-invalid={invalid}><option value="">Choose an Incoterm</option>{#each INCOTERMS as t (t)}<option value={t}>{t} · {INCOTERM_TAGS[t]}</option>{/each}</select></div>
+						{/snippet}
+					</FormField>
+					<FormField label="Payment terms" error={err('payment_terms')} help={HINTS.payment}>
+						{#snippet children({ id, describedby, invalid })}
+							<div class="inp sel" class:bad={invalid}><select {id} value={payPick} onchange={(e) => setPay(e.currentTarget.value)} disabled={locked('payment_terms')} aria-describedby={describedby} aria-invalid={invalid}><option value="">Choose payment terms</option>{#each PAYMENT_TERMS as p (p)}<option value={p}>{p}</option>{/each}<option value={CUSTOM_PAYMENT}>Custom terms…</option></select></div>
+						{/snippet}
+					</FormField>
+				</div>
+				{#if payPick === CUSTOM_PAYMENT}
+					<FormField label="Your payment terms" error={err('payment_terms')}>
+						{#snippet children({ id, describedby, invalid })}
+							<div class="inp" class:bad={invalid}><input {id} bind:value={d.payment_terms} maxlength="200" disabled={locked('payment_terms')} aria-describedby={describedby} aria-invalid={invalid} placeholder="Describe how and when you will pay" /></div>
+						{/snippet}
+					</FormField>
+				{/if}
 				<FormField label="Packaging notes" optional error={err('packaging')} hint="Separate items with commas, up to 10." count={[d.packaging.length, 500]}>
 					{#snippet children({ id, describedby, invalid })}
 						<div class="inp ta" class:bad={invalid}><textarea {id} rows="3" bind:value={d.packaging} maxlength="520" disabled={locked('packaging')} aria-describedby={describedby} aria-invalid={invalid}></textarea></div>
@@ -515,27 +535,31 @@
 			{:else}
 				<p class="muted sm">Used when invoices start. These details are saved with the RFQ and are never shown to stores.</p>
 				{#if !canBilling}<Alert variant="info">Only an owner or admin can save billing details.</Alert>{/if}
+				<div class="rq-two">
 				<FormField label="Billing name" optional error={err('billing_name')}>{#snippet children({ id })}<div class="inp"><input {id} bind:value={d.billing_name} maxlength="140" disabled={!canBilling || locked('billing_name')} autocomplete="organization" /></div>{/snippet}</FormField>
 				<FormField label="Tax number" optional error={err('tax_no')} hint={rfq?.tax_no_set ? 'A tax number is saved. Leave empty to keep it.' : undefined}>{#snippet children({ id })}<div class="inp"><input {id} bind:value={d.tax_no} maxlength="64" disabled={!canBilling || locked('tax_no')} autocomplete="off" /></div>{/snippet}</FormField>
+				</div>
 				<FormField label="Billing address" optional error={err('billing_address')} count={[d.billing_address.length, 400]}>{#snippet children({ id })}<div class="inp ta"><textarea {id} rows="3" bind:value={d.billing_address} maxlength="420" disabled={!canBilling || locked('billing_address')} autocomplete="street-address"></textarea></div>{/snippet}</FormField>
 				<FormField label="Invoice currency" optional>{#snippet children({ id })}<div class="inp sel"><select {id} bind:value={d.invoice_currency} disabled={!canBilling || locked('invoice_currency')}>{#each CURRENCIES as c (c)}<option>{c}</option>{/each}</select></div>{/snippet}</FormField>
 			{/if}
 
-			<div class="rq-actions">
-				<span class="rq-saved" class:ok={status === 'saved'} role="status">
-					{#if status === 'saving'}<CircleNotch size={14} aria-hidden="true" /> Saving...{:else if status === 'saved'}<Check size={14} weight="bold" aria-hidden="true" /> Saved{:else if status === 'retry'}Not saved. Retrying...{/if}
-				</span>
-				<span class="row g8" style="flex-wrap:wrap">
-					{#if step > 1}<Button variant="outline" onclick={() => go(step - 1)}>Back</Button>{/if}
-					{#if !published}
-						<Button variant="ghost" onclick={saveDraftAndLeave}>Save as draft</Button>
-						{#if rfq}<Button variant="text" onclick={() => (discard = true)}>Discard draft</Button>{/if}
-					{/if}
-					{#if step < 5}<Button type="submit">Next</Button>
-					{:else if published}<Button type="submit" loading={sending}>Save changes</Button>
-					{:else}<Button type="submit" loading={sending}>Post RFQ</Button>{/if}
-				</span>
-			</div>
+				<div class="rq-actions">
+					<span class="row g12">
+						{#if step > 1}<Button variant="outline" onclick={() => go(step - 1)}>Back</Button>{/if}
+						<span class="rq-saved" class:ok={status === 'saved'} role="status">
+							{#if status === 'saving'}<CircleNotch size={14} aria-hidden="true" weight="duotone" /> Saving...{:else if status === 'saved'}<Check size={14} weight="bold" aria-hidden="true" /> Saved{:else if status === 'retry'}Not saved. Retrying...{/if}
+						</span>
+					</span>
+					<span class="grp">
+						{#if !published}
+							{#if rfq}<Button variant="text" onclick={() => (discard = true)}>Discard draft</Button>{/if}
+							<Button variant="ghost" onclick={saveDraftAndLeave}>Save as draft</Button>
+						{/if}
+						{#if step < 5}<Button type="submit">Next</Button>
+						{:else if published}<Button type="submit" loading={sending}>Save changes</Button>
+						{:else}<Button type="submit" loading={sending}>Post RFQ</Button>{/if}
+					</span>
+				</div>
 		</div>
 	</form>
 
@@ -549,6 +573,10 @@
 </div>
 
 <div class="rq-sticky"><span class="grow">{matchText}</span>{#if step < 5}<Button size="sm" onclick={next}>Next</Button>{:else}<Button size="sm" loading={sending} onclick={() => (published ? saveChanges() : publish())}>{published ? 'Save' : 'Post RFQ'}</Button>{/if}</div>
+
+{#if busy || sending}
+	<div class="rq-busy" role="alertdialog" aria-live="assertive" aria-label="Please wait"><div><CircleNotch class="rq-spin" size={34} weight="bold" aria-hidden="true" />{busy ?? 'Posting your RFQ…'}<small>Please do not close this page</small></div></div>
+{/if}
 
 <InviteStores bind:open={invite} bind:selected={d.invite_slugs} />
 

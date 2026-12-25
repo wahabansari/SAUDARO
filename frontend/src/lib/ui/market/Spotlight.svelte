@@ -142,7 +142,7 @@
 	{#if open}
 		<div class="sp-in" role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-controls="{id}-l">
 			<div class="sp-bar">
-				<MagnifyingGlass size={20} aria-hidden="true" />
+				<MagnifyingGlass size={22} aria-hidden="true" weight="duotone" />
 				<input bind:this={input} bind:value={q} onkeydown={key} type="text" placeholder="Search products, stores, categories" aria-label="Search" aria-autocomplete="list" aria-activedescendant="{id}-o{active}" maxlength="80" autocomplete="off" spellcheck="false" />
 				{#if busy}<span class="sp-spin" aria-label="Searching"></span>{/if}
 				<kbd>esc</kbd>
@@ -155,12 +155,13 @@
 							<a id="{id}-o{i}" role="option" aria-selected={i === active} class="sp-r" class:on={i === active} href={r.href} onmousemove={() => (active = i)} onclick={(e) => { e.preventDefault(); go(r); }}>
 								<span class="sp-ic"><r.icon size={18} weight="duotone" aria-hidden="true" /></span>
 								<span class="sp-t"><b>{r.title}</b><small>{r.text}</small></span>
-								<ArrowRight size={14} class="sp-go" aria-hidden="true" />
+								<ArrowRight size={14} class="sp-go" aria-hidden="true" weight="duotone" />
 							</a>
 						{/if}
 					{/each}
 				{/each}
-				{#if failed}<p class="sp-note"><Question size={16} aria-hidden="true" /> We could not load suggestions. Press Enter to search anyway.</p>{/if}
+				{#if busy && !rows.length && !catRows.length}<div class="sp-sk" aria-hidden="true">{#each [0, 1, 2] as n (n)}<div><i></i><span><i></i><i></i></span></div>{/each}</div>{/if}
+				{#if failed}<p class="sp-note"><Question size={16} aria-hidden="true" weight="duotone" /> We could not load suggestions. Press Enter to search anyway.</p>{/if}
 				{#if !idle && !busy && !failed && !rows.length && !catRows.length}<p class="sp-note">No suggestions for “{term}”. Press Enter to search everything.</p>{/if}
 			</div>
 			<footer class="sp-f"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span class="sp-hint">Tip: press <kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd> anywhere</span></footer>
@@ -169,37 +170,45 @@
 </dialog>
 
 <style>
-	.sp { border: 0; padding: 0; background: transparent; width: min(640px, calc(100vw - 24px)); margin: 12vh auto auto; max-height: 76vh; overflow: visible; color: var(--ink); }
-	.sp::backdrop { background: rgba(11, 27, 58, 0.45); backdrop-filter: blur(3px); animation: spf 0.16s ease; }
-	.sp[open] .sp-in { animation: spi 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+	.sp { border: 0; padding: 0; background: transparent; width: min(720px, calc(100vw - 24px)); margin: 10vh auto auto; max-height: 82vh; overflow: visible; color: var(--ink); }
+	.sp::backdrop { background: rgba(11, 27, 58, 0.5); backdrop-filter: blur(4px); animation: spf 0.18s ease; }
+	.sp[open] .sp-in { animation: spi 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 	@keyframes spf { from { opacity: 0; } }
-	@keyframes spi { from { opacity: 0; transform: translateY(-8px) scale(0.985); } }
-	.sp-in { background: #fff; border-radius: 12px; box-shadow: 0 0 0 1px rgba(11, 27, 58, 0.08), 0 30px 80px -20px rgba(11, 27, 58, 0.45); overflow: hidden; display: flex; flex-direction: column; max-height: 76vh; }
-	.sp-bar { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 52px; border-bottom: 1px solid var(--line, #e3e7f0); color: var(--muted); }
-	.sp-bar input { flex: 1; border: 0; outline: 0; box-shadow: none; font: 400 15px var(--f, inherit); color: var(--ink); background: transparent; min-width: 0; }
+	@keyframes spi { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+	.sp-in { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px rgba(11, 27, 58, 0.08), 0 40px 100px -24px rgba(11, 27, 58, 0.55); overflow: hidden; display: flex; flex-direction: column; max-height: 82vh; }
+	.sp-bar { display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 68px; border-bottom: 1px solid var(--line, #dce2ea); color: var(--brand); }
+	.sp-bar input { flex: 1; border: 0; outline: 0; box-shadow: none; font: 400 18px var(--f, inherit); color: var(--ink); background: transparent; min-width: 0; height: 100%; }
 	.sp-bar input::placeholder { color: #9aa6bd; }
-	kbd { font: 600 11px var(--f, inherit); background: #f1f4f9; border: 1px solid #e3e7f0; border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; color: var(--ink2, #44516b); }
-	.sp-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d6def0; border-top-color: var(--brand); animation: sps 0.7s linear infinite; }
+	kbd { font: 600 11px var(--f, inherit); background: #f1f4f9; border: 1px solid #dce2ea; border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; color: var(--ink2, #44516b); }
+	.sp-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d6def0; border-top-color: var(--brand); animation: sps 0.7s linear infinite; }
 	@keyframes sps { to { transform: rotate(360deg); } }
-	.sp-list { overflow-y: auto; padding: 0; max-height: 320px; }
-	.sp-list::-webkit-scrollbar { width: 6px; background: transparent; }
+	.sp-list { overflow-y: auto; padding: 8px 10px 10px; max-height: 460px; min-height: 220px; }
+	.sp-list::-webkit-scrollbar { width: 8px; background: transparent; }
 	.sp-list::-webkit-scrollbar-button, .sp-list::-webkit-scrollbar-track { display: none; }
-	.sp-list::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; }
+	.sp-list::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
 	.sp-list:hover::-webkit-scrollbar-thumb { background: #d5dbe6; }
-	.sp-h { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 7px 14px; background: #f6f8fb; border-bottom: 1px solid #f1f3f7; }
-	.sp-r { display: flex; align-items: center; gap: 10px; padding: 6px 14px; min-height: 36px; border-bottom: 1px solid #f1f3f7; border-radius: 0; color: var(--ink); text-decoration: none; }
-	.sp-r.on { background: #f2f5fa; }
-	.sp-ic { width: 26px; height: 26px; border-radius: 6px; background: var(--tint, #eef3ff); color: var(--brand); display: grid; place-items: center; flex: none; }
-	.sp-r.on .sp-ic { background: #fff; }
+	.sp-h { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 12px 12px 6px; }
+	.sp-r { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 12px; min-height: 54px; border-radius: 10px; color: var(--ink); text-decoration: none; transition: background-color 0.12s; }
+	.sp-r.on { background: #eef3fc; }
+	.sp-r.on::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--brand); }
+	.sp-ic { width: 38px; height: 38px; border-radius: 10px; background: var(--tint, #eef3ff); color: var(--brand); display: grid; place-items: center; flex: none; transition: background-color 0.12s; }
+	.sp-r.on .sp-ic { background: #fff; box-shadow: 0 1px 4px rgba(11, 27, 58, 0.12); }
 	.sp-t { min-width: 0; flex: 1; }
-	.sp-t b { display: block; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.sp-t small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.sp-r :global(.sp-go) { opacity: 0; transform: translateX(-4px); transition: opacity 0.15s, transform 0.2s; color: var(--brand); }
+	.sp-t b { display: block; font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.sp-t small { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+	.sp-r :global(.sp-go) { opacity: 0; transform: translateX(-6px); transition: opacity 0.15s, transform 0.2s; color: var(--brand); }
 	.sp-r.on :global(.sp-go) { opacity: 1; transform: none; }
-	.sp-note { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 14px; font-size: 13px; color: var(--muted); }
-	.sp-f { display: flex; gap: 14px; align-items: center; padding: 7px 14px; border-top: 1px solid var(--line, #e3e7f0); font-size: 12px; color: var(--muted); background: #fafbfe; }
+	.sp-note { display: flex; gap: 8px; align-items: center; margin: 0; padding: 18px 12px; font-size: 13.5px; color: var(--muted); }
+	.sp-sk { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; }
+	.sp-sk > div { display: flex; gap: 14px; align-items: center; min-height: 54px; }
+	.sp-sk i { display: block; border-radius: 8px; background: linear-gradient(90deg, #f0f3f8 25%, #fff 50%, #f0f3f8 75%); background-size: 200% 100%; animation: spk 1.2s linear infinite; }
+	.sp-sk > div > i { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+	.sp-sk span { display: flex; flex-direction: column; gap: 7px; flex: 1; }
+	.sp-sk span i { height: 12px; width: 55%; } .sp-sk span i + i { width: 30%; height: 10px; }
+	@keyframes spk { to { background-position: -200% 0; } }
+	.sp-f { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line, #dce2ea); font-size: 12.5px; color: var(--muted); background: #fafbfe; }
 	.sp-f kbd { margin-right: 4px; }
 	.sp-hint { margin-left: auto; }
-	@media (max-width: 640px) { .sp { margin-top: 8vh; } .sp-hint, .sp-bar kbd { display: none; } }
-	@media (prefers-reduced-motion: reduce) { .sp[open] .sp-in, .sp::backdrop, .sp-spin { animation: none; } }
+	@media (max-width: 640px) { .sp { margin-top: 6vh; } .sp-hint, .sp-bar kbd { display: none; } .sp-bar { height: 58px; } .sp-bar input { font-size: 16px; } }
+	@media (prefers-reduced-motion: reduce) { .sp[open] .sp-in, .sp::backdrop, .sp-spin, .sp-sk i { animation: none; } }
 </style>

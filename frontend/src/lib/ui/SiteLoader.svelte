@@ -33,7 +33,7 @@
 	<b>Saudaro</b>
 	<i class="bar"></i>
 </div>
-{#if navigating.to}<div class="topbar-load" role="progressbar" aria-label="Loading page"><i></i></div>{/if}
+{#if navigating.to && navigating.from?.url.pathname !== navigating.to.url.pathname && !(navigating.from?.url.pathname.startsWith('/account/') && navigating.to.url.pathname.startsWith('/account/')) && !(navigating.from?.url.pathname.startsWith('/chats') && navigating.to.url.pathname.startsWith('/chats'))}<div class="topbar-load" role="progressbar" aria-label="Loading page"><i></i></div>{/if}
 
 <style>
 	.splash {

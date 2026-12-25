@@ -58,7 +58,7 @@
 		<Alert variant="error">
 			{form.message}
 			{#if wait > 0}<br />You can try again in {minutes(wait)}.{/if}
-			{#if form.requestId}<br /><small>Reference: {form.requestId}</small>{/if}
+			
 		</Alert>
 	{/if}
 	{#if form?.code === 'AUTH_EMAIL_NOT_VERIFIED'}

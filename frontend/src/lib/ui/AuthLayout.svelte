@@ -64,9 +64,9 @@
 	.card.wide {
 		max-width: 520px;
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 720px) {
 		.split {
-			grid-template-columns: 5fr 7fr;
+			grid-template-columns: minmax(300px, 5fr) 7fr;
 		}
 		.mobile-logo {
 			display: none;
@@ -76,11 +76,12 @@
 			flex-direction: column;
 			justify-content: center;
 			position: relative;
+			overflow: hidden;
 			padding: 36px 36px 32px;
 			background:
-				radial-gradient(60% 45% at 25% 15%, #b9d4fb 0%, transparent 70%),
-				radial-gradient(50% 40% at 85% 35%, #d9ccfa 0%, transparent 70%),
-				radial-gradient(60% 40% at 50% 95%, #dbe9fd 0%, transparent 70%), #f1eefd;
+				radial-gradient(ellipse closest-side at 25% 15%, #b9d4fb 0%, transparent 100%),
+				radial-gradient(ellipse 60% 45% at 85% 35%, #d9ccfa 0%, rgba(217, 204, 250, 0) 100%),
+				radial-gradient(ellipse 70% 45% at 50% 95%, #dbe9fd 0%, rgba(219, 233, 253, 0) 100%), #f1eefd;
 		}
 	}
 	.copy {
@@ -136,7 +137,7 @@
 	.copyright {
 		color: var(--muted);
 	}
-	@media (min-width: 1024px) {
+	@media (min-width: 720px) {
 		.trust > :global(:first-child) {
 			position: absolute;
 			top: 36px;

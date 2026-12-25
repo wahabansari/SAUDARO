@@ -16,6 +16,8 @@
 		meter?: boolean;
 		onblur?: () => void;
 		el?: HTMLInputElement | null;
+		/** Whether the text is visible. Bindable so a page can show a suggested password. */
+		shown?: boolean;
 	}
 	let {
 		label,
@@ -27,9 +29,9 @@
 		autocomplete,
 		meter = false,
 		onblur,
-		el = $bindable(null)
+		el = $bindable(null),
+		shown = $bindable(false)
 	}: Props = $props();
-	let shown = $state(false);
 	const score = $derived(passwordScore(value));
 	const labels = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
 </script>
@@ -63,11 +65,11 @@
 		{/snippet}
 	</Field>
 	{#if meter && value}
-		<div class="meter" aria-live="polite">
-			<div class="bars" aria-hidden="true">
+		<div class="pw-meter" class:below-error={!!error} aria-live="polite">
+			<div class="pw-bars" aria-hidden="true">
 				{#each [1, 2, 3, 4] as n (n)}<span class:on={score >= n} data-level={score}></span>{/each}
 			</div>
-			<span class="word">{labels[score]}</span>
+			<span class="pw-word">{labels[score]}</span>
 		</div>
 	{/if}
 </div>
@@ -90,36 +92,40 @@
 			color: var(--brand);
 		}
 	}
-	.meter {
+	.pw-meter {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		margin-top: -8px;
 		margin-bottom: 4px;
 	}
-	.bars {
+	.pw-meter.below-error {
+		margin-top: 6px;
+		margin-bottom: 8px;
+	}
+	.pw-bars {
 		display: flex;
 		gap: 4px;
 		flex: 1;
 	}
-	.bars span {
+	.pw-bars span {
 		height: 4px;
 		flex: 1;
 		border-radius: 4px;
 		background: var(--line);
 		transition: background-color var(--t-fast) var(--ease-std);
 	}
-	.bars span.on[data-level='1'] {
+	.pw-bars span.on[data-level='1'] {
 		background: var(--bad);
 	}
-	.bars span.on[data-level='2'] {
+	.pw-bars span.on[data-level='2'] {
 		background: #c27a00;
 	}
-	.bars span.on[data-level='3'],
-	.bars span.on[data-level='4'] {
+	.pw-bars span.on[data-level='3'],
+	.pw-bars span.on[data-level='4'] {
 		background: var(--ok);
 	}
-	.word {
+	.pw-word {
 		font-size: 12px;
 		color: var(--muted);
 		min-width: 56px;

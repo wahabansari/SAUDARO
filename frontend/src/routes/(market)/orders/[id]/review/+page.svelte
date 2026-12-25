@@ -86,8 +86,10 @@
 <Meta title="Review · {o.number}" description="Review an order." noindex />
 
 <div class="rq-page od-page"><div class="wrap" style="max-width:1100px">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/orders">Orders</a><span aria-hidden="true">›</span><a href="/orders/{o.id}">{o.number}</a><span aria-hidden="true">›</span><b>Review</b></nav>
 	<div class="od-head"><div><h1>Review {o.counterparty.store_name}</h1><p>{o.number} · {o.product_title}</p></div></div>
+	</div>
 
 	{#if !r.eligible && !published}
 		<div class="card rq-empty"><h2>You cannot review this order yet</h2><p>{REVIEW_REASON[r.reason ?? ''] ?? 'This order cannot be reviewed.'}</p><a class="btn btn-o" href="/orders/{o.id}">Back to the order</a></div>

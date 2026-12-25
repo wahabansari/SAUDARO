@@ -15,7 +15,7 @@ export const load: PageServerLoad = async (ctx) => {
 	const list = countries?.items ?? [];
 	const asked = sp.get('country') ?? '';
 	const country = list.some((c) => c.country === asked) ? asked : (list[0]?.country ?? '');
-	const search = q.length >= 2 ? await refSoft<HsSearch>(ctx, '/hs/search', { q, group, country: country || undefined, limit: '10' }) : null;
+	const search = q.length >= 2 || group ? await refSoft<HsSearch>(ctx, '/hs/search', { q: q.length >= 2 ? q : undefined, group: group || undefined, country: country || undefined, limit: '12' }) : null;
 	let detail: HsDetail | null = null;
 	let missing = false;
 	if (code) {
@@ -27,7 +27,7 @@ export const load: PageServerLoad = async (ctx) => {
 	}
 	return {
 		q, group, country, code: detail?.code ?? null, detail, missing,
-		groups: groups?.items ?? [], countries: list, search, searchFailed: q.length >= 2 && search === null,
+		groups: groups?.items ?? [], countries: list, search, searchFailed: (q.length >= 2 || !!group) && search === null,
 		hasQuery: !!(sp.get('q') || sp.get('group') || sp.get('country') || sp.get('code'))
 	};
 };

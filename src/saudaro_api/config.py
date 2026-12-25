@@ -27,9 +27,12 @@ class Settings(BaseSettings):
     # Secret for hashes that must be comparable but never reversible (invited e-mail addresses, daily visit hashes).
     # Unset = derived from the field encryption keys, so a missing variable never means "no secret".
     hash_key: SecretStr | None = None
-    # Where emails go: "console" logs them (development and tests), "resend" calls the Resend API.
-    email_provider: Literal["console", "resend"] = "console"
+    # Where emails go: "console" logs them (development and tests), "mailtrap" calls the Mailtrap REST API.
+    email_provider: Literal["console", "mailtrap"] = "console"
+    # Mailtrap API token. With an inbox id the mail goes to that Email Sandbox inbox (testing, nothing is delivered);
+    # without one it goes through Mailtrap Email Sending (needs a verified sending domain, for production).
     email_api_key: SecretStr | None = None
+    email_sandbox_inbox_id: str | None = None
     email_from: str = "SAUDARO <no-reply@saudaro.example>"
     # Password breach list (range query, only a 5 character hash prefix is sent) and the daily rates source.
     breach_check_enabled: bool = True
@@ -56,8 +59,14 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_needs_real_email(self) -> Self:
-        if self.environment == "production" and (self.email_provider != "resend" or self.email_api_key is None):
-            raise ValueError("production needs EMAIL_PROVIDER=resend and EMAIL_API_KEY")
+        if self.environment == "production" and (
+            self.email_provider != "mailtrap"
+            or not (self.email_api_key and self.email_api_key.get_secret_value())
+            or self.email_sandbox_inbox_id
+        ):
+            raise ValueError(
+                "production needs EMAIL_PROVIDER=mailtrap and EMAIL_API_KEY, and no EMAIL_SANDBOX_INBOX_ID"
+            )
         return self
 
     @property

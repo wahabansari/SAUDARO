@@ -71,6 +71,7 @@
 <Meta title={`${inv.number ?? 'Draft'} · Invoices`} description="Invoice details." noindex />
 
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/invoices{issuer ? '' : '?view=received'}">Invoices</a><span aria-hidden="true">›</span><b>{inv.number ?? 'Draft'}</b></nav>
 	<div class="od-head">
 		<div>
@@ -87,6 +88,7 @@
 			{#if mayAccept}<button class="btn btn-p" type="button" onclick={() => { agree = false; accept.reset(); dAccept = true; }}>Accept proforma</button>
 			{:else if !issuer && inv.doc_type === 'proforma' && ['sent', 'viewed'].includes(inv.status)}<span class="od-note">Ask an admin to accept</span>{/if}
 		</div>
+	</div>
 	</div>
 	{#if pdfNote}<div class="od-banner info" role="status">{#if pdfNote.startsWith('http')}<span>Your browser blocked the pop-up.</span><a href={pdfNote} target="_blank" rel="noopener noreferrer">Open PDF</a>{:else}{pdfNote}{/if}</div>{/if}
 	<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">

@@ -1,0 +1,24 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Site tokens as Tailwind colours, plus the Ant Design control look. */
+@theme inline {
+	--color-brand: var(--brand);
+	--color-ink: var(--ink);
+	--color-ink2: var(--ink2);
+	--color-muted: var(--muted);
+	--color-line: var(--line);
+	--color-bad: var(--bad);
+	--color-ok: var(--ok);
+	--color-tint: var(--tint);
+	--color-ant-border: #d9d9d9;
+	--color-ant-hover: rgb(0 0 0 / 0.04);
+	--color-ant-selected: #e6f4ff;
+	--radius-ant: 6px;
+	--shadow-ant-drop: 0 6px 16px 0 rgb(0 0 0 / 0.08), 0 3px 6px -4px rgb(0 0 0 / 0.12), 0 9px 28px 8px rgb(0 0 0 / 0.05);
+	--shadow-ant-focus: 0 0 0 2px rgb(47 106 208 / 0.14);
+}
+@theme inline {
+	--color-placeholder: var(--placeholder);
+}

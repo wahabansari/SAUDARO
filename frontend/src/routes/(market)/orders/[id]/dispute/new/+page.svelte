@@ -109,8 +109,10 @@
 <svelte:window onbeforeunload={(e) => { if (dirty && step < 3) e.preventDefault(); }} />
 
 <div class="rq-page od-page"><div class="wrap" style="max-width:1100px">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/orders">Orders</a><span aria-hidden="true">›</span><a href="/orders/{o.id}">{o.number}</a><span aria-hidden="true">›</span><b>Report a problem</b></nav>
 	<div class="od-head"><div><h1>Report a problem</h1><p>{o.number} · {o.product_title}</p></div></div>
+	</div>
 
 	{#if !admin}
 		<div class="card rq-empty"><h2>Ask an admin</h2><p>Only an owner or admin can report a problem.</p><a class="btn btn-o" href="/orders/{o.id}">Back to the order</a></div>

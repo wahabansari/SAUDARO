@@ -65,6 +65,7 @@
 />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/board">RFQ board</a><span aria-hidden="true">›</span><b>{r.number}</b></nav>
 
 	<div class="rq-head">
@@ -74,6 +75,7 @@
 			<p>{#if r.category}{r.category.name} · {/if}{fmtQty(r.quantity, r.unit)}{#if r.dest_country} · to {countryOf(r.dest_country)}{/if}</p>
 		</div>
 		{#if open}<Countdown until={r.quotes_due_at} />{/if}
+	</div>
 	</div>
 
 	<div class="rq-detail">

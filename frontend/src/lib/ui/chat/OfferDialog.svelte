@@ -4,7 +4,8 @@
 	import Alert from '$lib/ui/Alert.svelte';
 	import Button from '$lib/ui/Button.svelte';
 	import { ApiFail, call, describe, type FieldErrors } from '$lib/rfq/client';
-	import { CURRENCIES, INCOTERMS } from '$lib/rfq/format';
+	import { CURRENCIES, INCOTERMS, UNITS } from '$lib/rfq/format';
+	import Select from '$lib/ui/Select.svelte';
 	import type { OfferT } from '$lib/chat/types';
 	import { toasts } from '$lib/market/state.svelte';
 
@@ -46,6 +47,7 @@
 		hours = '48'; note = ''; errors = {}; banner = null;
 		key = crypto.randomUUID();
 	});
+	const unitOpts = $derived<Array<[string, string]>>((UNITS.includes(unit) ? UNITS : [unit, ...UNITS]).map((u) => [u, u]));
 	const locked = $derived(Boolean(base)); // a counter keeps the currency and unit of the offer it answers
 	const total = $derived(Number(price) > 0 && Number(qty) > 0 ? (Number(price) * Number(qty)).toLocaleString('en-US', { maximumFractionDigits: 2 }) : null);
 
@@ -89,7 +91,7 @@
 			<div class="rq-two">
 				<FormField label="Unit price" error={errors.price}>
 					{#snippet children({ id, describedby, invalid })}
-						<div class="inp" class:bad={invalid}><input {id} inputmode="decimal" autocomplete="off" bind:value={price} aria-describedby={describedby} aria-invalid={invalid} /><span class="sfx">/ {unit}</span></div>
+						<div class="inp" class:bad={invalid}><input {id} inputmode="decimal" autocomplete="off" bind:value={price} aria-describedby={describedby} aria-invalid={invalid} /><span class="sfx-s"><Select bare size="sm" label="Unit" value={unit} options={unitOpts} onchange={(v) => (unit = v)} disabled={locked} width="96px" align="end" /></span></div>
 					{/snippet}
 				</FormField>
 				<FormField label="Currency" error={errors.currency}>
@@ -103,7 +105,7 @@
 					{/snippet}
 				</FormField>
 				<FormField label="Unit" error={errors.unit}>
-					{#snippet children({ id })}<div class="inp"><input {id} bind:value={unit} maxlength="20" readonly={locked} /></div>{/snippet}
+					{#snippet children({ id })}<div class="inp"><input {id} value={unit} disabled /></div>{/snippet}
 				</FormField>
 				<FormField label="Incoterm" error={errors.incoterm}>
 					{#snippet children({ id })}

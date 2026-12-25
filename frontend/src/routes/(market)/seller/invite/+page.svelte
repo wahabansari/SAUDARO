@@ -57,8 +57,10 @@
 
 <Meta title="Invite and earn" description="Invite companies to Saudaro and earn plan rewards." noindex />
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/sell">Seller area</a><span aria-hidden="true">›</span><b>Invite</b></nav>
 	<div class="od-head"><div><h1>Invite and earn</h1><p>A company counts once it is verified. We count it only after our check, so self-referrals do not count.</p></div></div>
+	</div>
 
 	<div class="sh-grid">
 		<section class="card od-card"><h2>Your invite link</h2>

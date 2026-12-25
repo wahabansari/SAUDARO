@@ -73,8 +73,10 @@
 
 <Meta title="Bulk upload" description="Add many products from a spreadsheet." noindex />
 <div class="rq-page od-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/sell">Seller area</a><span aria-hidden="true">›</span><b>Bulk upload</b></nav>
 	<div class="od-head"><div><h1>Bulk upload</h1><p>Add many products from a spreadsheet. They are saved as drafts, so you can add pictures before anything goes live.</p></div></div>
+	</div>
 
 	{#if !job}
 		<div class="card od-card">

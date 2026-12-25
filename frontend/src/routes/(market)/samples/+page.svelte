@@ -15,8 +15,10 @@
 <Meta title="Sample requests" description="Samples you asked for and samples buyers asked you for." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/negotiations">Negotiations</a><span aria-hidden="true">›</span><b>Samples</b></nav>
 	<div class="rq-head"><div><h1>Sample requests</h1><p>Ask a store for a sample, or answer buyers who asked you.</p></div></div>
+	</div>
 	<div class="tabs rq-tabs" role="tablist" aria-label="Status">
 		{#each tabs as [id, label] (id)}
 			<button type="button" role="tab" aria-selected={data.status === id} class:on={data.status === id} onclick={() => goto(id ? `/samples?status=${id}` : '/samples', { keepFocus: true })}>{label}</button>

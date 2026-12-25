@@ -13,7 +13,9 @@
 	<Crumbs trail={[['Help centre', '/help'], ...(a.topic ? ([[a.topic.title, `/help/topics/${a.topic.slug}`]] as Array<[string, string]>) : [])]} current={a.title} />
 	<div class="m6-2col">
 		<div>
+			<div class="ph">
 			<h1>{a.title}</h1>
+			</div>
 			<p class="review">{#if a.topic}<span>{a.topic.title}</span>{/if}{#if a.reviewed_on}<span>Reviewed {dayText(a.reviewed_on)}</span>{/if}</p>
 			<ArticleBlocks blocks={a.blocks} />
 			<FeedbackBar pageKey="help:{a.slug}" />

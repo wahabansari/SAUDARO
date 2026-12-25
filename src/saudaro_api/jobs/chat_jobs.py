@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from saudaro_api.chat_core import offer_event, other_of, system_message
 from saudaro_api.config import Settings, get_settings
 from saudaro_api.db.session import Database
-from saudaro_api.email import ConsoleMailer, Mailer, ResendMailer, notification_email
+from saudaro_api.email import Mailer, build_mailer, notification_email
 from saudaro_api.logging import configure_logging, get_logger
 from saudaro_api.models import NotificationPreference, Profile
 from saudaro_api.models_chat import (
@@ -385,9 +385,7 @@ def _m6_jobs() -> Any:
 
 
 def _mailer(settings: Settings, client: httpx.AsyncClient) -> Mailer:
-    if settings.email_provider == "resend" and settings.email_api_key:
-        return ResendMailer(client, settings.email_api_key.get_secret_value(), settings.email_from)
-    return ConsoleMailer()
+    return build_mailer(settings, client)
 
 
 async def main(name: str, settings: Settings | None = None) -> None:

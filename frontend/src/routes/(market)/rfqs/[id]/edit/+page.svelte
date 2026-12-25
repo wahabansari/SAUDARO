@@ -12,8 +12,10 @@
 <Meta title={data.rfq.status === 'draft' ? 'Continue your RFQ' : 'Edit RFQ'} description="Edit your request for quotation." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/rfqs">My RFQs</a><span aria-hidden="true">›</span><b>{data.rfq.status === 'draft' ? 'Draft' : data.rfq.number}</b></nav>
 	<div class="rq-head"><div><h1>{data.rfq.status === 'draft' ? 'Continue your RFQ' : 'Edit RFQ'}</h1></div></div>
+	</div>
 	{#if !canEdit}
 		<Alert variant="info">Your role can read this RFQ but cannot change it.</Alert>
 	{:else}

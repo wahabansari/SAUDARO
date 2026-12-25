@@ -27,6 +27,7 @@ class Limit:
 LOGIN_FAILS_PER_EMAIL = Limit("login_email", 5, 900, lock_on_reach=True)
 LOGIN_ATTEMPTS_PER_IP = Limit("login_ip", 20, 900)
 SIGNUP_PER_IP = Limit("signup_ip", 5, 3600)
+PASSWORD_CHECK_PER_IP = Limit("password_check_ip", 30, 900)
 EMAIL_ACTION_PER_ADDRESS = Limit("email_action", 3, 3600)  # forgot password and resend verification
 INVITE_PREVIEW_PER_IP = Limit("invite_preview_ip", 30, 900)
 INVITES_PER_COMPANY = Limit("invites_company", 20, 86400)

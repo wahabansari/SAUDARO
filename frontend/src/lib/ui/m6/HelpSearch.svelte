@@ -46,7 +46,7 @@
 	<div class="box">
 		<label class="vh" for="help-q">Search the help centre</label>
 		<input id="help-q" type="search" inputmode="search" enterkeyhint="search" maxlength="80" autocomplete="off" placeholder="Search for help, for example proforma" bind:value={q} oninput={onInput} aria-expanded={open} aria-controls="help-hits" />
-		{#if q}<button type="button" class="ibtn" style="position:absolute;right:8px;top:8px" aria-label="Clear search" onclick={clear}><X size={16} aria-hidden="true" /></button>{/if}
+		{#if q}<button type="button" class="ibtn" style="position:absolute;right:8px;top:8px" aria-label="Clear search" onclick={clear}><X size={16} aria-hidden="true" weight="duotone" /></button>{/if}
 		{#if open && hits}
 			<div class="m6-results" id="help-hits">
 				{#each hits as h (h.path + h.title)}
@@ -60,7 +60,7 @@
 			</div>
 		{/if}
 	</div>
-	<Button type="submit" size="lg"><MagnifyingGlass size={18} aria-hidden="true" /> Search</Button>
+	<Button type="submit" size="lg"><MagnifyingGlass size={18} aria-hidden="true" weight="duotone" /> Search</Button>
 </form>
 {#if hint}<p class="note" role="status">Type at least 2 letters</p>{/if}
 <p class="vh" aria-live="polite">{hits ? `${hits.length} results` : ''}</p>

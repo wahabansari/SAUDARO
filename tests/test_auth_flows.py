@@ -53,6 +53,27 @@ def test_signup_rejects_a_breached_password(api: Api) -> None:
     assert not api.auth.users
 
 
+def test_signup_accepts_a_breached_password_when_the_person_chose_to_keep_it(api: Api) -> None:
+    body = api.signup_body("keep@example.com", password="password1234567") | {"allow_weak_password": True}
+    assert api.client.post("/v1/auth/signup", json=body).status_code == 202
+    assert "keep@example.com" in api.auth.users
+
+
+def test_signup_still_enforces_the_length_when_weak_passwords_are_allowed(api: Api) -> None:
+    body = api.signup_body("short@example.com", password="short") | {"allow_weak_password": True}
+    response = api.client.post("/v1/auth/signup", json=body)
+    assert response.status_code == 422
+    assert not api.auth.users
+
+
+def test_password_check_says_whether_the_password_has_leaked(api: Api) -> None:
+    leaked = api.client.post("/v1/auth/password-check", json={"password": "password1234567"})
+    fine = api.client.post("/v1/auth/password-check", json={"password": "blue-tractor-7-lamp-orbit"})
+    assert (leaked.status_code, leaked.json()) == (200, {"breached": True})
+    assert (fine.status_code, fine.json()) == (200, {"breached": False})
+    assert api.client.post("/v1/auth/password-check", json={"password": "short"}).status_code == 422
+
+
 def test_signup_is_limited_to_five_per_ip_per_hour(api: Api) -> None:
     codes = [
         api.client.post("/v1/auth/signup", json=api.signup_body(f"u{i}@example.com")).status_code for i in range(6)

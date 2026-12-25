@@ -12,8 +12,10 @@
 <Meta title="Post an RFQ" description="Tell verified stores what you need." noindex />
 
 <div class="rq-page"><div class="wrap">
+	<div class="ph">
 	<nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/rfqs">My RFQs</a><span aria-hidden="true">›</span><b>Post RFQ</b></nav>
 	<div class="rq-head"><div><h1>Post an RFQ</h1><p>Five short steps. We save your work as you go.</p></div></div>
+	</div>
 	{#if !canPost}
 		<Alert variant="info">Your role can read RFQs but cannot post one. Ask an owner or admin.</Alert>
 	{:else if categories.length === 0}

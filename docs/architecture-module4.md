@@ -592,7 +592,7 @@ Each job is idempotent: running it twice changes nothing the second time. Each w
 
 ## 8. Libraries and code patterns
 
-Modules 1 to 3 already bring FastAPI, Pydantic v2, SQLAlchemy 2 with asyncpg and Alembic, `cryptography`, `itsdangerous`, Pillow, `phonenumbers`, httpx, structlog, Resend or Brevo with Jinja2, and pytest. Module 4 adds three small libraries and uses the standard library for the rest.
+Modules 1 to 3 already bring FastAPI, Pydantic v2, SQLAlchemy 2 with asyncpg and Alembic, `cryptography`, `itsdangerous`, Pillow, `phonenumbers`, httpx, structlog, Mailtrap with Jinja2, and pytest. Module 4 adds three small libraries and uses the standard library for the rest.
 
 | Need | Choice | How it is used |
 | --- | --- | --- |

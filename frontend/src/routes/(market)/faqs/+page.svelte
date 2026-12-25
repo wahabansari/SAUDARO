@@ -25,9 +25,11 @@
 
 <Meta title="Frequently asked questions" description="Answers for buyers and sellers about verification, RFQs, payments, shipping and documents on Saudaro." />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[]} current="FAQs" />
 	<h1>Frequently asked questions</h1>
 	<p class="lead">Quick answers about buying, selling, payments and shipping.</p>
+	</div>
 	<div class="m6-faq">
 		<aside>
 			<nav aria-label="Topics">

@@ -64,7 +64,7 @@
 		bare={inField}
 		anchor={inField ? (el.closest('.inp') as HTMLElement) : null}
 		muted={value === EMPTY}
-		size={big ? 'lg' : 'md'}
+		size="md"
 		{placeholder}
 		onchange={pick}
 	/>

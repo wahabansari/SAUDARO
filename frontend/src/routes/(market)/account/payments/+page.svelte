@@ -2,6 +2,7 @@
 	import Lock from 'phosphor-svelte/lib/Lock';
 	import Button from '$lib/ui/Button.svelte';
 	import Alert from '$lib/ui/Alert.svelte';
+	import Switch from '$lib/ui/Switch.svelte';
 	import Field from '$lib/ui/rfq/FormField.svelte';
 	import BankForm, { type BankInput } from '$lib/ui/orders/BankForm.svelte';
 	import BankCard from '$lib/ui/orders/BankCard.svelte';
@@ -71,9 +72,9 @@
 	</section>
 
 	<section class="card ac-card"><h2>3. Safety settings</h2>
-		<div class="ac-sw"><Lock size={20} aria-hidden="true" /><div class="grow"><b>Show details only after the deal is accepted</b><small>Always on. It cannot be turned off.</small></div><input type="checkbox" checked disabled aria-label="Always on" /></div>
-		<div class="ac-sw"><div class="grow"><b>Warn the buyer for 48 hours when details change</b><small>The buyer confirms the change by phone before they see the new details.</small></div><input type="checkbox" checked disabled aria-label="Always on" /></div>
-		<div class="ac-sw"><div class="grow"><b>Ask me to confirm my password</b><small>Before payment details are shown or changed.</small></div><input type="checkbox" bind:checked={ask} aria-label="Ask me to confirm my password" /></div>
+		<div class="ac-sw"><Lock size={20} aria-hidden="true" weight="duotone" /><div class="grow"><b>Show details only after the deal is accepted</b><small>Always on. It cannot be turned off.</small></div><Switch checked disabled label="Always on" /></div>
+		<div class="ac-sw"><div class="grow"><b>Warn the buyer for 48 hours when details change</b><small>The buyer confirms the change by phone before they see the new details.</small></div><Switch checked disabled label="Always on" /></div>
+		<div class="ac-sw"><div class="grow"><b>Ask me to confirm my password</b><small>Before payment details are shown or changed.</small></div><Switch bind:checked={ask} label="Ask me to confirm my password" /></div>
 	</section>
 
 	{#if preview}

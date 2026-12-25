@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { deserialize, enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { pushState } from '$app/navigation';
 	import AuthLayout from '$lib/ui/AuthLayout.svelte';
@@ -12,6 +12,9 @@
 	import User from 'phosphor-svelte/lib/User';
 	import Buildings from 'phosphor-svelte/lib/Buildings';
 	import Check from 'phosphor-svelte/lib/Check';
+	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
+	import ShieldCheck from 'phosphor-svelte/lib/ShieldCheck';
+	import { needsConfirmation, suggestPassword } from '$lib/schemas/password';
 	import { COUNTRIES } from '$lib/countries';
 	import { fieldErrors, signupStep1, signupStep2 } from '$lib/schemas/auth';
 
@@ -29,6 +32,18 @@
 
 	let busy = $state(false);
 	let errors = $state<Record<string, string>>({});
+	// A weak or leaked password is allowed when the person ticks the box. Any change to the password asks again.
+	let notice = $state<'weak' | 'breached' | null>(null);
+	let weakOk = $state(false);
+	let showPassword = $state(false);
+	let checking = $state(false);
+	let lastPassword = '';
+	$effect(() => {
+		if (password === lastPassword) return;
+		lastPassword = password;
+		notice = null;
+		weakOk = false;
+	});
 	let cooldown = $state(30);
 	let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -63,8 +78,36 @@
 		errors = r.success ? {} : fieldErrors(r.error);
 		return r.success;
 	}
-	function next() {
+	/** Asks the server whether the password has leaked. If that fails the answer is "no", and the final step checks again. */
+	async function isBreached(): Promise<boolean> {
+		try {
+			const body = new FormData();
+			body.set('password', password);
+			const res = await fetch('?/check', { method: 'POST', body, headers: { 'x-sveltekit-action': 'true' } });
+			const out = deserialize(await res.text());
+			return out.type === 'success' && out.data?.breached === true;
+		} catch {
+			return false;
+		}
+	}
+	function suggest() {
+		password = suggestPassword();
+		showPassword = true;
+		errors = Object.fromEntries(Object.entries(errors).filter(([key]) => key !== 'password'));
+	}
+	function showNotice() {
+		queueMicrotask(() => document.getElementById('pw-notice')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+	}
+	async function next() {
 		if (!first()) return focusFirstError();
+		if (notice && !weakOk) return showNotice(); // the warning is up and the box is not ticked yet
+		if (!weakOk) {
+			checking = true;
+			const breached = await isBreached();
+			checking = false;
+			notice = breached ? 'breached' : needsConfirmation(password) ? 'weak' : null;
+			if (notice) return showNotice();
+		}
 		pushState('', { step: 2 });
 		queueMicrotask(() => document.getElementById('step-title')?.focus());
 	}
@@ -80,7 +123,13 @@
 <svelte:head><title>Create your account · Saudaro</title></svelte:head>
 
 <AuthLayout wide>
-	<ol class="steps" aria-label="Sign up progress">
+	{#if step === 2}
+		<button type="button" class="back" onclick={() => history.back()}><ArrowLeft size={16} weight="bold" aria-hidden="true" />Back</button>
+	{/if}
+	<div class="bar" role="progressbar" aria-label="Sign up progress" aria-valuemin="0" aria-valuemax={steps.length} aria-valuenow={step - 1}>
+		<span style="width:{(((step - 1) + 0.5) / steps.length) * 100}%"></span>
+	</div>
+	<ol class="steps" aria-label="Sign up steps">
 		{#each steps as s, i (s)}
 			<li class:done={step > i + 1} class:now={step === i + 1} aria-current={step === i + 1 ? 'step' : undefined}>
 				<span class="dot">{#if step > i + 1}<Check size={12} weight="bold" />{:else}{i + 1}{/if}</span>
@@ -121,7 +170,7 @@
 		<h1 id="step-title" tabindex="-1">{step === 1 ? 'Create your account' : 'About your business'}</h1>
 		<p class="sub">{step === 1 ? 'Join Saudaro to trade with verified partners.' : 'Tell us about the company you trade for.'}</p>
 		{#if form?.message && !Object.keys(form.fieldErrors ?? {}).length}
-			<Alert variant="error">{form.message}{#if form.requestId}<br /><small>Reference: {form.requestId}</small>{/if}</Alert>
+			<Alert variant="error">{form.message}</Alert>
 		{/if}
 
 		<form
@@ -142,7 +191,8 @@
 				return async ({ update }) => {
 					await update({ reset: false });
 					busy = false;
-					if (form?.fieldErrors && 'role' in (form.fieldErrors ?? {})) history.back();
+					const bad = form?.fieldErrors ?? {};
+					if ('role' in bad || 'password' in bad) history.back();
 				};
 			}}
 		>
@@ -166,7 +216,24 @@
 				<Field label="Work email" name="email" type="email" bind:value={email} error={err('email')} autocomplete="email" inputmode="email" placeholder="you@company.com" required enterkeyhint="next">
 					{#snippet icon()}<EnvelopeSimple size={20} weight="duotone" />{/snippet}
 				</Field>
-				<PasswordField label="Password" name="password" placeholder="At least 12 characters" bind:value={password} error={err('password')} autocomplete="new-password" meter />
+				<div>
+					<PasswordField label="Password" name="password" placeholder="At least 12 characters" bind:value={password} bind:shown={showPassword} error={err('password')} autocomplete="new-password" meter />
+					<button type="button" class="suggest" onclick={suggest}><ShieldCheck size={16} weight="duotone" aria-hidden="true" />Suggest a strong password</button>
+				</div>
+				{#if notice}
+					<div id="pw-notice" class="notice" tabindex="-1">
+						<Alert variant="warning">
+							<strong>{notice === 'breached' ? 'This password has appeared in a data breach.' : 'This password is easy to guess.'}</strong>
+							<span class="why">{notice === 'breached' ? 'Attackers may already have it. ' : ''}A strong password protects your company and your deals.</span>
+							<button type="button" class="suggest inline" onclick={suggest}>Use a strong password instead</button>
+						</Alert>
+						<label class="terms">
+							<input type="checkbox" name="weakOk" bind:checked={weakOk} />
+							<span class="tick" aria-hidden="true"></span>
+							<span>{notice === 'breached' ? 'This password has leaked before, I still want to continue with it.' : 'My password is weak, I want to continue with it.'}</span>
+						</label>
+					</div>
+				{/if}
 			</div>
 
 			<div class:hidden={step !== 2} class="grid">
@@ -193,10 +260,9 @@
 
 			<div class="actions">
 				{#if step === 2}
-					<Button variant="outline" size="lg" onclick={() => history.back()}>Back</Button>
 					<Button type="submit" size="lg" loading={busy} full>Create account</Button>
 				{:else}
-					<Button type="submit" size="lg" full>Continue</Button>
+					<Button type="submit" size="lg" full loading={checking}>Continue</Button>
 				{/if}
 			</div>
 		</form>
@@ -213,6 +279,58 @@
 	.sub {
 		color: var(--muted);
 		margin: 6px 0 20px;
+	}
+	.suggest {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: -2px;
+		padding: 4px 0;
+		border: 0;
+		background: none;
+		color: var(--brand);
+		font: 500 13px var(--f);
+		cursor: pointer;
+	}
+	.suggest:hover {
+		text-decoration: underline;
+	}
+	.suggest.inline {
+		display: block;
+		margin-top: 6px;
+		padding: 0;
+		color: inherit;
+		text-decoration: underline;
+	}
+	.notice {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		outline: 0;
+	}
+	.why {
+		display: block;
+		margin-top: 2px;
+	}
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0 0 14px;
+		padding: 4px 8px 4px 0;
+		border: 0;
+		background: none;
+		color: var(--ink2);
+		font: 500 14px var(--f);
+		cursor: pointer;
+	}
+	.back:hover {
+		color: var(--brand);
+	}
+	.back:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-shadow);
+		border-radius: 6px;
 	}
 	.steps {
 		display: flex;
@@ -244,10 +362,36 @@
 		font-weight: 600;
 		flex: none;
 	}
-	.now .dot,
-	.done .dot {
+	.now .dot {
 		background: var(--brand);
 		color: #fff;
+	}
+	/* A finished step turns green, so blue always means "you are here". */
+	.done {
+		color: var(--ok);
+	}
+	.done .dot {
+		background: var(--ok);
+		color: #fff;
+	}
+	.bar {
+		height: 4px;
+		margin: 0 0 14px;
+		border-radius: 99px;
+		background: var(--s2);
+		overflow: hidden;
+	}
+	.bar span {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--ok);
+		transition: width 0.4s var(--ease-out);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bar span {
+			transition: none;
+		}
 	}
 	@media (max-width: 559px) {
 		.steps .name {

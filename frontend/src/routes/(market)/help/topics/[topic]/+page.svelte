@@ -8,9 +8,11 @@
 
 <Meta title={data.topic.title} description={data.topic.blurb} />
 <div class="wrap m6">
+	<div class="ph">
 	<Crumbs trail={[['Help centre', '/help']]} current={data.topic.title} />
 	<h1>{data.topic.title}</h1>
 	<p class="lead">{data.topic.blurb}</p>
+	</div>
 	<div class="m6-2col" data-sveltekit-preload-data="hover">
 		<div class="m6-grid two" style="grid-template-columns:1fr;margin:0">
 			{#each data.topic.articles as a (a.slug)}<a class="m6-tile" href="/help/articles/{a.slug}"><h3>{a.title}</h3></a>{:else}<StateMessage icon={BookOpen} title="No articles in this topic yet" text="We are still writing guides for this topic. Contact support if you need help now." />{/each}

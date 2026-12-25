@@ -23,7 +23,6 @@ body {
 	background: var(--s0);
 	-webkit-font-smoothing: antialiased;
 	font-optical-sizing: auto;
-	font-feature-settings: 'lnum', 'cv05', 'calt';
 }
 h1,
 h2,
@@ -55,8 +54,17 @@ main:focus {
 	outline: 2px solid var(--brand);
 	outline-offset: 2px;
 }
-button {
+button,
+input,
+select,
+textarea,
+optgroup {
 	font: inherit;
+	letter-spacing: inherit;
+}
+input::placeholder,
+textarea::placeholder {
+	font-family: inherit;
 }
 /* Every interactive thing eases between states instead of snapping. */
 a,
@@ -114,7 +122,9 @@ textarea {
 }
 
 /* Native selects and date inputs are hidden behind the site's own controls (see lib/ui/native). */
-.np-hidden {
+.np-hidden,
+[data-np-hidden] {
+	display: none !important;
 	position: absolute !important;
 	width: 1px !important;
 	height: 1px !important;
